@@ -354,7 +354,8 @@ fs.stat("mempoolLog.csv", function (err, stat) {
 });
 
 
-
+var pendingHash = ""
+var lastStatus = ""
 var counter = 0;
 
 app.post("/hook", async (req, res) => {
