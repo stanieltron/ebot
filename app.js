@@ -22,14 +22,45 @@ const PORT = 3000;
 // Tell express to use body-parser's JSON parsing
 app.use(bodyParser.json());
 
+// var web3 = new Web3(
+//   "https://mainnet.infura.io/v3/5d2e5548a7984b9e8339d288dff18f91"
+// );
+// FIXME Gleb's ropsten key. Replace with own
 var web3 = new Web3(
-  "https://mainnet.infura.io/v3/5d2e5548a7984b9e8339d288dff18f91"
+    "https://ropsten.infura.io/v3/9a465717c6db46d3b025b5a68a101221"
 );
+
+/////////////////////
+// wallet setup
+// FIXME the private key should not be stored in the code!!!
+// the following account is ropsten testnet
+// private key: 0x1c86286726fa55d14e63a8b9e767bfdba4912eff314c913cbe01cd3f2b97e197
+// address: 0xBb83a8Ef7b965132E807Da960D9cD6e11D1DaAdb
+web3.eth.accounts.wallet.add({
+    privateKey: '0x1c86286726fa55d14e63a8b9e767bfdba4912eff314c913cbe01cd3f2b97e197',
+    address: '0xBb83a8Ef7b965132E807Da960D9cD6e11D1DaAdb'
+});
+////////////////////
 
 const factoryContract = new web3.eth.Contract(
   UniswapFactoryABI, // import the contracts's ABI and use it here
   "0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f"
 );
+
+//////////////////
+// sending tx example
+// you can use address previously added to web3.eth.accounts.wallet
+factoryContract.methods.createPair(
+    '0x9c584ab3b2eb255d0bb1f071df384908c94f970b',
+    '0xb603cea165119701b58d56d10d2060fbfb3efad8'
+).send({
+    from: '0xBb83a8Ef7b965132E807Da960D9cD6e11D1DaAdb',
+    gas: 7000000,
+    gasPrice: 9000000000
+}).then(function(receipt){
+    console.log(receipt);
+});
+//////////////////
 
 const frontRunAmount = (amountI, reserveI, reserveOu, minAmountOu) => {
   const amountIn = BigNumber(amountI)
