@@ -16,6 +16,7 @@ import UniswapRouterABI from "./uniswapRouterABI.js";
 import BigNumber from "bignumber.js"
 import { timeStamp } from "console";
 
+
 const app = express();
 const PORT = 3000;
 
@@ -135,27 +136,66 @@ const expectedProfit = (amountIn_frontru, amountIn_trad, reserveI, reserveOu) =>
 };
 
 const amountOut = (amountIn, reserveIn, reserveOut) => {
+  
   const amountOut =
   (BigNumber(amountIn) * BigNumber(997) * BigNumber(reserveOut)) /
   (BigNumber(reserveIn) * BigNumber(1000) + BigNumber(amountIn) * BigNumber(997))
 
-  
-
   return amountOut
 }
+
+// wrong names of variables
+// amount out not counting in price change with actual frontrun trade
+const expected_amountOut_tradeBack = (amountIn_frontru, amountIn_trad, reserveI, reserveOu) => {
+  const amountIn_frontrun = BigNumber(amountIn_frontru)
+  const amountIn_trade = BigNumber(amountIn_trad)
+  const reserveIn = BigNumber(reserveI)
+  const reserveOut = BigNumber(reserveOu)
+
+  const amountOut_frontrun_num =amountIn_frontrun.times(BigNumber("997")).times(reserveOut)
+  const amountOut_frontrun_denom = reserveIn.times(BigNumber(1000)).plus(amountIn_frontrun.times(BigNumber(997)))
+  const amountOut_frontrun = amountOut_frontrun_num.div(amountOut_frontrun_denom)
+
+  const reserveIn_AF = reserveIn;
+  const reserveOut_AF = reserveOut;
+
+  const amountOut_trade_num = amountIn_trade.times(BigNumber("997")).times(reserveOut_AF)
+  const amountOut_trade_denom = reserveIn_AF.times(BigNumber(1000)).plus(amountIn_trade.times(BigNumber(997)))
+  const amountOut_trade = amountOut_trade_num.div(amountOut_trade_denom)
+
+  const reserveIn_AT = reserveIn_AF.plus(amountIn_trade);
+  const reserveOut_AT = reserveOut_AF.minus(amountOut_trade);
+
+  const amountOut_tradeBack_num = amountOut_frontrun.times(BigNumber("997")).times(reserveIn_AT)
+  const amountOut_tradeBack_denom = reserveOut_AT.times(BigNumber(1000)).plus(amountOut_frontrun.times(BigNumber(997)))
+  const amountOut_tradeBack = amountOut_tradeBack_num.div(amountOut_tradeBack_denom)
+
+  return amountOut_tradeBack;
+};
+
+
 
 const log = (
   req,
   token1symbol,
-                  token2symbol,
-                  token1Amount,
-                  token2Amount,
-                  expectedPriceFormula,
-                  expectedPriceUniSwap,
-                  maxFrontRunAmount,
-                  expectedProf,
-                  totalGas,
-                  profitAfterGas
+  token2symbol,
+  token1Amount,
+  token2Amount,
+  expectedPriceFormula,
+  expectedPriceUniSwap,
+  maxFrontRunAmount,
+  expectedProf,
+  totalGas,
+  profitAfterGas,
+
+  token1Amount_expectedAfterTrade,
+  token2Amount_expectedAfterTrade,
+  expectedProfit_pending,
+  maxFrontRunAmount_pending,
+  expectedAmountOutTradeBack_pending, 
+  realTradeBack,                   
+  value_pending,
+  amountOut_pending,
 ) => {
   const status = req.body.status ? req.body.status : "";
   const hash = req.body.hash ? req.body.hash : "";
@@ -259,6 +299,23 @@ const log = (
       totalGas +
       "," +
       profitAfterGas +
+      "," +
+      token1Amount_expectedAfterTrade +
+      "," +
+      token2Amount_expectedAfterTrade +
+      "," +
+      expectedProfit_pending +
+      "," +
+      maxFrontRunAmount_pending +
+      "," +
+      expectedAmountOutTradeBack_pending +      
+      "," +       
+      realTradeBack +
+      "," +      
+      value_pending +
+      "," +
+      amountOut_pending +
+      "," +
       "\r\n",
     function (err) {
       if (err) throw err;
@@ -342,7 +399,23 @@ fs.stat("mempoolLog.csv", function (err, stat) {
       "totalGas" +
       "," +
       "profitAfterGas" +
-        "\r\n",
+      "," +
+      "token1Amount_expectedAfterTrade" +
+      "," +
+      "token2Amount_expectedAfterTrade" +
+      "," +
+      "expectedProfit_pending" +
+      "," +
+      "maxFrontRunAmount_pending" +
+      "," +
+      "expectedAmountOutTradeBack_pending" +      
+      "," +            
+      "realTradeBack" +
+      "," +  
+      "value_pending" +
+      "," +
+      "amountOut_pending" +
+      "\r\n",
 
       function (err) {
         if (err) throw err;
@@ -353,14 +426,39 @@ fs.stat("mempoolLog.csv", function (err, stat) {
   }
 });
 
+// PENDING PHASE FILLED IN VARIABLES
+const pendingData = {}
+// var hash = ""
+// var lastStatus = ""
+// var awaitingNextConfirm = ""
+// var token2Address = ""
 
-var pendingHash = ""
-var lastStatus = ""
+// var maxFrontRunAmount_pending = ""
+// var expectedAmountOutTradeBack_pending = ""
+// var expectedProfit_pending = ""
+// var token1Amount_expectedAfterTrade = ""
+// var token2Amount_expectedAfterTrade = ""
+
+// var token1Amount_pending = ""
+// var token2Amount_pending = ""
+// var value_pending = ""
+// var amountOut_pending = ""
+
+
+
+var confirmedTime = ""
+
+
+var intrade = 0;
 var counter = 0;
 
 app.post("/hook", async (req, res) => {
-  console.log("---------------------");
 
+  
+  // console.log("---------------------");
+ 
+  // console.log(req.body.status)
+  // console.log(req.body.hash)
  // console.log(util.inspect(req.body, false, null, true /* enable colors */));
   console.log("---------------------");
   // console.log(
@@ -368,6 +466,10 @@ app.post("/hook", async (req, res) => {
   //     ? req.body.contractCall.methodName
   //     : ""
   // );
+
+  const methodName = req.body.contractCall
+  ? req.body.contractCall.methodName
+  : "";
   const dateOfAccepting = new Date().toISOString();
   counter++;
   
@@ -378,13 +480,16 @@ app.post("/hook", async (req, res) => {
   var token2Amount = 0;
   var expectedPriceUniSwap = 0;
   const amountIn = req.body.value
-
-  console.log(counter + " " + "ACCEPTED         " + dateOfAccepting);
+  const valueHuman = BigNumber(req.body.value).div(BigNumber(1000000000000000000))
+  console.log(counter + " " + methodName + " " + req.body.status + " " + valueHuman + " " + req.body.hash);
+ 
+ // console.log(counter + " " + "ACCEPTED         " + dateOfAccepting);
 
   // if (
   //   req.body.contractCall &&
   //   req.body.contractCall.methodName === "swapExactETHForTokens"
   // ) {
+    
     var pairAddress = "";
     const token1address = req.body.contractCall.params.path[0];
     const token2address = req.body.contractCall.params.path[1];
@@ -398,9 +503,9 @@ app.post("/hook", async (req, res) => {
       .then(function (result) {
         pairAddress = result;
         const dateOfPairAddress = new Date().toISOString();
-        console.log(
-          counter + " " + "GET PAIR ADRESS: " + dateOfPairAddress + " " + result
-        );
+        // console.log(
+        //   counter + " " + "GET PAIR ADRESS: " + dateOfPairAddress
+        // );
 
         const tokenPairContract = new web3.eth.Contract(
           UniswapTokenPairABI, // import the contracts's ABI and use it here
@@ -411,13 +516,14 @@ app.post("/hook", async (req, res) => {
           .getReserves()
           .call()
           .then(async function (result) {
+            
             const dateOfReserves = new Date().toISOString();
 
             tokenPairContract.methods
               .token0()
               .call()
               .then(async function (result2) {
-                console.log("result2: " +  result2)
+                
                 if (req.body.contractCall.params.path[0] === result2) {
                   token1Amount = BigNumber(result._reserve0);
                   token2Amount = BigNumber(result._reserve1);
@@ -426,20 +532,18 @@ app.post("/hook", async (req, res) => {
                   token1Amount = BigNumber(result._reserve1);
                   token2Amount = BigNumber(result._reserve0);
                 }
-                console.log(
-                  counter +
-                    " " +
-                    "GET RESERVES:    " +
-                    dateOfReserves +
-                    " " +
-                    token1address +
-                    " " +
-                    token2address
-                );
+                // console.log(
+                //   counter +
+                //     " " +
+                //     "GET RESERVES:    " +
+                //     dateOfReserves 
+                 
+                // );
 
                 //Get price from formula and from uniswap
+                
                 const expectedPriceFormula = amountOut(req.body.value, token1Amount, token2Amount)
-
+                
                 const routerContract = new web3.eth.Contract(
                   UniswapRouterABI,
                   "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
@@ -462,7 +566,7 @@ app.post("/hook", async (req, res) => {
                   UniswapTokenABI,
                   token2address
                 );
-
+                
                 await tokenContract1.methods
                   .symbol()
                   .call()
@@ -482,15 +586,12 @@ app.post("/hook", async (req, res) => {
                     " " +
                     token1symbol +
                     " " +
-                    token2symbol +
-                    " " +
-                    token1Amount +
-                    " " +
-                    token2Amount
+                    token2symbol 
                 );
 
                 var maxFrontRunAmount = 0;
                 if (req.body.contractCall.params.amountOutMin) {
+                  
                   maxFrontRunAmount = frontRunAmount(
                     amountIn,
                     token1Amount,
@@ -498,6 +599,8 @@ app.post("/hook", async (req, res) => {
                     BigNumber(req.body.contractCall.params.amountOutMin)
                   );
                 }
+
+                
 
                 const expectedProf = expectedProfit(
                   maxFrontRunAmount,
@@ -507,11 +610,75 @@ app.post("/hook", async (req, res) => {
                 );
                 
                 const gasUsed = req.body.gas * req.body.gasPrice;
-                const totalGas = gasUsed * 2;
-                const profitAfterGas = expectedProf - totalGas * 2;
+                const totalGas = gasUsed * 2 *2;
+                const profitAfterGas = expectedProf - totalGas;
+                
+                const minFrontRunAmount_aprox = totalGas / expectedProf * maxFrontRunAmount
+                // console.log("totalGas: " + totalGas)
+                // console.log("maxfr profit: " + maxFrontRunAmount + " " + profitAfterGas)  
 
-                // if (profitAfterGas > 0 && maxFrontRunAmount > 0 ){
-                //   console.log("Profit:  " + profitAfterGas)
+
+// SPOT PENDING VIABLE PENDING TRANSACTION
+                // if (profitAfterGas > 0 && maxFrontRunAmount > 0  && req.body.status === "pending" && intrade === 0){
+                  if ( maxFrontRunAmount > 0  && req.body.status === "pending" && profitAfterGas > 0){
+                 
+                 
+                
+
+                  const token1Amount_expectedAfterTrade = BigNumber(token1Amount).plus(BigNumber(req.body.value))
+                  const token2Amount_expectedAfterTrade = BigNumber(token2Amount).minus(BigNumber(expectedPriceFormula))
+                  const amountOutFrontRun = amountOut(maxFrontRunAmount,token1Amount,token2Amount)
+                  
+                  const expectedAmountOutTradeBack_pending = amountOut(amountOutFrontRun,token2Amount_expectedAfterTrade,token1Amount_expectedAfterTrade)
+
+                  pendingData[req.body.hash] = {
+                    maxFrontRunAmount_pending : maxFrontRunAmount,
+                    token1Amount_expectedAfterTrade : token1Amount_expectedAfterTrade,
+                    token2Amount_expectedAfterTrade : token2Amount_expectedAfterTrade,
+                    
+                    expectedProfit_pending : expectedProf,
+
+                    amountOutFrontRun: amountOutFrontRun,
+                    expectedAmountOutTradeBack_pending : expectedAmountOutTradeBack_pending, 
+                    value_pending : req.body.value,
+                    amountOut_pending : expectedPriceFormula,
+                  }
+
+                  // maxFrontRunAmount_pending = maxFrontRunAmount
+                  // token1Amount_expectedAfterTrade = BigNumber(token1Amount).plus(BigNumber(req.body.value))
+                  // token2Amount_expectedAfterTrade = BigNumber(token2Amount).plus(BigNumber(expectedPriceFormula))
+                  
+                  // expectedProfit_pending = expectedProf
+                  // expectedAmountOutTradeBack_pending =  expected_amountOut_tradeBack(
+                  //   amountIn,
+                  //   token1Amount,
+                  //   token2Amount,
+                  //   BigNumber(req.body.contractCall.params.amountOutMin)
+                  // );
+
+                  // value_pending = req.body.value
+                  // amountOut_pending = expectedPriceFormula
+
+                   console.log("-- TRADE START --------------")
+                   console.log("hash: " + req.body.hash)
+                  
+                  // console.log("maxFrontRunAmount: " + maxFrontRunAmount)
+                  // console.log("minFrontRunAmount_aprox: " + minFrontRunAmount_aprox)
+                  
+                  // console.log("expectedProfit_pending: " + expectedProfit_pending)
+                  // console.log("profitAfterGas: " + profitAfterGas)
+                  // console.log(token1Amount + " " + token2Amount)
+                  // console.log(token1Amount_expectedAfterTrade + " " + token2Amount_expectedAfterTrade)
+
+                  // console.log("maxFrontRunAmount_pending : " + " " + pendingData[req.body.hash].maxFrontRunAmount_pending)
+                  // console.log("token1Amount_expectedAfterTrade : " + " " + pendingData[req.body.hash].token1Amount_expectedAfterTrade)
+                  // console.log("token2Amount_expectedAfterTrade : " + " " + pendingData[req.body.hash].token2Amount_expectedAfterTrade)
+                  
+                  // console.log("expectedProfit_pending : " + " " + pendingData[req.body.hash].expectedProfit_pending)
+                  // console.log("expectedAmountOutTradeBack_pending : " + " " + pendingData[req.body.hash].expectedAmountOutTradeBack_pending)
+                  // console.log("value_pending : " + " " + pendingData[req.body.hash].value_pending)
+                  // console.log("amountOut_pending : " + " " + pendingData[req.body.hash].amountOut_pending)
+
                   log(
                     req,
                     token1symbol,
@@ -523,10 +690,175 @@ app.post("/hook", async (req, res) => {
                     maxFrontRunAmount,
                     expectedProf,
                     totalGas,
-                    profitAfterGas
+                    profitAfterGas,
+                    
+                    pendingData[req.body.hash].token1Amount_expectedAfterTrade,
+                    pendingData[req.body.hash].token2Amount_expectedAfterTrade,
+                    pendingData[req.body.hash].expectedProfit_pending,
+                    pendingData[req.body.hash].maxFrontRunAmount_pending,
+                    pendingData[req.body.hash].expectedAmountOutTradeBack_pending,
+                    "",                    
+                    pendingData[req.body.hash].value_pending,
+                    pendingData[req.body.hash].amountOut_pending,
                   );
+
+                }
+// SPOT PENDING VIABLE PENDING TRANSACTION
+
+// CONFIRM OF VIABLE TRANSACTION                
+                 if(req.body.hash in pendingData && req.body.status != "pending" ){
+                  
+                
+                 
+                  console.log("-- TRADE END --------------")
+                  console.log("hash: " + req.body.hash)
+
+                  tokenPairContract.methods
+                  .token0()
+                  .call()
+                  .then(async function (result2) {
+                   // console.log("result2: " +  result2)
+                    if (req.body.contractCall.params.path[0] === result2) {
+                      token1Amount = BigNumber(result._reserve0);
+                      token2Amount = BigNumber(result._reserve1);
+                     
+                    } else {
+                      token1Amount = BigNumber(result._reserve1);
+                      token2Amount = BigNumber(result._reserve0);
+                    }
+              
+                    console.log(
+                      counter +
+                        " " +
+                        "reserves after confirm: " +
+                        token1Amount +
+                        " " +
+                        token2Amount 
+                    );
+                      const realTradeBack = amountOut(pendingData[req.body.hash].amountOutFrontRun,token2Amount,token1Amount)
+
+                    // console.log("maxFrontRunAmount_pending : " + " " + pendingData[req.body.hash].maxFrontRunAmount_pending)
+                    // console.log("token1Amount_expectedAfterTrade : " + " " + pendingData[req.body.hash].token1Amount_expectedAfterTrade)
+                    // console.log("token2Amount_expectedAfterTrade : " + " " + pendingData[req.body.hash].token2Amount_expectedAfterTrade)
+                    
+                    // console.log("expectedProfit_pending : " + " " + pendingData[req.body.hash].expectedProfit_pending)
+                    // console.log("expectedAmountOutTradeBack_pending : " + " " + pendingData[req.body.hash].expectedAmountOutTradeBack_pending)
+                    // console.log("value_pending : " + " " + pendingData[req.body.hash].value_pending)
+                    // console.log("amountOut_pending : " + " " + pendingData[req.body.hash].amountOut_pending)
+                   // const amountOutBackTrade = amountOut(maxFrontRunAmount_pending, token2Amount, token1Amount )  
+                   // console.log("maxFrontRunAmount_pending amountOutBackTrade: " + maxFrontRunAmount_pending + " " + amountOutBackTrade)
+
+                   log(
+                    req,
+                    token1symbol,
+                    token2symbol,
+                    token1Amount,
+                    token2Amount,
+                    expectedPriceFormula,
+                    expectedPriceUniSwap,
+                    maxFrontRunAmount,
+                    expectedProf,
+                    totalGas,
+                    profitAfterGas,
+                    
+                    pendingData[req.body.hash].token1Amount_expectedAfterTrade,
+                    pendingData[req.body.hash].token2Amount_expectedAfterTrade,
+                    pendingData[req.body.hash].expectedProfit_pending,
+                    pendingData[req.body.hash].maxFrontRunAmount_pending,
+                    pendingData[req.body.hash].expectedAmountOutTradeBack_pending,
+                    realTradeBack,                   
+                    pendingData[req.body.hash].value_pending,
+                    pendingData[req.body.hash].amountOut_pending,
+                  );
+
+
+                  delete pendingData[req.body.hash] 
+
+
+                  });                  
+                }
+// CONFIRM OF VIABLE TRANSACTION 
+
+// CLOSEST ANOTHER CONFIRMED TRANSACTION (NO PARAMS)
+                //  if(req.body.hash != hash && req.body.status === "confirmed" && lastStatus === "confirmed"){
+                //   console.log("-- NEXT CONFIRM --------------")
+                //   console.log(req.body.hash)
+                //   console.log(hash)
+                //   console.log(req.body.hash!=hash)
+                //   hash = ""
+                  
+                //   maxFrontRunAmount_pending = 0
+                //   lastStatus = ""
+                //   const nextConfirmedTime = new Date()
+                //   const timeTillNextConfirm = Math.abs(nextConfirmedTime - confirmedTime)
+                //   console.log("nextConfirmedTime: " + nextConfirmedTime)
+                //   console.log("next confirm after: " + timeTillNextConfirm )
+                //   confirmedTime = 0
+                //   intrade =0
+                  
                 // }
-               
+// CLOSEST ANOTHER CONFIRMED TRANSACTION (NO PARAMS)
+
+
+                // if (profitAfterGas > 0 && maxFrontRunAmount > 0 ){
+                //   console.log("Profit:  " + profitAfterGas)
+                
+                
+              
+                
+                
+                // if(req.body.hash in pendingData ){
+
+                // log(
+                //   req,
+                //   token1symbol,
+                //   token2symbol,
+                //   token1Amount,
+                //   token2Amount,
+                //   expectedPriceFormula,
+                //   expectedPriceUniSwap,
+                //   maxFrontRunAmount,
+                //   expectedProf,
+                //   totalGas,
+                //   profitAfterGas,
+                  
+                //   pendingData[req.body.hash].token1Amount_expectedAfterTrade,
+                //   pendingData[req.body.hash].token2Amount_expectedAfterTrade,
+                //   pendingData[req.body.hash].expectedProfit_pending,
+                //   pendingData[req.body.hash].maxFrontRunAmount_pending,
+                //   pendingData[req.body.hash].expectedAmountOutTradeBack_pending,                    
+                //   pendingData[req.body.hash].value_pending,
+                //   pendingData[req.body.hash].amountOut_pending,
+                // );
+                
+                // }
+                // else{
+                //   log(
+                //     req,
+                //     token1symbol,
+                //     token2symbol,
+                //     token1Amount,
+                //     token2Amount,
+                //     expectedPriceFormula,
+                //     expectedPriceUniSwap,
+                //     maxFrontRunAmount,
+                //     expectedProf,
+                //     totalGas,
+                //     profitAfterGas,
+                    
+                //     "",
+                //     "",
+                //     "",
+                //     "",
+                //     "",
+                //     "",
+                //     "",
+                   
+                //   );
+                // }
+
+                // if(req.body.hash in pendingData && req.body.status != "pending" ){delete pendingData[req.body.hash]} 
+
               });
           });
       });
