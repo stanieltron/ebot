@@ -1,2 +1,5 @@
 *.csv;
 node_modules
+*.csv
+*.csv
+*.txt

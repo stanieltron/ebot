@@ -59,8 +59,41 @@ const frontRunAmount = (amountI, reserveI, reserveOu, minAmountOu) => {
  // const maxFrontRunAmount = (-B + Math.sqrt(D)) / AC_4;
 
   return maxFrontRunAmount;
-
   
+};
+
+const minRunAmount = (amountI, reserveI, reserveOu, totalGa) => {
+  const amountIn = BigNumber(amountI)
+  const reserveIn = BigNumber(reserveI)
+  const reserveOut = BigNumber(reserveOu)
+  const totalGas = BigNumber(totalGa)
+
+  const B1 = BigNumber(-5991000).times(reserveOut).times(reserveIn).times(reserveIn)
+  const B2 = BigNumber(991026973).times(reserveOut).times(amountIn).times(amountIn)
+  const B3 = BigNumber(1985035973).times(reserveOut).times(reserveIn).times(amountIn)
+  const B4 = BigNumber(-1991009000).times(reserveOut).times(reserveIn).times(totalGas)
+  const B5 = BigNumber(-991026973).times(reserveOut).times(amountIn).times(totalGas)
+  const B = B1.plus(B2).plus(B3).plus(B4).plus(B5)
+
+  const D1 = BigNumber(5991000).times(reserveOut).times(reserveIn).times(reserveIn)
+  const D2 = BigNumber(-991026973).times(reserveOut).times(amountIn).times(amountIn)
+  const D3 = BigNumber(-1985035973).times(reserveOut).times(reserveIn).times(amountIn)
+  const D4 = BigNumber(1991009000).times(reserveOut).times(reserveIn).times(totalGas)
+  const D5 = BigNumber(991026973).times(reserveOut).times(amountIn).times(totalGas)
+  const D_1 = D1.plus(D2).plus(D3).plus(D4).plus(D5)
+
+  const D6 =  BigNumber(4000000000).times(reserveOut).times(reserveIn).times(reserveIn).times(totalGas)
+  const D7 =  BigNumber(1991009000).times(reserveOut).times(reserveIn)
+  const D8 = BigNumber(991026973).times(reserveOut).times(amountIn)
+  const D_2 = D6.times(D7.plus(D8))
+
+  const D = D_1.times(D_1).minus(D_2)
+  const SqrtD = D.sqrt()
+  const AC_4 = BigNumber(2).times(BigNumber(1991009000).times(reserveOut).times(reserveIn).plus(BigNumber(991026973).times(reserveOut).times(amountIn)))
+
+  const minRunAmount = B.minus(SqrtD).div(AC_4)
+
+  return minRunAmount  
 };
 
 const expectedProfit = (amountIn_frontru, amountIn_trad, reserveI, reserveOu) => {
@@ -190,10 +223,31 @@ const log = (
 
   token1Amount_expectedAfterTrade,
   token2Amount_expectedAfterTrade,
-  expectedProfit_pending,
-  maxFrontRunAmount_pending,
-  expectedAmountOutTradeBack_pending, 
-  realTradeBack,                   
+
+  frontRunAmount_min,
+  tradeBack_min,
+  realTradeBack_min,
+  profit_min,
+  realProfit_min,
+  profitAfterGas_min,
+  realProfitAfterGas_min,
+
+  frontRunAmount_mid,
+  tradeBack_mid,
+  realTradeBack_mid,
+  profit_mid,
+  realProfit_mid,
+  profitAfterGas_mid,
+  realProfitAfterGas_mid,
+                      
+  frontRunAmount_max,
+  tradeBack_max,
+  realTradeBack_max,
+  profit_max,
+  realProfit_max,
+  profitAfterGas_max,
+  realProfitAfterGas_max,
+
   value_pending,
   amountOut_pending,
 ) => {
@@ -303,19 +357,54 @@ const log = (
       token1Amount_expectedAfterTrade +
       "," +
       token2Amount_expectedAfterTrade +
+       "," +
+      frontRunAmount_min +
       "," +
-      expectedProfit_pending +
+      tradeBack_min +
       "," +
-      maxFrontRunAmount_pending +
+      realTradeBack_min +
       "," +
-      expectedAmountOutTradeBack_pending +      
-      "," +       
-      realTradeBack +
-      "," +      
+      profit_min +
+      "," +
+      realProfit_min +
+      "," +
+      profitAfterGas_min +
+      "," +
+      realProfitAfterGas_min +
+      "," +
+    
+      frontRunAmount_mid +
+      "," +
+      tradeBack_mid +
+      "," +
+      realTradeBack_mid +
+      "," +
+      profit_mid +
+      "," +
+      realProfit_mid +
+      "," +
+      profitAfterGas_mid +
+      "," +
+      realProfitAfterGas_mid +
+      "," +
+                          
+      frontRunAmount_max +
+      "," +
+      tradeBack_max +
+      "," +
+      realTradeBack_max +
+      "," +
+      profit_max +
+      "," +
+      realProfit_max +
+      "," +
+      profitAfterGas_max +
+      "," +
+      realProfitAfterGas_max +
+      "," +
       value_pending +
       "," +
       amountOut_pending +
-      "," +
       "\r\n",
     function (err) {
       if (err) throw err;
@@ -404,14 +493,50 @@ fs.stat("mempoolLog.csv", function (err, stat) {
       "," +
       "token2Amount_expectedAfterTrade" +
       "," +
-      "expectedProfit_pending" +
+      "frontRunAmount_min" +
       "," +
-      "maxFrontRunAmount_pending" +
+      "tradeBack_min" +
       "," +
-      "expectedAmountOutTradeBack_pending" +      
-      "," +            
-      "realTradeBack" +
-      "," +  
+      "realTradeBack_min" +
+      "," +
+      "profit_min" +
+      "," +
+      "realProfit_min" +
+      "," +
+      "profitAfterGas_min" +
+      "," +
+      "realProfitAfterGas_min" +
+      "," +
+    
+      "frontRunAmount_mid" +
+      "," +
+      "tradeBack_mid" +
+      "," +
+      "realTradeBack_mid" +
+      "," +
+      "profit_mid" +
+      "," +
+      "realProfit_mid" +
+      "," +
+      "profitAfterGas_mid" +
+      "," +
+      "realProfitAfterGas_mid" +
+      "," +
+                          
+      "frontRunAmount_max" +
+      "," +
+      "tradeBack_max" +
+      "," +
+      "realTradeBack_max" +
+      "," +
+      "profit_max" +
+      "," +
+      "realProfit_max" +
+      "," +
+      "profitAfterGas_max" +
+      "," +
+      "realProfitAfterGas_max" +
+      "," +
       "value_pending" +
       "," +
       "amountOut_pending" +
@@ -589,95 +714,94 @@ app.post("/hook", async (req, res) => {
                     token2symbol 
                 );
 
-                var maxFrontRunAmount = 0;
+                const gasUsed = req.body.gas * req.body.gasPrice;
+                const totalGas = gasUsed * 2 *2;
+
+                var frontRunAmount_max = 0;
                 if (req.body.contractCall.params.amountOutMin) {
                   
-                  maxFrontRunAmount = frontRunAmount(
+                  frontRunAmount_max = frontRunAmount(
                     amountIn,
                     token1Amount,
                     token2Amount,
                     BigNumber(req.body.contractCall.params.amountOutMin)
                   );
                 }
-
-                
-
-                const expectedProf = expectedProfit(
-                  maxFrontRunAmount,
+                const profit_max = expectedProfit(
+                  frontRunAmount_max,
                   amountIn,
                   token1Amount,
                   token2Amount
                 );
-                
-                const gasUsed = req.body.gas * req.body.gasPrice;
-                const totalGas = gasUsed * 2 *2;
-                const profitAfterGas = expectedProf - totalGas;
-                
-                const minFrontRunAmount_aprox = totalGas / expectedProf * maxFrontRunAmount
-                // console.log("totalGas: " + totalGas)
-                // console.log("maxfr profit: " + maxFrontRunAmount + " " + profitAfterGas)  
+
+                //TODO this is an aprox number for now 
+                const frontRunAmount_min = minRunAmount(amountIn,token1Amount,token2Amount,totalGas)
+                const profit_min = expectedProfit(
+                  frontRunAmount_min,
+                  amountIn,
+                  token1Amount,
+                  token2Amount
+                );
+
+                const frontRunAmount_mid = BigNumber(frontRunAmount_min).plus(BigNumber(frontRunAmount_max)).div(BigNumber(2))
+                const profit_mid = expectedProfit(
+                  frontRunAmount_mid,
+                  amountIn,
+                  token1Amount,
+                  token2Amount
+                );
+                //TODO this is an aprox number for now 
+
+                const profitAfterGas_min = profit_min - totalGas;
+                const profitAfterGas_mid = profit_mid - totalGas;
+                const profitAfterGas_max = profit_max - totalGas;
 
 
 // SPOT PENDING VIABLE PENDING TRANSACTION
                 // if (profitAfterGas > 0 && maxFrontRunAmount > 0  && req.body.status === "pending" && intrade === 0){
-                  if ( maxFrontRunAmount > 0  && req.body.status === "pending" && profitAfterGas > 0){
+                  if ( frontRunAmount_max > 0  && req.body.status === "pending" && profitAfterGas_max > 0){
                  
-                 
-                
-
                   const token1Amount_expectedAfterTrade = BigNumber(token1Amount).plus(BigNumber(req.body.value))
                   const token2Amount_expectedAfterTrade = BigNumber(token2Amount).minus(BigNumber(expectedPriceFormula))
-                  const amountOutFrontRun = amountOut(maxFrontRunAmount,token1Amount,token2Amount)
                   
-                  const expectedAmountOutTradeBack_pending = amountOut(amountOutFrontRun,token2Amount_expectedAfterTrade,token1Amount_expectedAfterTrade)
+                  const amountOutFrontRun_min = amountOut(frontRunAmount_min,token1Amount,token2Amount)
+                  const amountOutFrontRun_mid = amountOut(frontRunAmount_mid,token1Amount,token2Amount)
+                  const amountOutFrontRun_max = amountOut(frontRunAmount_max,token1Amount,token2Amount)
+                  
+                  const tradeBack_min = amountOut(amountOutFrontRun_min,token2Amount_expectedAfterTrade,token1Amount_expectedAfterTrade)
+                  const tradeBack_mid = amountOut(amountOutFrontRun_mid,token2Amount_expectedAfterTrade,token1Amount_expectedAfterTrade)
+                  const tradeBack_max = amountOut(amountOutFrontRun_max,token2Amount_expectedAfterTrade,token1Amount_expectedAfterTrade)
 
                   pendingData[req.body.hash] = {
-                    maxFrontRunAmount_pending : maxFrontRunAmount,
                     token1Amount_expectedAfterTrade : token1Amount_expectedAfterTrade,
                     token2Amount_expectedAfterTrade : token2Amount_expectedAfterTrade,
-                    
-                    expectedProfit_pending : expectedProf,
 
-                    amountOutFrontRun: amountOutFrontRun,
-                    expectedAmountOutTradeBack_pending : expectedAmountOutTradeBack_pending, 
+                    amountOutFrontRun_min : amountOutFrontRun_min,
+                    amountOutFrontRun_mid : amountOutFrontRun_mid,
+                    amountOutFrontRun_max : amountOutFrontRun_max,
+
+                    frontRunAmount_min : frontRunAmount_min,
+                    frontRunAmount_mid : frontRunAmount_mid,
+                    frontRunAmount_max : frontRunAmount_max,
+                    
+                    tradeBack_min : tradeBack_min,
+                    tradeBack_mid : tradeBack_mid, 
+                    tradeBack_max : tradeBack_max,
+
+                    profitAfterGas_min : profitAfterGas_min,
+                    profitAfterGas_mid : profitAfterGas_mid,
+                    profitAfterGas_max : profitAfterGas_max,
+
+                    profit_min : profit_min,
+                    profit_mid : profit_mid,
+                    profit_max : profit_max,
+
                     value_pending : req.body.value,
                     amountOut_pending : expectedPriceFormula,
                   }
 
-                  // maxFrontRunAmount_pending = maxFrontRunAmount
-                  // token1Amount_expectedAfterTrade = BigNumber(token1Amount).plus(BigNumber(req.body.value))
-                  // token2Amount_expectedAfterTrade = BigNumber(token2Amount).plus(BigNumber(expectedPriceFormula))
-                  
-                  // expectedProfit_pending = expectedProf
-                  // expectedAmountOutTradeBack_pending =  expected_amountOut_tradeBack(
-                  //   amountIn,
-                  //   token1Amount,
-                  //   token2Amount,
-                  //   BigNumber(req.body.contractCall.params.amountOutMin)
-                  // );
-
-                  // value_pending = req.body.value
-                  // amountOut_pending = expectedPriceFormula
-
                    console.log("-- TRADE START --------------")
                    console.log("hash: " + req.body.hash)
-                  
-                  // console.log("maxFrontRunAmount: " + maxFrontRunAmount)
-                  // console.log("minFrontRunAmount_aprox: " + minFrontRunAmount_aprox)
-                  
-                  // console.log("expectedProfit_pending: " + expectedProfit_pending)
-                  // console.log("profitAfterGas: " + profitAfterGas)
-                  // console.log(token1Amount + " " + token2Amount)
-                  // console.log(token1Amount_expectedAfterTrade + " " + token2Amount_expectedAfterTrade)
-
-                  // console.log("maxFrontRunAmount_pending : " + " " + pendingData[req.body.hash].maxFrontRunAmount_pending)
-                  // console.log("token1Amount_expectedAfterTrade : " + " " + pendingData[req.body.hash].token1Amount_expectedAfterTrade)
-                  // console.log("token2Amount_expectedAfterTrade : " + " " + pendingData[req.body.hash].token2Amount_expectedAfterTrade)
-                  
-                  // console.log("expectedProfit_pending : " + " " + pendingData[req.body.hash].expectedProfit_pending)
-                  // console.log("expectedAmountOutTradeBack_pending : " + " " + pendingData[req.body.hash].expectedAmountOutTradeBack_pending)
-                  // console.log("value_pending : " + " " + pendingData[req.body.hash].value_pending)
-                  // console.log("amountOut_pending : " + " " + pendingData[req.body.hash].amountOut_pending)
 
                   log(
                     req,
@@ -687,17 +811,38 @@ app.post("/hook", async (req, res) => {
                     token2Amount,
                     expectedPriceFormula,
                     expectedPriceUniSwap,
-                    maxFrontRunAmount,
-                    expectedProf,
+                    frontRunAmount_max,
+                    profit_max,
                     totalGas,
-                    profitAfterGas,
+                    profitAfterGas_max,
                     
                     pendingData[req.body.hash].token1Amount_expectedAfterTrade,
                     pendingData[req.body.hash].token2Amount_expectedAfterTrade,
-                    pendingData[req.body.hash].expectedProfit_pending,
-                    pendingData[req.body.hash].maxFrontRunAmount_pending,
-                    pendingData[req.body.hash].expectedAmountOutTradeBack_pending,
-                    "",                    
+
+                    pendingData[req.body.hash].frontRunAmount_min,
+                    pendingData[req.body.hash].tradeBack_min,
+                    "",
+                    pendingData[req.body.hash].profit_min,
+                    "",
+                    pendingData[req.body.hash].profitAfterGas_min,
+                    "",
+
+                    pendingData[req.body.hash].frontRunAmount_mid,
+                    pendingData[req.body.hash].tradeBack_mid,
+                    "",
+                    pendingData[req.body.hash].profit_mid,
+                    "",
+                    pendingData[req.body.hash].profitAfterGas_mid,
+                    "",
+                    
+                    pendingData[req.body.hash].frontRunAmount_max,
+                    pendingData[req.body.hash].tradeBack_max,
+                    "",
+                    pendingData[req.body.hash].profit_max,
+                    "",
+                    pendingData[req.body.hash].profitAfterGas_max,
+                    "",
+                    
                     pendingData[req.body.hash].value_pending,
                     pendingData[req.body.hash].amountOut_pending,
                   );
@@ -727,50 +872,63 @@ app.post("/hook", async (req, res) => {
                       token2Amount = BigNumber(result._reserve0);
                     }
               
-                    console.log(
-                      counter +
-                        " " +
-                        "reserves after confirm: " +
-                        token1Amount +
-                        " " +
-                        token2Amount 
-                    );
-                      const realTradeBack = amountOut(pendingData[req.body.hash].amountOutFrontRun,token2Amount,token1Amount)
-
-                    // console.log("maxFrontRunAmount_pending : " + " " + pendingData[req.body.hash].maxFrontRunAmount_pending)
-                    // console.log("token1Amount_expectedAfterTrade : " + " " + pendingData[req.body.hash].token1Amount_expectedAfterTrade)
-                    // console.log("token2Amount_expectedAfterTrade : " + " " + pendingData[req.body.hash].token2Amount_expectedAfterTrade)
                     
-                    // console.log("expectedProfit_pending : " + " " + pendingData[req.body.hash].expectedProfit_pending)
-                    // console.log("expectedAmountOutTradeBack_pending : " + " " + pendingData[req.body.hash].expectedAmountOutTradeBack_pending)
-                    // console.log("value_pending : " + " " + pendingData[req.body.hash].value_pending)
-                    // console.log("amountOut_pending : " + " " + pendingData[req.body.hash].amountOut_pending)
-                   // const amountOutBackTrade = amountOut(maxFrontRunAmount_pending, token2Amount, token1Amount )  
-                   // console.log("maxFrontRunAmount_pending amountOutBackTrade: " + maxFrontRunAmount_pending + " " + amountOutBackTrade)
+                    const realTradeBack_min = amountOut(pendingData[req.body.hash].amountOutFrontRun_min,token2Amount,token1Amount)
+                    const realTradeBack_mid = amountOut(pendingData[req.body.hash].amountOutFrontRun_mid,token2Amount,token1Amount)
+                    const realTradeBack_max = amountOut(pendingData[req.body.hash].amountOutFrontRun_max,token2Amount,token1Amount)
 
-                   log(
-                    req,
-                    token1symbol,
-                    token2symbol,
-                    token1Amount,
-                    token2Amount,
-                    expectedPriceFormula,
-                    expectedPriceUniSwap,
-                    maxFrontRunAmount,
-                    expectedProf,
-                    totalGas,
-                    profitAfterGas,
+                    const realProfit_min = realTradeBack_min - pendingData[req.body.hash].frontRunAmount_min
+                    const realProfit_mid = realTradeBack_mid - pendingData[req.body.hash].frontRunAmount_mid
+                    const realProfit_max = realTradeBack_max - pendingData[req.body.hash].frontRunAmount_max
                     
-                    pendingData[req.body.hash].token1Amount_expectedAfterTrade,
-                    pendingData[req.body.hash].token2Amount_expectedAfterTrade,
-                    pendingData[req.body.hash].expectedProfit_pending,
-                    pendingData[req.body.hash].maxFrontRunAmount_pending,
-                    pendingData[req.body.hash].expectedAmountOutTradeBack_pending,
-                    realTradeBack,                   
-                    pendingData[req.body.hash].value_pending,
-                    pendingData[req.body.hash].amountOut_pending,
-                  );
+                    const realProfitAfterGas_min = realProfit_min - totalGas
+                    const realProfitAfterGas_mid = realProfit_mid - totalGas
+                    const realProfitAfterGas_max = realProfit_max - totalGas
 
+                    log(
+                      req,
+                      token1symbol,
+                      token2symbol,
+                      token1Amount,
+                      token2Amount,
+                      expectedPriceFormula,
+                      expectedPriceUniSwap,
+                      frontRunAmount_max,
+                      profit_max,
+                      totalGas,
+                      profitAfterGas_max,
+                      
+                      pendingData[req.body.hash].token1Amount_expectedAfterTrade,
+                      pendingData[req.body.hash].token2Amount_expectedAfterTrade,
+
+                      pendingData[req.body.hash].frontRunAmount_min,
+                      pendingData[req.body.hash].tradeBack_min,
+                      realTradeBack_min,
+                      pendingData[req.body.hash].profit_min,
+                      realProfit_min,
+                      pendingData[req.body.hash].profitAfterGas_min,
+                      realProfitAfterGas_min,
+
+                      pendingData[req.body.hash].frontRunAmount_mid,
+                      pendingData[req.body.hash].tradeBack_mid,
+                      realTradeBack_mid,
+                      pendingData[req.body.hash].profit_mid,
+                      realProfit_mid,
+                      pendingData[req.body.hash].profitAfterGas_mid,
+                      realProfitAfterGas_mid,
+                      
+                      pendingData[req.body.hash].frontRunAmount_max,
+                      pendingData[req.body.hash].tradeBack_max,
+                      realTradeBack_max,
+                      pendingData[req.body.hash].profit_max,
+                      realProfit_max,
+                      pendingData[req.body.hash].profitAfterGas_max,
+                      realProfitAfterGas_max,
+
+                      pendingData[req.body.hash].value_pending,
+                      pendingData[req.body.hash].amountOut_pending,
+
+                    )
 
                   delete pendingData[req.body.hash] 
 
