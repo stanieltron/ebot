@@ -36,7 +36,7 @@ var web3 = new Web3(
 // wallet file password
 let password = 'kocur';
 
-// wallet creation, run only ones to create the wallet file
+// wallet creation, run once to create the wallet file
 
 // web3.eth.accounts.wallet.create(1);
 // let encryptedWallet = web3.eth.accounts.wallet.encrypt(password);
