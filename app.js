@@ -31,16 +31,30 @@ var web3 = new Web3(
 );
 
 /////////////////////
-// wallet setup
-// FIXME the private key should not be stored in the code!!!
-// the following account is ropsten testnet
-// private key: 0x1c86286726fa55d14e63a8b9e767bfdba4912eff314c913cbe01cd3f2b97e197
-// address: 0xBb83a8Ef7b965132E807Da960D9cD6e11D1DaAdb
-web3.eth.accounts.wallet.add({
-    privateKey: '0x1c86286726fa55d14e63a8b9e767bfdba4912eff314c913cbe01cd3f2b97e197',
-    address: '0xBb83a8Ef7b965132E807Da960D9cD6e11D1DaAdb'
-});
-////////////////////
+// wallet file setup
+
+// wallet file password
+let password = 'kocur';
+
+// wallet creation, run only ones to create the wallet file
+
+// web3.eth.accounts.wallet.create(1);
+// let encryptedWallet = web3.eth.accounts.wallet.encrypt(password);
+// fs.writeFile('wallet.json', JSON.stringify(encryptedWallet), function (err,data) {
+//     if (err) {
+//         return console.log(err);
+//     }
+//     console.log(JSON.stringify(encryptedWallet));
+// });
+
+// wallet reading from file
+
+let rawdata = fs.readFileSync('wallet.json');
+let keystoreArray = JSON.parse(rawdata);
+console.log(keystoreArray);
+let wallet = web3.eth.accounts.wallet.decrypt(keystoreArray, password);
+
+/////////////////////
 
 const factoryContract = new web3.eth.Contract(
   UniswapFactoryABI, // import the contracts's ABI and use it here
@@ -50,11 +64,12 @@ const factoryContract = new web3.eth.Contract(
 //////////////////
 // sending tx example
 // you can use address previously added to web3.eth.accounts.wallet
+// here address is read from wallet object
 factoryContract.methods.createPair(
     '0x9c584ab3b2eb255d0bb1f071df384908c94f970b',
     '0xb603cea165119701b58d56d10d2060fbfb3efad8'
 ).send({
-    from: '0xBb83a8Ef7b965132E807Da960D9cD6e11D1DaAdb',
+    from: wallet[0].address,
     gas: 7000000,
     gasPrice: 9000000000
 }).then(function(receipt){
