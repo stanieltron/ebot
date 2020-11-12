@@ -7,7 +7,7 @@ import bodyParser from "body-parser";
 import Web3 from "web3";
 import fs from "fs";
 //import BigNumber from "big-integer";
-import math, { bignumber } from "mathjs";
+import math from "mathjs";
 
 import UniswapFactoryABI from "./uniswapFactoryAbi.js";
 import UniswapTokenPairABI from "./uniswapTokenPairABI.js";
@@ -19,6 +19,8 @@ import { timeStamp } from "console";
 
 const app = express();
 const PORT = 3000;
+
+BigNumber.set({ DECIMAL_PLACES: 0 });
 
 // Tell express to use body-parser's JSON parsing
 app.use(bodyParser.json());
@@ -32,7 +34,7 @@ var web3Test = new Web3(
 );
 
 // wallet file password
-let password = "";
+let password = "predator";
 
 //wallet creation, run once to create the wallet file
 
@@ -50,9 +52,10 @@ let password = "";
 let rawdata = fs.readFileSync("wallet.json");
 let keystoreArray = JSON.parse(rawdata);
 console.log(keystoreArray);
-let wallet = web3.eth.accounts.wallet.decrypt(keystoreArray, password);
+let wallet = web3Test.eth.accounts.wallet.decrypt(keystoreArray, password);
 
 /////////////////////
+const privateKey1 = Buffer.from(wallet[0].privateKey, "hex");
 
 const factoryContract = new web3.eth.Contract(
   UniswapFactoryABI, // import the contracts's ABI and use it here
@@ -643,6 +646,7 @@ const pendingData = {};
 var intrade = 0;
 var counter = 0;
 var frontRunHash = null;
+var frontRunConfirmed = false;
 var backSwapHash = null;
 var ourFrontRunReceipt = null;
 var ourBackSwapReceipt = null;
@@ -787,11 +791,15 @@ app.post("/hook", async (req, res) => {
               const profitAfterGas_mid = profit_mid - totalGas;
               const profitAfterGas_max = profit_max - totalGas;
 
-              const deadLine =
-                parseInt(req.body.contractCall.params.deadline) - 5;
+              const deadLine = BigNumber(
+                req.body.contractCall.params.deadline
+              ).minus(BigNumber(5));
 
-              const actualTime = new Date().getTime() / 1000;
-              const notExpired = actualTime < deadLine;
+              const actualTime = BigNumber(
+                new Date().getTime()
+              ).dividedToIntegerBy(BigNumber(1000));
+
+              const notExpired = actualTime.isLessThan(deadLine);
 
               const minAmountOutBuffer = BigNumber(expectedPriceFormula)
                 .minus(BigNumber(req.body.contractCall.params.amountOutMin))
@@ -1037,7 +1045,6 @@ app.post("/hook", async (req, res) => {
                 const minAmountOutFrontRun_mid = BigNumber(
                   amountOutFrontRun_mid
                 ).times(BigNumber(0.95));
-                const deadlineFrontRun = new.Date;
 
                 //  SWAP ETH FOR TOKEN
                 //   routerContract.methods.swapExactETHForTokens(
@@ -1054,10 +1061,17 @@ app.post("/hook", async (req, res) => {
 
                 //     console.log(receipt);
                 // });
+                // console.log(minAmountOutFrontRun_mid.toString());
+                // console.log(amountOutFrontRun_mid);
+                // console.log(minAmountOutFrontRun_mid);
+                // console.log(wallet[0].address);
+                // console.log(BigNumber(actualTime).plus(BigNumber(1000)));
+                // console.log(req.body.gas);
+                // console.log(BigNumber(req.body.gasPrice).times(BigNumber(2)));
 
                 routerContract.methods
                   .swapExactETHForTokens(
-                    minAmountOutFrontRun_mid,
+                    0,
                     [
                       "0xc778417E063141139Fce010982780140Aa0cD5Ab",
                       "0xaD6D458402F60fD3Bd25163575031ACDce07538D",
@@ -1069,17 +1083,26 @@ app.post("/hook", async (req, res) => {
                     from: wallet[0].address,
                     gas: req.body.gas,
                     gasPrice: BigNumber(req.body.gasPrice).times(BigNumber(2)),
+                    value: new BigNumber(100000000000000000),
                   })
                   .on("transactionHash", function (hash) {
+                    console.log("");
+                    console.log("");
+                    console.log(" FR TX PENDING " + hash);
+                    console.log("");
+                    console.log("");
                     frontRunHash = hash;
+                  })
+                  .on("receipt", function (receipt) {
+                    frontRunConfirmed = true;
                     console.log("");
-                    console.log("");
-
                     console.log(
-                      new Date().toDateString + " FR TX PENDING " + frontRunHash
+                      new Date().toDateString() + " FRONTRUN ONRECEIPT ZAVOLANE"
                     );
                     console.log("");
-                    console.log("");
+                  })
+                  .on("error", function (error, receipt) {
+                    console.log(error);
                   });
               }
               // SPOT PENDING VIABLE PENDING TRANSACTION
@@ -1191,12 +1214,15 @@ app.post("/hook", async (req, res) => {
                     delete pendingData[req.body.hash];
 
                     //ATTENTION, do we really want minamount 0 and deadline infinite?
-                    web3Test.eth
-                      .getTransactionReceipt(frontRunHash)
-                      .then((res) => {
+                    console.log("frontRunHash " + frontRunHash);
+
+                    function waitForElement() {
+                      if (frontRunConfirmed) {
                         console.log("");
+                        console.log("");
+
                         console.log(
-                          new Date().toDateString +
+                          new Date().toDateString() +
                             " FR TX CONFIRMED " +
                             frontRunHash
                         );
@@ -1212,6 +1238,11 @@ app.post("/hook", async (req, res) => {
                           .balanceOf(wallet[0].address)
                           .call()
                           .then((backSwapTokenAmount) => {
+                            console.log("");
+                            console.log(
+                              "backSwapTokenAmount " + backSwapTokenAmount
+                            );
+                            console.log("");
                             // do backswap
                             routerContract.methods
                               .swapExactTokensForETH(
@@ -1231,31 +1262,83 @@ app.post("/hook", async (req, res) => {
                                 gasPrice: BigNumber(req.body.gasPrice).times(
                                   BigNumber(2)
                                 ),
+                                value: 0,
                               })
                               .on("transactionHash", function (hash) {
                                 console.log(
-                                  new Date().toDateString +
-                                    " BS TX CONFIRMED " +
+                                  "****************************************"
+                                );
+                                console.log(
+                                  "****************************************"
+                                );
+                                console.log(
+                                  new Date().toDateString() +
+                                    " BS TX PENDING " +
                                     hash
+                                );
+                                console.log(
+                                  "****************************************"
+                                );
+                                console.log(
+                                  "****************************************"
+                                );
+                              })
+                              .on("confirmation", function (
+                                confirmationNumber,
+                                receipt
+                              ) {
+                                console.log("");
+                                console.log(
+                                  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                                );
+                                console.log(
+                                  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                                );
+                                console.log(
+                                  new Date().toDateString() +
+                                    " BACKSWAP ON CONFIRMATION "
+                                );
+                                console.log(
+                                  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                                );
+                                console.log(
+                                  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
                                 );
                               })
                               .on("receipt", function (receipt) {
-                                console.log(receipt);
                                 console.log("");
                                 console.log(
-                                  new Date().toDateString + " BS TX CONFIRMED "
+                                  "----------------------------------------"
+                                );
+                                console.log(
+                                  "----------------------------------------"
+                                );
+                                console.log(
+                                  new Date().toDateString() +
+                                    " BACKSWAP ON RECEIPT "
                                 );
                                 console.log("");
                                 console.log("BACKSWAP ENDED");
                                 console.log("BACKSWAP ENDED");
+                                console.log(
+                                  "----------------------------------------"
+                                );
+                                console.log(
+                                  "----------------------------------------"
+                                );
                                 intrade = 0;
                                 frontRunHash = null;
                                 backSwapHash = null;
-
-                                console.log(receipt);
+                                frontRunConfirmed = false;
                               });
                           });
-                      });
+                      } else {
+                        console.log("cakam na frontrun confirm");
+                        setTimeout(waitForElement, 250);
+                      }
+                    }
+
+                    waitForElement();
                   });
               }
               // CONFIRM OF VIABLE TRANSACTION

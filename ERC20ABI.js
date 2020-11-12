@@ -5,7 +5,7 @@ const ERC20ABI = [
     outputs: [{ internalType: "uint256", name: "", type: "uint256" }],
     stateMutability: "view",
     type: "function",
-    constant: True,
+    constant: true,
   },
   {
     inputs: [],
@@ -13,7 +13,7 @@ const ERC20ABI = [
     outputs: [{ internalType: "uint8", name: "", type: "uint8" }],
     stateMutability: "view",
     type: "function",
-    constant: True,
+    constant: true,
   },
   {
     inputs: [],
@@ -21,7 +21,7 @@ const ERC20ABI = [
     outputs: [{ internalType: "string", name: "", type: "string" }],
     stateMutability: "view",
     type: "function",
-    constant: True,
+    constant: true,
   },
   {
     inputs: [],
@@ -29,7 +29,7 @@ const ERC20ABI = [
     outputs: [{ internalType: "uint256", name: "", type: "uint256" }],
     stateMutability: "view",
     type: "function",
-    constant: True,
+    constant: true,
   },
 ];
 
