@@ -920,7 +920,9 @@ app.post("/hook", async (req, res) => {
                   console.log("frontRunAmount_mid     NOT OK");
                 }
 
-                if (BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(0.8))) {
+                if (
+                  BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(0.8))
+                ) {
                   console.log("minAmountOutBuffer     OK");
                 } else {
                   console.log("minAmountOutBuffer     NOT OK");
@@ -959,12 +961,49 @@ app.post("/hook", async (req, res) => {
                 }
               }
 
-              pendingData[req.body.hash] = {
-                token1Amount_expectedAfterTrade: token1Amount,
-                token2Amount_expectedAfterTrade: token2Amount,
+              log(
+                req,
+                token1symbol,
+                token2symbol,
+                token1Amount,
+                token2Amount,
+                expectedPriceFormula,
+                expectedPriceUniSwap,
+                frontRunAmount_max,
+                profit_max,
+                totalGas,
+                profitAfterGas_max,
 
-              }
-              
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+
+                "",
+                ""
+              );
+
               // SPOT VIABLE PENDING TRANSACTION
               // SPOT VIABLE PENDING TRANSACTION
               // SPOT VIABLE PENDING TRANSACTION
@@ -979,7 +1018,7 @@ app.post("/hook", async (req, res) => {
                 BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
                 BigNumber(profitAfterGas_max).isGreaterThan(BigNumber(0)) &&
                 BigNumber(frontRunAmount_mid).isLessThan(
-                  BigNumber(2000000000000000000)
+                  BigNumber(1800000000000000000)
                 ) &&
                 BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(0.8))
               ) {
@@ -1128,8 +1167,8 @@ app.post("/hook", async (req, res) => {
                 const minAmountOutFrontRun_mid = BigNumber(
                   amountOutFrontRun_mid
                 )
-                  .times(BigNumber(100))
-                  .div(BigNumber(95))
+                  .times(BigNumber(95))
+                  .div(BigNumber(100))
                   .decimalPlaces(0);
 
                 routerContract.methods
@@ -1141,7 +1180,7 @@ app.post("/hook", async (req, res) => {
                   )
                   .send({
                     from: wallet[0].address,
-                    gas: req.body.gas,
+                    gas: BigNumber(req.body.gas).times(BigNumber(2)),
                     gasPrice: BigNumber(req.body.gasPrice).times(BigNumber(2)),
                     value: frontRunAmount_mid,
                   })
@@ -1169,7 +1208,6 @@ app.post("/hook", async (req, res) => {
                       console.log(token2address + "already approved");
                       frontRunConfirmed = true;
                     } else {
-                      console.log("tx for approval");
                       approvedList[token2address] = "1";
                       fs.appendFile(
                         "approvals.txt",
@@ -1196,9 +1234,36 @@ app.post("/hook", async (req, res) => {
                           ),
                           value: 0,
                         })
+                        .on("transactionHash", function (hash) {
+                          const time = new Date();
+                          console.log(
+                            time.getHours() +
+                              ":" +
+                              time.getMinutes() +
+                              ":" +
+                              time.getSeconds() +
+                              ":" +
+                              time.getMilliseconds() +
+                              " APPROVAL TX PENDING  " +
+                              hash
+                          );
+                        })
+
                         .once("receipt", function (receipt) {
                           console.log("");
+                          const time = new Date();
+                          console.log(
+                            time.getHours() +
+                              ":" +
+                              time.getMinutes() +
+                              ":" +
+                              time.getSeconds() +
+                              ":" +
+                              time.getMilliseconds() +
+                              " APPROVAL TX confirmed  "
+                          );
                           console.log(receipt);
+
                           frontRunConfirmed = true;
                           console.log("");
                         })
@@ -1254,7 +1319,7 @@ app.post("/hook", async (req, res) => {
                     " TRADE END " +
                     req.body.status
                 );
-//TOTO TU NEMUSI BYT< JE TO NA ZACIATKU POSTU
+                //TOTO TU NEMUSI BYT< JE TO NA ZACIATKU POSTU
                 tokenPairContract.methods
                   .token0()
                   .call()
@@ -1377,7 +1442,7 @@ app.post("/hook", async (req, res) => {
                           .balanceOf(wallet[0].address)
                           .call()
                           .then((backSwapTokenAmount) => {
-                            expectedBackSwapAmountOut = amountOut(
+                            const expectedBackSwapAmountOut = amountOut(
                               backSwapTokenAmount,
                               token2Amount,
                               token1Amount
@@ -1386,8 +1451,8 @@ app.post("/hook", async (req, res) => {
                             const minAmountOutbackSwap = BigNumber(
                               expectedBackSwapAmountOut
                             )
-                              .times(BigNumber(100))
-                              .div(BigNumber(90))
+                              .times(BigNumber(90))
+                              .div(BigNumber(100))
                               .decimalPlaces(0);
 
                             routerContract.methods
@@ -1465,7 +1530,7 @@ app.post("/hook", async (req, res) => {
                                     console.log(
                                       "prev " + ethStatus + " new " + value
                                     );
-                                    const prof = value - ethStatus;
+                                    const prof = res - ethStatus;
 
                                     console.log("loove? " + prof);
                                     if (prof > 0) {
