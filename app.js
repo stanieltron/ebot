@@ -33,7 +33,7 @@ var web3Test = new Web3(
 );
 
 // wallet file password
-let password = "predator";
+let password = "";
 
 //wallet creation, run once to create the wallet file
 
@@ -656,18 +656,11 @@ var frontRunHash = null;
 var frontRunConfirmed = false;
 var ethStatus = 0;
 
-checkETHonContract.methods
-  .balanceOf(wallet[0].address)
-  .call()
-  .then((value) => {
-    ethStatus = value;
-  });
+web3.eth.getBalance(wallet[0].address).then((res) => {
+  ethStatus = res;
+});
 
 app.post("/hook", async (req, res) => {
-  const methodName = req.body.contractCall
-    ? req.body.contractCall.methodName
-    : "";
-  const dateOfAccepting = new Date().toISOString();
   counter++;
 
   var token1symbol = "";
@@ -685,7 +678,7 @@ app.post("/hook", async (req, res) => {
   const token1address = req.body.contractCall.params.path[0];
   const token2address = req.body.contractCall.params.path[1];
 
-factoryContract.methods
+  factoryContract.methods
     .getPair(
       req.body.contractCall.params.path[0],
       req.body.contractCall.params.path[1]
@@ -731,13 +724,13 @@ factoryContract.methods
                 token2address
               );
 
-               tokenContract1.methods
+              tokenContract1.methods
                 .symbol()
                 .call()
                 .then(function (result) {
                   token1symbol = result;
                 });
-               tokenContract2.methods
+              tokenContract2.methods
                 .symbol()
                 .call()
                 .then(function (result) {
@@ -829,6 +822,7 @@ factoryContract.methods
                 );
                 console.log(counter + " " + token1symbol + " " + token2symbol);
                 console.log("");
+                console.log("eth na penazenke " + ethStatus);
                 console.log("INTRADE: " + intrade);
                 console.log("status: " + req.body.status);
                 console.log("notExpired: " + notExpired);
@@ -845,6 +839,16 @@ factoryContract.methods
                   "minAmountOutBuffer " + BigNumber(minAmountOutBuffer)
                 );
                 console.log("");
+
+                if (
+                  BigNumber(ethStatus).isGreaterThan(
+                    BigNumber(frontRunAmount_mid)
+                  )
+                ) {
+                  console.log("ethStatus                OK");
+                } else {
+                  console.log("ethStatus                NOT OK");
+                }
 
                 if (intrade === 0) {
                   console.log("intrade                OK");
@@ -878,7 +882,7 @@ factoryContract.methods
 
                 if (
                   BigNumber(frontRunAmount_mid).isLessThan(
-                    BigNumber(10000000000000000000)
+                    BigNumber(1200000000000000000)
                   )
                 ) {
                   console.log("frontRunAmount_mid     OK");
@@ -896,13 +900,16 @@ factoryContract.methods
                 );
               } else {
                 if (
+                  BigNumber(ethStatus).isGreaterThan(
+                    BigNumber(frontRunAmount_mid)
+                  ) &&
                   intrade === 1 &&
                   req.body.status === "pending" &&
                   notExpired &&
                   BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
                   BigNumber(profitAfterGas_max).isGreaterThan(BigNumber(0)) &&
                   BigNumber(frontRunAmount_mid).isLessThan(
-                    BigNumber(1000000000000000000)
+                    BigNumber(1200000000000000000)
                   ) &&
                   BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(1))
                 ) {
@@ -916,14 +923,16 @@ factoryContract.methods
               // SPOT VIABLE PENDING TRANSACTION
 
               if (
+                BigNumber(ethStatus).isGreaterThan(
+                  BigNumber(frontRunAmount_mid)
+                ) &&
                 intrade === 0 &&
                 req.body.status === "pending" &&
-                notExpired
-                 &&
+                notExpired &&
                 BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
                 BigNumber(profitAfterGas_max).isGreaterThan(BigNumber(0)) &&
                 BigNumber(frontRunAmount_mid).isLessThan(
-                  BigNumber(1000000000000000000)
+                  BigNumber(1200000000000000000)
                 ) &&
                 BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(1))
               ) {
@@ -1073,15 +1082,13 @@ factoryContract.methods
                   amountOutFrontRun_mid
                 )
                   .times(BigNumber(100))
-                  .div(BigNumber(95)).decimalPlaces(0);
+                  .div(BigNumber(95))
+                  .decimalPlaces(0);
 
                 routerContract.methods
                   .swapExactETHForTokens(
                     minAmountOutFrontRun_mid,
-                    [
-                      token1address,
-                      token2address,
-                    ],
+                    [token1address, token2address],
                     wallet[0].address,
                     BigNumber(actualTime).plus(BigNumber(12))
                   )
@@ -1313,7 +1320,6 @@ factoryContract.methods
 
                         console.log("");
 
-                        
                         //token2address
                         const tokenContract = new web3.eth.Contract(
                           ERC20ABI,
@@ -1324,24 +1330,25 @@ factoryContract.methods
                           .balanceOf(wallet[0].address)
                           .call()
                           .then((backSwapTokenAmount) => {
-
-                            expectedBackSwapAmountOut = amountOut(backSwapTokenAmount,token2Amount,token1Amount)
+                            expectedBackSwapAmountOut = amountOut(
+                              backSwapTokenAmount,
+                              token2Amount,
+                              token1Amount
+                            );
 
                             const minAmountOutbackSwap = BigNumber(
                               expectedBackSwapAmountOut
                             )
                               .times(BigNumber(100))
-                              .div(BigNumber(90)).decimalPlaces(0);  
-    
+                              .div(BigNumber(90))
+                              .decimalPlaces(0);
+
                             routerContract.methods
                               .swapExactTokensForETH(
                                 backSwapTokenAmount,
                                 //FIXME do we really want minamount 0 and deadline infinite?
                                 minAmountOutbackSwap,
-                                [
-                                  token2address,
-                                  token1address
-                                ],
+                                [token2address, token1address],
                                 wallet[0].address,
                                 BigNumber(actualTime).plus(BigNumber(1000))
                               )
@@ -1405,10 +1412,9 @@ factoryContract.methods
                                     " BS ON RECEIPT "
                                 );
                                 intrade = 0;
-                                checkETHonContract.methods
-                                  .balanceOf(wallet[0].address)
-                                  .call()
-                                  .then((value) => {
+                                web3.eth
+                                  .getBalance(wallet[0].address)
+                                  .then((res) => {
                                     console.log(
                                       "prev " + ethStatus + " new " + value
                                     );
@@ -1434,8 +1440,9 @@ factoryContract.methods
                                       console.log(":(   OSRALO NAS    :(");
                                       console.log("");
                                     }
-                                    ethStatus = value;
+                                    ethStatus = res;
                                   });
+
                                 frontRunHash = null;
                                 frontRunConfirmed = false;
                               })
@@ -1467,6 +1474,10 @@ factoryContract.methods
     });
   res.status(200).end();
 });
-
+console.log("sampanske prichystane");
+console.log("bankar vo svajci caka");
+console.log("modelky objednane");
+console.log("letsgo");
+console.log("");
 // Start express on the defined port
 app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
