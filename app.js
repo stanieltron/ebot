@@ -33,7 +33,7 @@ var web3Test = new Web3(
 );
 
 // wallet file password
-let password = "";
+let password = "bohatier";
 
 //wallet creation, run once to create the wallet file
 
@@ -51,7 +51,7 @@ let password = "";
 let rawdata = fs.readFileSync("wallet.json");
 let keystoreArray = JSON.parse(rawdata);
 console.log(keystoreArray);
-let wallet = web3Test.eth.accounts.wallet.decrypt(keystoreArray, password);
+let wallet = web3.eth.accounts.wallet.decrypt(keystoreArray, password);
 
 /////////////////////
 
@@ -669,7 +669,7 @@ app.post("/hook", async (req, res) => {
   var token1Amount = 0;
   var token2Amount = 0;
   var expectedPriceUniSwap = 0;
-  const amountIn = req.body.value;
+  const amountIn = BigNumber(req.body.value);
   const valueHuman = BigNumber(req.body.value).div(
     BigNumber(1000000000000000000)
   );
@@ -827,13 +827,43 @@ app.post("/hook", async (req, res) => {
                 console.log("status: " + req.body.status);
                 console.log("notExpired: " + notExpired);
                 console.log("");
-                console.log("frontRunAmount_min " + frontRunAmount_min);
-                console.log("frontRunAmount_mid " + frontRunAmount_mid);
-                console.log("frontRunAmount_max " + frontRunAmount_max);
+                console.log(
+                  "frontRunAmount_min " +
+                    BigNumber(frontRunAmount_min).div(
+                      BigNumber("1000000000000000000")
+                    )
+                );
+                console.log(
+                  "frontRunAmount_mid " +
+                    BigNumber(frontRunAmount_mid).div(
+                      BigNumber("1000000000000000000")
+                    )
+                );
+                console.log(
+                  "frontRunAmount_max " +
+                    BigNumber(frontRunAmount_max).div(
+                      BigNumber("1000000000000000000")
+                    )
+                );
                 console.log("");
-                console.log("profitAfterGas_min " + profitAfterGas_min);
-                console.log("profitAfterGas_mid " + profitAfterGas_mid);
-                console.log("profitAfterGas_max " + profitAfterGas_max);
+                console.log(
+                  "profitAfterGas_min " +
+                    BigNumber(profitAfterGas_min).div(
+                      BigNumber("1000000000000000000")
+                    )
+                );
+                console.log(
+                  "profitAfterGas_mid " +
+                    BigNumber(profitAfterGas_mid).div(
+                      BigNumber("1000000000000000000")
+                    )
+                );
+                console.log(
+                  "profitAfterGas_max " +
+                    BigNumber(profitAfterGas_max).div(
+                      BigNumber("1000000000000000000")
+                    )
+                );
                 console.log("");
                 console.log(
                   "minAmountOutBuffer " + BigNumber(minAmountOutBuffer)
@@ -882,7 +912,7 @@ app.post("/hook", async (req, res) => {
 
                 if (
                   BigNumber(frontRunAmount_mid).isLessThan(
-                    BigNumber(1200000000000000000)
+                    BigNumber(2000000000000000000)
                   )
                 ) {
                   console.log("frontRunAmount_mid     OK");
@@ -890,10 +920,21 @@ app.post("/hook", async (req, res) => {
                   console.log("frontRunAmount_mid     NOT OK");
                 }
 
-                if (BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(1))) {
+                if (BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(0.8))) {
                   console.log("minAmountOutBuffer     OK");
                 } else {
                   console.log("minAmountOutBuffer     NOT OK");
+                }
+                console.log("");
+                if (
+                  BigNumber(frontRunAmount_mid).isGreaterThan(
+                    BigNumber(10000000000000000000)
+                  ) &&
+                  BigNumber(frontRunAmount_mid).isLessThan(
+                    BigNumber(20000000000000000000)
+                  )
+                ) {
+                  console.log("BOLO BY VOSLO S 2");
                 }
                 console.log(
                   "--------------------------------------------------------------------------------------"
@@ -909,15 +950,21 @@ app.post("/hook", async (req, res) => {
                   BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
                   BigNumber(profitAfterGas_max).isGreaterThan(BigNumber(0)) &&
                   BigNumber(frontRunAmount_mid).isLessThan(
-                    BigNumber(1200000000000000000)
+                    BigNumber(2000000000000000000)
                   ) &&
-                  BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(1))
+                  BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(0.8))
                 ) {
                   console.log(req.body.hash + " MISSED - IN TRADE");
                 } else {
                 }
               }
 
+              pendingData[req.body.hash] = {
+                token1Amount_expectedAfterTrade: token1Amount,
+                token2Amount_expectedAfterTrade: token2Amount,
+
+              }
+              
               // SPOT VIABLE PENDING TRANSACTION
               // SPOT VIABLE PENDING TRANSACTION
               // SPOT VIABLE PENDING TRANSACTION
@@ -932,9 +979,9 @@ app.post("/hook", async (req, res) => {
                 BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
                 BigNumber(profitAfterGas_max).isGreaterThan(BigNumber(0)) &&
                 BigNumber(frontRunAmount_mid).isLessThan(
-                  BigNumber(1200000000000000000)
+                  BigNumber(2000000000000000000)
                 ) &&
-                BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(1))
+                BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(0.8))
               ) {
                 intrade = 1;
 
@@ -1132,7 +1179,7 @@ app.post("/hook", async (req, res) => {
                         }
                       );
 
-                      const tokenApprovalContract = new web3Test.eth.Contract(
+                      const tokenApprovalContract = new web3.eth.Contract(
                         ERC20ABI,
                         token2address
                       );
@@ -1207,7 +1254,7 @@ app.post("/hook", async (req, res) => {
                     " TRADE END " +
                     req.body.status
                 );
-
+//TOTO TU NEMUSI BYT< JE TO NA ZACIATKU POSTU
                 tokenPairContract.methods
                   .token0()
                   .call()
