@@ -20,8 +20,6 @@ import { timeStamp } from "console";
 const app = express();
 const PORT = 3000;
 
-BigNumber.set({ DECIMAL_PLACES: 0 });
-
 // Tell express to use body-parser's JSON parsing
 app.use(bodyParser.json());
 
@@ -801,8 +799,8 @@ app.post("/hook", async (req, res) => {
 
               const minAmountOutBuffer = BigNumber(expectedPriceFormula)
                 .minus(BigNumber(req.body.contractCall.params.amountOutMin))
-                .div(BigNumber(expectedPriceFormula))
-                .times(BigNumber(100));
+                .times(BigNumber(100))
+                .div(BigNumber(expectedPriceFormula));
 
               console.log("");
 
@@ -891,14 +889,13 @@ app.post("/hook", async (req, res) => {
                 if (
                   intrade === 1 &&
                   req.body.status === "pending" &&
-                  notExpired
-                  // &&
-                  // BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
-                  // BigNumber(profitAfterGas_max).isGreaterThan(BigNumber(0)) &&
-                  // BigNumber(frontRunAmount_mid).isLessThan(
-                  //   BigNumber(10000000000000000000)
-                  // ) &&
-                  // BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(1))
+                  notExpired &&
+                  BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
+                  BigNumber(profitAfterGas_max).isGreaterThan(BigNumber(0)) &&
+                  BigNumber(frontRunAmount_mid).isLessThan(
+                    BigNumber(10000000000000000000)
+                  ) &&
+                  BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(1))
                 ) {
                   console.log(req.body.hash + " MISSED - IN TRADE");
                 } else {
@@ -913,7 +910,7 @@ app.post("/hook", async (req, res) => {
                 intrade === 0 &&
                 req.body.status === "pending" &&
                 notExpired
-                // &&
+                //  &&
                 // BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
                 // BigNumber(profitAfterGas_max).isGreaterThan(BigNumber(0)) &&
                 // BigNumber(frontRunAmount_mid).isLessThan(
@@ -1170,7 +1167,8 @@ app.post("/hook", async (req, res) => {
                     time.getSeconds() +
                     ":" +
                     time.getMilliseconds() +
-                    " TRADE END "
+                    " TRADE END " +
+                    req.body.status
                 );
 
                 tokenPairContract.methods
@@ -1315,7 +1313,9 @@ app.post("/hook", async (req, res) => {
                               )
                               .send({
                                 from: wallet[0].address,
-                                gas: req.body.gas,
+                                gas: BigNumber(req.body.gas).times(
+                                  BigNumber(2)
+                                ),
                                 gasPrice: BigNumber(req.body.gasPrice).times(
                                   BigNumber(2)
                                 ),
