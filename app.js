@@ -806,8 +806,6 @@ app.post("/hook", async (req, res) => {
 
               console.log("");
 
-              
-
               if (intrade === 0) {
                 console.log(
                   "--------------------------------------------------------------------------------------"
@@ -902,8 +900,6 @@ app.post("/hook", async (req, res) => {
                   // ) &&
                   // BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(1))
                 ) {
-                  
-
                   console.log(req.body.hash + " MISSED - IN TRADE");
                 } else {
                 }
@@ -1382,21 +1378,27 @@ app.post("/hook", async (req, res) => {
                                     console.log(
                                       "prev " + ethStatus + " new " + value
                                     );
-                                    const prof = value-
-                                      ethStatus
-                                    
+                                    const prof = value - ethStatus;
+
                                     console.log("loove? " + prof);
-                                    if (prof > 0){
-                                      console.log("")
-                                      console.log(" *********************************************************")
-                                      console.log(" * CHA-CHING *    " + prof + " big 8====> play, well done!")
-                                      console.log(" *********************************************************")
-                                      console.log("")
-                                    }
-                                    else {
-                                      console.log("")
-                                      console.log(":(   OSRALO NAS    :(")
-                                      console.log("")
+                                    if (prof > 0) {
+                                      console.log("");
+                                      console.log(
+                                        " *********************************************************"
+                                      );
+                                      console.log(
+                                        " * CHA-CHING *    " +
+                                          prof +
+                                          " big 8====> play, well done!"
+                                      );
+                                      console.log(
+                                        " *********************************************************"
+                                      );
+                                      console.log("");
+                                    } else {
+                                      console.log("");
+                                      console.log(":(   OSRALO NAS    :(");
+                                      console.log("");
                                     }
                                     ethStatus = value;
                                   });
@@ -1411,7 +1413,7 @@ app.post("/hook", async (req, res) => {
                           });
                       } else {
                         if (intrade === 1) {
-                          console.log("cakam na frontrun confirm");
+                          console.log("hovno spadlo nestihli sme obehnut");
                           setTimeout(waitForElement, 250);
                         } else {
                           frontRunHash = null;
