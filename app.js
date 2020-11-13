@@ -65,6 +65,10 @@ const routerContract = new web3Test.eth.Contract(
   UniswapRouterABI,
   "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
 );
+const checkETHonContract = new web3.eth.Contract(
+  ERC20ABI,
+  "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+);
 
 const frontRunAmount = (amountI, reserveI, reserveOu, minAmountOu) => {
   const amountIn = BigNumber(amountI);
@@ -647,9 +651,14 @@ var intrade = 0;
 var counter = 0;
 var frontRunHash = null;
 var frontRunConfirmed = false;
-var backSwapHash = null;
-var ourFrontRunReceipt = null;
-var ourBackSwapReceipt = null;
+var ethStatus = 0;
+
+checkETHonContract.methods
+  .balanceOf(wallet[0].address)
+  .call()
+  .then((value) => {
+    ethStatus = value;
+  });
 
 app.post("/hook", async (req, res) => {
   const methodName = req.body.contractCall
@@ -667,17 +676,6 @@ app.post("/hook", async (req, res) => {
   const amountIn = req.body.value;
   const valueHuman = BigNumber(req.body.value).div(
     BigNumber(1000000000000000000)
-  );
-  console.log(
-    counter +
-      " " +
-      methodName +
-      " " +
-      req.body.status +
-      " " +
-      valueHuman +
-      " " +
-      req.body.hash
   );
 
   var pairAddress = "";
@@ -807,24 +805,24 @@ app.post("/hook", async (req, res) => {
                 .times(BigNumber(100));
 
               console.log("");
-              console.log("");
-              console.log(
-                "--------------------------------------------------------------------------------------"
-              );
 
-              console.log(
-                counter +
-                  " " +
-                  BigNumber(req.body.value).div(
-                    BigNumber(1000000000000000000)
-                  ) +
-                  " " +
-                  req.body.status +
-                  " " +
-                  req.body.hash
-              );
-              console.log(counter + " " + token1symbol + " " + token2symbol);
+              
+
               if (intrade === 0) {
+                console.log(
+                  "--------------------------------------------------------------------------------------"
+                );
+                console.log(
+                  "E: " +
+                    BigNumber(req.body.value).div(
+                      BigNumber(1000000000000000000)
+                    ) +
+                    " " +
+                    req.body.status +
+                    " " +
+                    req.body.hash
+                );
+                console.log(counter + " " + token1symbol + " " + token2symbol);
                 console.log("");
                 console.log("INTRADE: " + intrade);
                 console.log("status: " + req.body.status);
@@ -888,12 +886,28 @@ app.post("/hook", async (req, res) => {
                 } else {
                   console.log("minAmountOutBuffer     NOT OK");
                 }
+                console.log(
+                  "--------------------------------------------------------------------------------------"
+                );
               } else {
-                console.log("IGNORED - IN TRADE");
+                if (
+                  intrade === 1 &&
+                  req.body.status === "pending" &&
+                  notExpired
+                  // &&
+                  // BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
+                  // BigNumber(profitAfterGas_max).isGreaterThan(BigNumber(0)) &&
+                  // BigNumber(frontRunAmount_mid).isLessThan(
+                  //   BigNumber(10000000000000000000)
+                  // ) &&
+                  // BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(1))
+                ) {
+                  
+
+                  console.log(req.body.hash + " MISSED - IN TRADE");
+                } else {
+                }
               }
-              console.log(
-                "--------------------------------------------------------------------------------------"
-              );
 
               // SPOT VIABLE PENDING TRANSACTION
               // SPOT VIABLE PENDING TRANSACTION
@@ -955,20 +969,31 @@ app.post("/hook", async (req, res) => {
                 console.log("");
                 console.log("");
 
-                console.log("------------- TRADE START ----------------");
-                console.log("");
+                const startTime = new Date();
                 console.log(
-                  "Expected " +
+                  startTime.getHours() +
+                    ":" +
+                    startTime.getMinutes() +
+                    ":" +
+                    startTime.getSeconds() +
+                    ":" +
+                    startTime.getMilliseconds() +
+                    " TRADE START " +
+                    " carujeme s " +
                     frontRunAmount_mid +
-                    " ETH --> " +
-                    amountOutFrontRun_mid +
                     " " +
-                    token2symbol
+                    BigNumber(frontRunAmount_mid).div(
+                      BigNumber(1000000000000000000)
+                    ) +
+                    " dufajme v " +
+                    profitAfterGas_mid +
+                    " " +
+                    BigNumber(profitAfterGas_mid).div(
+                      BigNumber(1000000000000000000)
+                    )
                 );
+
                 console.log("");
-                console.log("Expected profit " + profitAfterGas_mid);
-                console.log("");
-                console.log("------------- TRADE START ----------------");
 
                 pendingData[req.body.hash] = {
                   token1Amount_expectedAfterTrade: token1Amount,
@@ -1088,21 +1113,42 @@ app.post("/hook", async (req, res) => {
                   .on("transactionHash", function (hash) {
                     console.log("");
                     console.log("");
-                    console.log(" FR TX PENDING " + hash);
+                    const time = new Date();
+                    console.log(
+                      time.getHours() +
+                        ":" +
+                        time.getMinutes() +
+                        ":" +
+                        time.getSeconds() +
+                        ":" +
+                        time.getMilliseconds() +
+                        " FR TX PENDING " +
+                        hash
+                    );
                     console.log("");
                     console.log("");
                     frontRunHash = hash;
                   })
-                  .on("receipt", function (receipt) {
+                  .once("receipt", function (receipt) {
                     frontRunConfirmed = true;
                     console.log("");
+                    const time = new Date();
                     console.log(
-                      new Date().toDateString() + " FRONTRUN ONRECEIPT ZAVOLANE"
+                      time.getHours() +
+                        ":" +
+                        time.getMinutes() +
+                        ":" +
+                        time.getSeconds() +
+                        ":" +
+                        time.getMilliseconds() +
+                        " FRONTRUN ONRECEIPT "
                     );
                     console.log("");
                   })
                   .on("error", function (error, receipt) {
+                    intrade === 0;
                     console.log(error);
+                    console.log("FR FAILED, sereme na to, cakame na dalsiu");
                   });
               }
               // SPOT PENDING VIABLE PENDING TRANSACTION
@@ -1118,9 +1164,18 @@ app.post("/hook", async (req, res) => {
               ) {
                 console.log("");
                 console.log("");
-                console.log("-- TRADE END --------------");
 
-                console.log("-- TRADE END --------------");
+                const time = new Date();
+                console.log(
+                  time.getHours() +
+                    ":" +
+                    time.getMinutes() +
+                    ":" +
+                    time.getSeconds() +
+                    ":" +
+                    time.getMilliseconds() +
+                    " TRADE END "
+                );
 
                 tokenPairContract.methods
                   .token0()
@@ -1214,18 +1269,24 @@ app.post("/hook", async (req, res) => {
                     delete pendingData[req.body.hash];
 
                     //ATTENTION, do we really want minamount 0 and deadline infinite?
-                    console.log("frontRunHash " + frontRunHash);
 
                     function waitForElement() {
-                      if (frontRunConfirmed) {
+                      if (frontRunConfirmed && intrade === 1) {
                         console.log("");
                         console.log("");
-
+                        const time = new Date();
                         console.log(
-                          new Date().toDateString() +
+                          time.getHours() +
+                            ":" +
+                            time.getMinutes() +
+                            ":" +
+                            time.getSeconds() +
+                            ":" +
+                            time.getMilliseconds() +
                             " FR TX CONFIRMED " +
                             frontRunHash
                         );
+
                         console.log("");
 
                         //token2address
@@ -1238,11 +1299,11 @@ app.post("/hook", async (req, res) => {
                           .balanceOf(wallet[0].address)
                           .call()
                           .then((backSwapTokenAmount) => {
-                            console.log("");
-                            console.log(
-                              "backSwapTokenAmount " + backSwapTokenAmount
-                            );
-                            console.log("");
+                            // console.log("");
+                            // console.log(
+                            //   "backSwapTokenAmount " + backSwapTokenAmount
+                            // );
+                            // console.log("");
                             // do backswap
                             routerContract.methods
                               .swapExactTokensForETH(
@@ -1265,76 +1326,97 @@ app.post("/hook", async (req, res) => {
                                 value: 0,
                               })
                               .on("transactionHash", function (hash) {
+                                const time = new Date();
                                 console.log(
-                                  "****************************************"
-                                );
-                                console.log(
-                                  "****************************************"
-                                );
-                                console.log(
-                                  new Date().toDateString() +
+                                  time.getHours() +
+                                    ":" +
+                                    time.getMinutes() +
+                                    ":" +
+                                    time.getSeconds() +
+                                    ":" +
+                                    time.getMilliseconds() +
                                     " BS TX PENDING " +
                                     hash
                                 );
-                                console.log(
-                                  "****************************************"
-                                );
-                                console.log(
-                                  "****************************************"
-                                );
                               })
-                              .on("confirmation", function (
-                                confirmationNumber,
-                                receipt
-                              ) {
+                              // .on("confirmation", function (
+                              //   confirmationNumber,
+                              //   receipt
+                              // ) {
+                              //   console.log("");
+                              //   console.log(
+                              //     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                              //   );
+                              //   console.log(
+                              //     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                              //   );
+                              //   console.log(
+                              //     new Date().toDateString() +
+                              //       " BACKSWAP ON CONFIRMATION "
+                              //   );
+                              //   console.log(
+                              //     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                              //   );
+                              //   console.log(
+                              //     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                              //   );
+                              // })
+                              .once("receipt", function (receipt) {
                                 console.log("");
+                                const time = new Date();
                                 console.log(
-                                  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-                                );
-                                console.log(
-                                  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-                                );
-                                console.log(
-                                  new Date().toDateString() +
-                                    " BACKSWAP ON CONFIRMATION "
-                                );
-                                console.log(
-                                  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-                                );
-                                console.log(
-                                  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-                                );
-                              })
-                              .on("receipt", function (receipt) {
-                                console.log("");
-                                console.log(
-                                  "----------------------------------------"
-                                );
-                                console.log(
-                                  "----------------------------------------"
-                                );
-                                console.log(
-                                  new Date().toDateString() +
-                                    " BACKSWAP ON RECEIPT "
-                                );
-                                console.log("");
-                                console.log("BACKSWAP ENDED");
-                                console.log("BACKSWAP ENDED");
-                                console.log(
-                                  "----------------------------------------"
-                                );
-                                console.log(
-                                  "----------------------------------------"
+                                  time.getHours() +
+                                    ":" +
+                                    time.getMinutes() +
+                                    ":" +
+                                    time.getSeconds() +
+                                    ":" +
+                                    time.getMilliseconds() +
+                                    " BS ON RECEIPT "
                                 );
                                 intrade = 0;
+                                checkETHonContract.methods
+                                  .balanceOf(wallet[0].address)
+                                  .call()
+                                  .then((value) => {
+                                    console.log(
+                                      "prev " + ethStatus + " new " + value
+                                    );
+                                    const prof = value-
+                                      ethStatus
+                                    
+                                    console.log("loove? " + prof);
+                                    if (prof > 0){
+                                      console.log("")
+                                      console.log(" *********************************************************")
+                                      console.log(" * CHA-CHING *    " + prof + " big 8====> play, well done!")
+                                      console.log(" *********************************************************")
+                                      console.log("")
+                                    }
+                                    else {
+                                      console.log("")
+                                      console.log(":(   OSRALO NAS    :(")
+                                      console.log("")
+                                    }
+                                    ethStatus = value;
+                                  });
                                 frontRunHash = null;
-                                backSwapHash = null;
                                 frontRunConfirmed = false;
+                              })
+                              .on("error", function (error, receipt) {
+                                console.log("skusam zas");
+                                setTimeout(waitForElement, 250);
+                                console.log(error);
                               });
                           });
                       } else {
-                        console.log("cakam na frontrun confirm");
-                        setTimeout(waitForElement, 250);
+                        if (intrade === 1) {
+                          console.log("cakam na frontrun confirm");
+                          setTimeout(waitForElement, 250);
+                        } else {
+                          frontRunHash = null;
+                          frontRunConfirmed = false;
+                        }
                       }
                     }
 
