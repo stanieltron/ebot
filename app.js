@@ -1187,7 +1187,7 @@ app.post("/hook", async (req, res) => {
                     minAmountOutFrontRun_mid,
                     [token1address, token2address],
                     wallet[0].address,
-                    BigNumber(actualTime).plus(BigNumber(12))
+                    BigNumber(actualTime).plus(BigNumber(18))
                   )
                   .send({
                     from: wallet[0].address,
@@ -1467,7 +1467,7 @@ app.post("/hook", async (req, res) => {
                               .decimalPlaces(0);
 
                             routerContract.methods
-                              .swapExactTokensForETH(
+                              .swapExactTokensForETHSupportingFeeOnTransferTokens(
                                 backSwapTokenAmount,
                                 //FIXME do we really want minamount 0 and deadline infinite?
                                 minAmountOutbackSwap,
@@ -1539,7 +1539,7 @@ app.post("/hook", async (req, res) => {
                                   .getBalance(wallet[0].address)
                                   .then((res) => {
                                     console.log(
-                                      "prev " + ethStatus + " new " + value
+                                      "prev " + ethStatus + " new " + res
                                     );
                                     const prof = res - ethStatus;
 
