@@ -1,22 +1,10 @@
 // Require express and body-parser
 
 import express from "express";
-import util from "util";
 
 import bodyParser from "body-parser";
 import Web3 from "web3";
 import fs from "fs";
-//import BigNumber from "big-integer";
-import math from "mathjs";
-import lineReader from "line-reader";
-
-import UniswapFactoryABI from "./uniswapFactoryAbi.js";
-import UniswapTokenPairABI from "./uniswapTokenPairABI.js";
-import UniswapTokenABI from "./uniswapTokenABI.js";
-import UniswapRouterABI from "./uniswapRouterABI.js";
-import ERC20ABI from "./ERC20ABI.js";
-import BigNumber from "bignumber.js";
-import { timeStamp } from "console";
 
 const app = express();
 const PORT = 3000;

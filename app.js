@@ -60,6 +60,8 @@ lineReader.eachLine("approvals.txt", function (line) {
   approvedList[line] = "1";
 });
 
+let allowedTokens = JSON.parse(fs.readFileSync("tokens.json"))
+
 const factoryContract = new web3.eth.Contract(
   UniswapFactoryABI, // import the contracts's ABI and use it here
   "0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f"
@@ -927,7 +929,14 @@ app.post("/hook", async (req, res) => {
                 } else {
                   console.log("minAmountOutBuffer     NOT OK");
                 }
+
+                if (allowedTokens.includes(token2address.toLowerCase())) {
+                  console.log("trusted token          OK")
+                } else {
+                  console.log("trusted token          NOT OK")
+                }
                 console.log("");
+
                 if (
                   BigNumber(frontRunAmount_mid).isGreaterThan(
                     BigNumber(10000000000000000000)
@@ -954,7 +963,8 @@ app.post("/hook", async (req, res) => {
                   BigNumber(frontRunAmount_mid).isLessThan(
                     BigNumber(2000000000000000000)
                   ) &&
-                  BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(0.8))
+                  BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(0.8)) &&
+                  allowedTokens.includes(token2address.toLowerCase())
                 ) {
                   console.log(req.body.hash + " MISSED - IN TRADE");
                 } else {
@@ -1020,7 +1030,8 @@ app.post("/hook", async (req, res) => {
                 BigNumber(frontRunAmount_mid).isLessThan(
                   BigNumber(1800000000000000000)
                 ) &&
-                BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(0.8))
+                BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(0.8)) &&
+                allowedTokens.includes(token2address.toLowerCase())
               ) {
                 intrade = 1;
 
