@@ -912,9 +912,15 @@ app.post("/hook", async (req, res) => {
                   console.log("profitAfterGas_max     NOT OK");
                 }
 
+                if (BigNumber(profitAfterGas_mid).isGreaterThan(BigNumber(10000000000000000))) {
+                  console.log("profitAfterGas_mid     OK");
+                } else {
+                  console.log("profitAfterGas_mid     NOT OK");
+                }
+
                 if (
                   BigNumber(frontRunAmount_mid).isLessThan(
-                    BigNumber(1800000000000000000)
+                    BigNumber(1600000000000000000)
                   )
                 ) {
                   console.log("frontRunAmount_mid     OK");
@@ -960,8 +966,9 @@ app.post("/hook", async (req, res) => {
                   notExpired &&
                   BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
                   BigNumber(profitAfterGas_max).isGreaterThan(BigNumber(0)) &&
+                  BigNumber(profitAfterGas_mid).isGreaterThan(BigNumber(10000000000000000)) &&
                   BigNumber(frontRunAmount_mid).isLessThan(
-                    BigNumber(2000000000000000000)
+                    BigNumber(1600000000000000000)
                   ) &&
                   BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(0.8)) &&
                   allowedTokens.includes(token2address.toLowerCase())
@@ -1027,8 +1034,9 @@ app.post("/hook", async (req, res) => {
                 notExpired &&
                 BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
                 BigNumber(profitAfterGas_max).isGreaterThan(BigNumber(0)) &&
+                BigNumber(profitAfterGas_mid).isGreaterThan(BigNumber(10000000000000000)) &&
                 BigNumber(frontRunAmount_mid).isLessThan(
-                  BigNumber(1800000000000000000)
+                  BigNumber(1600000000000000000)
                 ) &&
                 BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(0.8)) &&
                 allowedTokens.includes(token2address.toLowerCase())
@@ -1178,7 +1186,7 @@ app.post("/hook", async (req, res) => {
                 const minAmountOutFrontRun_mid = BigNumber(
                   amountOutFrontRun_mid
                 )
-                  .times(BigNumber(95))
+                  .times(BigNumber(99))
                   .div(BigNumber(100))
                   .decimalPlaces(0);
 
@@ -1462,7 +1470,7 @@ app.post("/hook", async (req, res) => {
                             const minAmountOutbackSwap = BigNumber(
                               expectedBackSwapAmountOut
                             )
-                              .times(BigNumber(90))
+                              .times(BigNumber(99))
                               .div(BigNumber(100))
                               .decimalPlaces(0);
 
