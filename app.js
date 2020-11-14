@@ -877,9 +877,9 @@ app.post("/hook", async (req, res) => {
                     BigNumber(frontRunAmount_mid)
                   )
                 ) {
-                  console.log("ethStatus                OK");
+                  console.log("ethStatus              OK");
                 } else {
-                  console.log("ethStatus                NOT OK");
+                  console.log("ethStatus              NOT OK");
                 }
 
                 if (intrade === 0) {
@@ -914,7 +914,7 @@ app.post("/hook", async (req, res) => {
 
                 if (
                   BigNumber(frontRunAmount_mid).isLessThan(
-                    BigNumber(2000000000000000000)
+                    BigNumber(1800000000000000000)
                   )
                 ) {
                   console.log("frontRunAmount_mid     OK");
