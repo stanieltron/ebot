@@ -1,7 +1,9 @@
+import fs from "fs";
+
 const logAll = (
   req,
   token1Symbol,
-  token2symbol,
+  token2Symbol,
   token1Amount_pending,
   token2Amount_pending,
   token1Amount,
@@ -54,6 +56,96 @@ const logAll = (
     ? req.body.contractCall.params.deadline
     : "";
 
+  fs.stat("mempoolLog.csv", function (err, stat) {
+    if (err == null) {
+    } else if (err.code === "ENOENT") {
+      // file does not exist
+      fs.appendFile(
+        "mempoolLog.csv",
+
+        "status" +
+          "," +
+          "hash" +
+          "," +
+          "value" +
+          "," +
+          "gas" +
+          "," +
+          "gasPrice" +
+          "," +
+          "gasUsed" +
+          "," +
+          "failureReason" +
+          "," +
+          "timeStamp" +
+          "," +
+          "timePending" +
+          "," +
+          "blockHash" +
+          "," +
+          "blockNumber" +
+          "," +
+          "transactionIndex" +
+          "," +
+          "input" +
+          "," +
+          "contractType" +
+          "," +
+          "contractAddress" +
+          "," +
+          "methodName" +
+          "," +
+          "params_path_1" +
+          "," +
+          "params_path_2" +
+          "," +
+          "deadline" +
+          "," +
+          "" +
+          "," +
+          "token1Symbol" +
+          "," +
+          "token2symbol" +
+          "," +
+          "token1Amount_pending" +
+          "," +
+          "token2Amount_pending" +
+          "," +
+          "token1Amount" +
+          "," +
+          "token2Amount" +
+          "," +
+          "totalGas" +
+          "," +
+          "frontRunAmount_min" +
+          "," +
+          "frontRunAmount_max" +
+          "," +
+          "frontRunAmountTarget_min" +
+          "," +
+          "frontRunAmountTarget_max" +
+          "," +
+          "frontRunAmount" +
+          "," +
+          "profitAfterGas_min" +
+          "," +
+          "profitAfterGas_max" +
+          "," +
+          "profitAfterGas" +
+          "," +
+          "acceptable" +
+          "," +
+          "\r\n",
+
+        function (err) {
+          if (err) throw err;
+        }
+      );
+    } else {
+      console.log("Some other error: ", err.code);
+    }
+  });
+
   fs.appendFile(
     "mempoolLog.csv",
 
@@ -99,7 +191,7 @@ const logAll = (
       "," +
       token1Symbol +
       "," +
-      token2symbol +
+      token2Symbol +
       "," +
       token1Amount_pending +
       "," +
@@ -134,104 +226,6 @@ const logAll = (
       if (err) throw err;
     }
   );
-
-  fs.appendFile(
-    "fullLog.txt",
-    util.inspect(req.body, false, null, true /* enable colors */),
-    function (err) {
-      if (err) throw err;
-    }
-  );
 };
-
-fs.stat("mempoolLog.csv", function (err, stat) {
-  if (err == null) {
-  } else if (err.code === "ENOENT") {
-    // file does not exist
-    fs.appendFile(
-      "mempoolLog.csv",
-
-      "status" +
-        "," +
-        "hash" +
-        "," +
-        "value" +
-        "," +
-        "gas" +
-        "," +
-        "gasPrice" +
-        "," +
-        "gasUsed" +
-        "," +
-        "failureReason" +
-        "," +
-        "timeStamp" +
-        "," +
-        "timePending" +
-        "," +
-        "blockHash" +
-        "," +
-        "blockNumber" +
-        "," +
-        "transactionIndex" +
-        "," +
-        "input" +
-        "," +
-        "contractType" +
-        "," +
-        "contractAddress" +
-        "," +
-        "methodName" +
-        "," +
-        "params_path_1" +
-        "," +
-        "params_path_2" +
-        "," +
-        "deadline" +
-        "," +
-        "" +
-        "," +
-        "token1Symbol" +
-        "," +
-        "token2symbol" +
-        "," +
-        "token1Amount_pending" +
-        "," +
-        "token2Amount_pending" +
-        "," +
-        "token1Amount" +
-        "," +
-        "token2Amount" +
-        "," +
-        "totalGas" +
-        "," +
-        "frontRunAmount_min" +
-        "," +
-        "frontRunAmount_max" +
-        "," +
-        "frontRunAmountTarget_min" +
-        "," +
-        "frontRunAmountTarget_max" +
-        "," +
-        "frontRunAmount" +
-        "," +
-        "profitAfterGas_min" +
-        "," +
-        "profitAfterGas_max" +
-        "," +
-        "profitAfterGas" +
-        "," +
-        "acceptable" +
-        "," +
-        "\r\n",
-
-      function (err) {
-        if (err) throw err;
-      }
-    );
-  } else {
-    console.log("Some other error: ", err.code);
-  }
-});
 
 export default logAll;
