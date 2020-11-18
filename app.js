@@ -678,6 +678,7 @@ app.post("/hook", async (req, res) => {
                 BigNumber(frontRunAmount_final).isGreaterThan(BigNumber(0)) &&
                 BigNumber(frontRunAmount_top).isGreaterThan(BigNumber(0)) &&
                 BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
+                BigNumber(profitAfterGas_top).isGreaterThan(BigNumber(0)) &&
                 BigNumber(profitAfterGas_bottom).isGreaterThan(BigNumber(0)) &&
                 BigNumber(profitAfterGas_final).isGreaterThan(BigNumber(0)) &&
                 BigNumber(minAmountOutBuffer).isGreaterThan(BigNumber(0.8)) &&
@@ -1016,7 +1017,7 @@ app.post("/hook", async (req, res) => {
                     }
                   }
 
-                  // waitForElement();
+                  waitForElement();
                 }
               }
               // CONFIRM OF VIABLE TRANSACTION
