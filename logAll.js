@@ -99,6 +99,8 @@ const logAll = (
           "," +
           "methodName" +
           "," +
+          "amountOutMin" +
+          "," +
           "params_path_1" +
           "," +
           "params_path_2" +
@@ -188,6 +190,8 @@ const logAll = (
       contractAddress +
       "," +
       methodName +
+      "," +
+      amountOutMin +
       "," +
       params_path_1 +
       "," +

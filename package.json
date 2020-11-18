@@ -20,6 +20,7 @@
     "fs": "0.0.1-security",
     "global": "^4.4.0",
     "line-reader": "^0.4.0",
+    "lodash": "^4.17.20",
     "mathjs": "^7.5.1",
     "moment": "^2.29.1",
     "ngrok": "^3.3.0",
