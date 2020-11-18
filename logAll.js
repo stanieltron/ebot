@@ -2,21 +2,25 @@ import fs from "fs";
 
 const logAll = (
   req,
-  token1Symbol,
-  token2Symbol,
+  token1symbol,
+  token2symbol,
   token1Amount_pending,
   token2Amount_pending,
   token1Amount,
   token2Amount,
   totalGas,
   frontRunAmount_min,
+  frontRunAmount_bottom,
+  frontRunAmount_final,
+  frontRunAmount_top,
   frontRunAmount_max,
-  frontRunAmountTarget_min,
-  frontRunAmountTarget_max,
-  frontRunAmount,
+
   profitAfterGas_min,
+  profitAfterGas_bottom,
+  profitAfterGas_final,
+  profitAfterGas_top,
   profitAfterGas_max,
-  profitAfterGas,
+
   acceptable
 ) => {
   const status = req.body.status ? req.body.status : "";
@@ -103,7 +107,7 @@ const logAll = (
           "," +
           "" +
           "," +
-          "token1Symbol" +
+          "token1symbol" +
           "," +
           "token2symbol" +
           "," +
@@ -119,19 +123,23 @@ const logAll = (
           "," +
           "frontRunAmount_min" +
           "," +
+          "frontRunAmount_bottom" +
+          "," +
+          "frontRunAmount_final" +
+          "," +
+          "frontRunAmount_top" +
+          "," +
           "frontRunAmount_max" +
-          "," +
-          "frontRunAmountTarget_min" +
-          "," +
-          "frontRunAmountTarget_max" +
-          "," +
-          "frontRunAmount" +
           "," +
           "profitAfterGas_min" +
           "," +
-          "profitAfterGas_max" +
+          "profitAfterGas_bottom" +
           "," +
-          "profitAfterGas" +
+          "profitAfterGas_final" +
+          "," +
+          "profitAfterGas_top" +
+          "," +
+          "profitAfterGas_max" +
           "," +
           "acceptable" +
           "," +
@@ -189,9 +197,9 @@ const logAll = (
       "," +
       "" +
       "," +
-      token1Symbol +
+      token1symbol +
       "," +
-      token2Symbol +
+      token2symbol +
       "," +
       token1Amount_pending +
       "," +
@@ -205,19 +213,23 @@ const logAll = (
       "," +
       frontRunAmount_min +
       "," +
+      frontRunAmount_bottom +
+      "," +
+      frontRunAmount_final +
+      "," +
+      frontRunAmount_top +
+      "," +
       frontRunAmount_max +
-      "," +
-      frontRunAmountTarget_min +
-      "," +
-      frontRunAmountTarget_max +
-      "," +
-      frontRunAmount +
       "," +
       profitAfterGas_min +
       "," +
-      profitAfterGas_max +
+      profitAfterGas_bottom +
       "," +
-      profitAfterGas +
+      profitAfterGas_final +
+      "," +
+      profitAfterGas_top +
+      "," +
+      profitAfterGas_max +
       "," +
       acceptable +
       "," +
