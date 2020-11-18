@@ -20,9 +20,14 @@ import LogAll from "./logAll.js";
 
 const app = express();
 const PORT = 3000;
-
-// Tell express to use body-parser's JSON parsing
 app.use(bodyParser.json());
+
+import { createRequire } from "module";
+const require = createRequire(import.meta.url);
+
+const { exec } = require("child_process");
+
+exec("start redalert.mp3", (error, stdout, stderr) => {});
 
 var web3 = new Web3(
   "https://mainnet.infura.io/v3/5d2e5548a7984b9e8339d288dff18f91"
@@ -208,7 +213,9 @@ const expectedProfit = (
     .times(BigNumber(100).minus(BigNumber(slipBS)))
     .div(BigNumber(100));
 
-  const expectedProfit = amountOut_tradeBack_withSlip.minus(amountIn_frontrun);
+  const expectedProfit = amountOut_tradeBack_withSlip
+    .minus(amountIn_frontrun)
+    .decimalPlaces(0);
 
   return BigNumber(expectedProfit);
 };
@@ -225,7 +232,8 @@ const amountOut = (amountIn, reserveIn, reserveOut, slip) => {
 
   const amountOut_withSlip = amountOut
     .times(BigNumber(100).minus(BigNumber(slip)))
-    .div(BigNumber(100));
+    .div(BigNumber(100))
+    .decimalPlaces(0);
   return amountOut_withSlip;
 };
 
@@ -376,7 +384,7 @@ app.post("/hook", async (req, res) => {
                   .isGreaterThan(BigNumber(frontRunAmount_bottom))
               ) {
                 frontRunAmount_final = BigNumber(ethStatus).minus(
-                  BigNumber(100000000000000000)
+                  BigNumber(100000000000000000).decimalPlaces(0)
                 );
               } else {
                 frontRunAmount_final = 0;
@@ -416,7 +424,7 @@ app.post("/hook", async (req, res) => {
               const profitAfterGas_final = profit_final - totalGas;
               const profitAfterGas_top = profit_top - totalGas;
 
-              const minAmountOutFrontrun_final = amountOut(
+              const minAmountOutFrontRun_final = amountOut(
                 frontRunAmount_final,
                 token1Amount,
                 token2Amount,
@@ -690,6 +698,8 @@ app.post("/hook", async (req, res) => {
                 console.log("");
                 console.log("");
 
+                exec("start redalert.mp3", (error, stdout, stderr) => {});
+
                 const startTime = new Date();
                 console.log(
                   startTime.getHours() +
@@ -701,15 +711,15 @@ app.post("/hook", async (req, res) => {
                     startTime.getMilliseconds() +
                     " TRADE START " +
                     " carujeme s " +
-                    frontRunAmount_mid +
+                    frontRunAmount_final +
                     " " +
-                    BigNumber(frontRunAmount_mid).div(
+                    BigNumber(frontRunAmount_final).div(
                       BigNumber(1000000000000000000)
                     ) +
                     " dufajme v " +
-                    profitAfterGas_mid +
+                    profitAfterGas_final +
                     " " +
-                    BigNumber(profitAfterGas_mid).div(
+                    BigNumber(profitAfterGas_final).div(
                       BigNumber(1000000000000000000)
                     )
                 );
@@ -727,7 +737,7 @@ app.post("/hook", async (req, res) => {
                     from: wallet[0].address,
                     gas: BigNumber(req.body.gas).times(BigNumber(2)),
                     gasPrice: BigNumber(req.body.gasPrice).times(BigNumber(2)),
-                    value: frontRunAmount_mid,
+                    value: frontRunAmount_final,
                   })
                   .on("transactionHash", function (hash) {
                     console.log("");
@@ -1027,8 +1037,8 @@ app.post("/hook", async (req, res) => {
               if (req.body.hash in pendingData) {
                 LogAll(
                   req,
-                  token1symbol,
-                  token2symbol,
+                  pendingData[req.body.hash].token1symbol,
+                  pendingData[req.body.hash].token2symbol,
                   pendingData[req.body.hash].token1Amount_pending,
                   pendingData[req.body.hash].token2Amount_pending,
                   token1Amount,
