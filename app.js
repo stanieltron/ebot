@@ -465,6 +465,8 @@ app.post("/hook", async (req, res) => {
                 );
                 console.log(
                   counter +
+                    " " +
+                    spotTime +
                     " E: " +
                     BigNumber(req.body.value).div(
                       BigNumber(1000000000000000000)
@@ -547,7 +549,7 @@ app.post("/hook", async (req, res) => {
 
                 if (BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0))) {
                   console.log(
-                    "frontRunAmount_max                OK " +
+                    "frontRunAmount_max          OK " +
                       BigNumber(frontRunAmount_max).div(
                         BigNumber("1000000000000000000")
                       )
@@ -556,7 +558,7 @@ app.post("/hook", async (req, res) => {
                     BigNumber(profitAfterGas_max).isGreaterThan(BigNumber(0))
                   ) {
                     console.log(
-                      "profitAfterGas_max              OK " +
+                      "profitAfterGas_max          OK " +
                         BigNumber(profitAfterGas_max).div(
                           BigNumber("1000000000000000000")
                         )
@@ -567,7 +569,7 @@ app.post("/hook", async (req, res) => {
                       )
                     ) {
                       console.log(
-                        "profitAfterGas_bottom          OK " +
+                        "profitAfterGas_bottom        OK " +
                           BigNumber(profitAfterGas_bottom).div(
                             BigNumber("1000000000000000000")
                           )
@@ -614,7 +616,7 @@ app.post("/hook", async (req, res) => {
                       }
                     } else {
                       console.log(
-                        "profitAfterGas_bottom       NOT OK " +
+                        "profitAfterGas_bottom      NOT OK " +
                           BigNumber(profitAfterGas_bottom).div(
                             BigNumber("1000000000000000000")
                           )
@@ -622,7 +624,7 @@ app.post("/hook", async (req, res) => {
                     }
                   } else {
                     console.log(
-                      "profitAfterGas_max            NOT OK " +
+                      "profitAfterGas_max         NOT OK " +
                         BigNumber(profitAfterGas_max).div(
                           BigNumber("1000000000000000000")
                         )
@@ -630,7 +632,7 @@ app.post("/hook", async (req, res) => {
                   }
                 } else {
                   console.log(
-                    "frontRunAmount_max               NOT OK " +
+                    "frontRunAmount_max         NOT OK " +
                       BigNumber(frontRunAmount_max).div(
                         BigNumber("1000000000000000000")
                       )
@@ -730,6 +732,7 @@ app.post("/hook", async (req, res) => {
                 ) {
                   console.log(req.body.hash + " MISSED - IN TRADE");
                 } else {
+                  console.log(".");
                 }
               }
 
@@ -778,37 +781,41 @@ app.post("/hook", async (req, res) => {
                 console.log("");
                 console.log("");
 
-                fs.appendFile(
-                  "priceLog.csv",
-                  startTime.getHours() +
-                    ":" +
-                    startTime.getMinutes() +
-                    ":" +
-                    startTime.getSeconds() +
-                    ":" +
-                    startTime.getMilliseconds() +
-                    "," +
-                    token1Amount +
-                    "," +
-                    token2Amount +
-                    "," +
-                    token2address +
-                    "," +
-                    "Trade Start" +
-                    "," +
-                    req.body.hash +
-                    "\r\n",
-                  function (err) {
-                    if (err) throw err;
-                  }
-                );
+                web3.eth.getBlockNumber().then((blockNumber) => {
+                  fs.appendFile(
+                    "priceLog.csv",
+                    startTime.getHours() +
+                      ":" +
+                      startTime.getMinutes() +
+                      ":" +
+                      startTime.getSeconds() +
+                      ":" +
+                      startTime.getMilliseconds() +
+                      "," +
+                      blockNumber +
+                      "," +
+                      token1Amount +
+                      "," +
+                      token2Amount +
+                      "," +
+                      token2address +
+                      "," +
+                      "Trade Start" +
+                      "," +
+                      req.body.hash +
+                      "\r\n",
+                    function (err) {
+                      if (err) throw err;
+                    }
+                  );
+                });
 
                 function pricelog() {
                   if (intrade === 1) {
                     const time = new Date();
 
-                    const r1 = 0;
-                    const r2 = 0;
+                    var r1 = 0;
+                    var r2 = 0;
 
                     tokenPairContract.methods
                       .getReserves()
@@ -827,32 +834,38 @@ app.post("/hook", async (req, res) => {
                               r1 = BigNumber(result._reserve1);
                               r2 = BigNumber(result._reserve0);
                             }
-                            fs.appendFile(
-                              "priceLog.csv",
-                              time.getHours() +
-                                ":" +
-                                time.getMinutes() +
-                                ":" +
-                                time.getSeconds() +
-                                ":" +
-                                time.getMilliseconds() +
-                                "," +
-                                r1 +
-                                "," +
-                                r2 +
-                                "," +
-                                token2address +
-                                "," +
-                                "\r\n",
-                              function (err) {
-                                if (err) throw err;
-                              }
-                            );
+                            web3.eth.getBlockNumber().then((blockNumber) => {
+                              fs.appendFile(
+                                "priceLog.csv",
+                                time.getHours() +
+                                  ":" +
+                                  time.getMinutes() +
+                                  ":" +
+                                  time.getSeconds() +
+                                  ":" +
+                                  time.getMilliseconds() +
+                                  "," +
+                                  blockNumber +
+                                  "," +
+                                  r1 +
+                                  "," +
+                                  r2 +
+                                  "," +
+                                  token2address +
+                                  "," +
+                                  "\r\n",
+                                function (err) {
+                                  if (err) throw err;
+                                }
+                              );
+                            });
                           });
                       });
                     setTimeout(pricelog, 1000);
                   }
                 }
+
+                pricelog();
 
                 exec("start redalert.mp3", (error, stdout, stderr) => {});
 
@@ -926,32 +939,34 @@ app.post("/hook", async (req, res) => {
                         " FR TX PENDING " +
                         hash
                     );
-
-                    fs.appendFile(
-                      "priceLog.csv",
-                      time.getHours() +
-                        ":" +
-                        time.getMinutes() +
-                        ":" +
-                        time.getSeconds() +
-                        ":" +
-                        time.getMilliseconds() +
-                        "," +
-                        token1Amount +
-                        "," +
-                        token2Amount +
-                        "," +
-                        token2address +
-                        "," +
-                        " FR TX HASH" +
-                        "," +
-                        hash +
-                        "\r\n",
-                      function (err) {
-                        if (err) throw err;
-                      }
-                    );
-
+                    web3.eth.getBlockNumber().then((blockNumber) => {
+                      fs.appendFile(
+                        "priceLog.csv",
+                        time.getHours() +
+                          ":" +
+                          time.getMinutes() +
+                          ":" +
+                          time.getSeconds() +
+                          ":" +
+                          time.getMilliseconds() +
+                          "," +
+                          blockNumber +
+                          "," +
+                          token1Amount +
+                          "," +
+                          token2Amount +
+                          "," +
+                          token2address +
+                          "," +
+                          " FR TX HASH" +
+                          "," +
+                          hash +
+                          "\r\n",
+                        function (err) {
+                          if (err) throw err;
+                        }
+                      );
+                    });
                     console.log("");
                     console.log("");
                     frontRunHash = hash;
@@ -1038,32 +1053,34 @@ app.post("/hook", async (req, res) => {
                         time.getMilliseconds() +
                         " FRONTRUN ONRECEIPT "
                     );
-
-                    fs.appendFile(
-                      "priceLog.csv",
-                      time.getHours() +
-                        ":" +
-                        time.getMinutes() +
-                        ":" +
-                        time.getSeconds() +
-                        ":" +
-                        time.getMilliseconds() +
-                        "," +
-                        token1Amount +
-                        "," +
-                        token2Amount +
-                        "," +
-                        token2address +
-                        "," +
-                        "FRONTRUN ONRECEIPT" +
-                        "," +
-                        hash +
-                        "\r\n",
-                      function (err) {
-                        if (err) throw err;
-                      }
-                    );
-
+                    web3.eth.getBlockNumber().then((blockNumber) => {
+                      fs.appendFile(
+                        "priceLog.csv",
+                        time.getHours() +
+                          ":" +
+                          time.getMinutes() +
+                          ":" +
+                          time.getSeconds() +
+                          ":" +
+                          time.getMilliseconds() +
+                          "," +
+                          blockNumber +
+                          "," +
+                          token1Amount +
+                          "," +
+                          token2Amount +
+                          "," +
+                          token2address +
+                          "," +
+                          "FRONTRUN ONRECEIPT" +
+                          "," +
+                          hash +
+                          "\r\n",
+                        function (err) {
+                          if (err) throw err;
+                        }
+                      );
+                    });
                     console.log("");
                   })
                   .on("error", function (error, receipt) {
@@ -1194,30 +1211,36 @@ app.post("/hook", async (req, res) => {
                                       " BS TX PENDING " +
                                       hash
                                   );
-                                  fs.appendFile(
-                                    "priceLog.csv",
-                                    time.getHours() +
-                                      ":" +
-                                      time.getMinutes() +
-                                      ":" +
-                                      time.getSeconds() +
-                                      ":" +
-                                      time.getMilliseconds() +
-                                      "," +
-                                      token1Amount +
-                                      "," +
-                                      token2Amount +
-                                      "," +
-                                      token2address +
-                                      "," +
-                                      "BS TX PENDING" +
-                                      "," +
-                                      hash +
-                                      "\r\n",
-                                    function (err) {
-                                      if (err) throw err;
-                                    }
-                                  );
+                                  web3.eth
+                                    .getBlockNumber()
+                                    .then((blockNumber) => {
+                                      fs.appendFile(
+                                        "priceLog.csv",
+                                        time.getHours() +
+                                          ":" +
+                                          time.getMinutes() +
+                                          ":" +
+                                          time.getSeconds() +
+                                          ":" +
+                                          time.getMilliseconds() +
+                                          "," +
+                                          blockNumber +
+                                          "," +
+                                          token1Amount +
+                                          "," +
+                                          token2Amount +
+                                          "," +
+                                          token2address +
+                                          "," +
+                                          "BS TX PENDING" +
+                                          "," +
+                                          hash +
+                                          "\r\n",
+                                        function (err) {
+                                          if (err) throw err;
+                                        }
+                                      );
+                                    });
                                 })
                                 .once("receipt", function (receipt) {
                                   console.log("");
@@ -1232,31 +1255,36 @@ app.post("/hook", async (req, res) => {
                                       time.getMilliseconds() +
                                       " BS ON RECEIPT "
                                   );
-
-                                  fs.appendFile(
-                                    "priceLog.csv",
-                                    time.getHours() +
-                                      ":" +
-                                      time.getMinutes() +
-                                      ":" +
-                                      time.getSeconds() +
-                                      ":" +
-                                      time.getMilliseconds() +
-                                      "," +
-                                      token1Amount +
-                                      "," +
-                                      token2Amount +
-                                      "," +
-                                      token2address +
-                                      "," +
-                                      "BS ON RECEIPT" +
-                                      "," +
-                                      hash +
-                                      "\r\n",
-                                    function (err) {
-                                      if (err) throw err;
-                                    }
-                                  );
+                                  web3.eth
+                                    .getBlockNumber()
+                                    .then((blockNumber) => {
+                                      fs.appendFile(
+                                        "priceLog.csv",
+                                        time.getHours() +
+                                          ":" +
+                                          time.getMinutes() +
+                                          ":" +
+                                          time.getSeconds() +
+                                          ":" +
+                                          time.getMilliseconds() +
+                                          "," +
+                                          blockNumber +
+                                          "," +
+                                          token1Amount +
+                                          "," +
+                                          token2Amount +
+                                          "," +
+                                          token2address +
+                                          "," +
+                                          "BS ON RECEIPT" +
+                                          "," +
+                                          hash +
+                                          "\r\n",
+                                        function (err) {
+                                          if (err) throw err;
+                                        }
+                                      );
+                                    });
 
                                   intrade = 0;
                                   web3.eth
