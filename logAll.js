@@ -20,7 +20,8 @@ const logAll = (
   profitAfterGas_final,
   profitAfterGas_top,
   profitAfterGas_max,
-
+  spotTime,
+  tokenAllowed,
   acceptable
 ) => {
   const status = req.body.status ? req.body.status : "";
@@ -143,6 +144,10 @@ const logAll = (
           "," +
           "profitAfterGas_max" +
           "," +
+          "spotTime" + 
+          "," +
+          "tokenAllowed" +
+          "," +
           "acceptable" +
           "," +
           "\r\n",
@@ -234,6 +239,10 @@ const logAll = (
       profitAfterGas_top +
       "," +
       profitAfterGas_max +
+      "," +
+      spotTime + 
+      "," +
+      tokenAllowed +
       "," +
       acceptable +
       "," +
