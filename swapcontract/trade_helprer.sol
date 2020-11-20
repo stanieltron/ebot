@@ -28,9 +28,15 @@ interface IUniswapV2Router01 {
 contract sender {
 
 	address private owner;
+	address private trader;
 
 	constructor() public {
 		owner = msg.sender;
+	}
+
+	function settrader(address adr) external {
+	    require(msg.sender == owner);
+	    trader = adr;
 	}
 
 	function dotrade(uint amountOutMin, address[] calldata path, uint deadline, address router) external payable {
@@ -45,14 +51,14 @@ contract sender {
 		address router,
 		uint value
 	) external {
-		require(msg.sender == owner);
+		require((msg.sender == owner) || (msg.sender == trader));
 		uint amount = IERC20(path[0]).balanceOf(address(this));
 		IERC20(path[0]).approve(router, value);
-		IUniswapV2Router01(router).swapExactTokensForETHSupportingFeeOnTransferTokens(amount, amountOutMin, path, msg.sender, deadline);
+		IUniswapV2Router01(router).swapExactTokensForETHSupportingFeeOnTransferTokens(amount, amountOutMin, path, owner, deadline);
 	}
 	
 	function homet(address to, uint value, address token) external {
-		require(msg.sender == owner);
+		require((msg.sender == owner) || (msg.sender == trader));
 		IERC20(token).transfer(to, value);
 	}
 
