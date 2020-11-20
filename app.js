@@ -35,6 +35,17 @@ var web3Test = new Web3(
   "https://ropsten.infura.io/v3/4f953b391a9d45f3b47321b892c1aea6"
 );
 
+web3.eth.getBlock(11293525).then((result) => {
+  console.log("mam blok");
+  for (let i = 0; i < result.transactions.length; i++) {
+    web3.eth.getTransaction(result.transactions[i]).then((result2) => {
+      console.log(
+        i + " " + result2.hash + " " + result2.value + " " + result2.gasPrice
+      );
+    });
+  }
+});
+
 // wallet file password
 let password = "bohatier";
 
@@ -76,6 +87,7 @@ const routerContract = new web3.eth.Contract(
 
 // PENDING PHASE FILLED IN VARIABLES
 const pendingData = {};
+const pendingTXs = {};
 
 const slipFR_expected = 1;
 const slipFR_allowed = 1;
@@ -1074,7 +1086,6 @@ app.post("/hook", async (req, res) => {
                           "," +
                           "FRONTRUN ONRECEIPT" +
                           "," +
-                          hash +
                           "\r\n",
                         function (err) {
                           if (err) throw err;
@@ -1098,6 +1109,32 @@ app.post("/hook", async (req, res) => {
                         time.getMilliseconds() +
                         "FR FAILED, sereme na to, cakame na dalsiu"
                     );
+                    web3.eth.getBlockNumber().then((blockNumber) => {
+                      fs.appendFile(
+                        "priceLog.csv",
+                        time.getHours() +
+                          ":" +
+                          time.getMinutes() +
+                          ":" +
+                          time.getSeconds() +
+                          ":" +
+                          time.getMilliseconds() +
+                          "," +
+                          blockNumber +
+                          "," +
+                          token1Amount +
+                          "," +
+                          token2Amount +
+                          "," +
+                          token2address +
+                          "," +
+                          "FR FAILED" +
+                          "\r\n",
+                        function (err) {
+                          if (err) throw err;
+                        }
+                      );
+                    });
                   });
               }
               // SPOT PENDING VIABLE PENDING TRANSACTION
@@ -1128,6 +1165,32 @@ app.post("/hook", async (req, res) => {
                       req.body.status
                   );
 
+                  web3.eth.getBlockNumber().then((blockNumber) => {
+                    fs.appendFile(
+                      "priceLog.csv",
+                      time.getHours() +
+                        ":" +
+                        time.getMinutes() +
+                        ":" +
+                        time.getSeconds() +
+                        ":" +
+                        time.getMilliseconds() +
+                        "," +
+                        blockNumber +
+                        "," +
+                        token1Amount +
+                        "," +
+                        token2Amount +
+                        "," +
+                        token2address +
+                        "," +
+                        "TRADE END " +
+                        "\r\n",
+                      function (err) {
+                        if (err) throw err;
+                      }
+                    );
+                  });
                   //ATTENTION, do we really want minamount 0 and deadline infinite?
 
                   function waitForElement() {
@@ -1277,8 +1340,6 @@ app.post("/hook", async (req, res) => {
                                           token2address +
                                           "," +
                                           "BS ON RECEIPT" +
-                                          "," +
-                                          hash +
                                           "\r\n",
                                         function (err) {
                                           if (err) throw err;
