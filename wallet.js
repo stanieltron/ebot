@@ -21,18 +21,19 @@ var web3Test = new Web3(
 );
 
 // wallet file password
-let password = "bohatier";
+let password = "zemepan";
 
 //wallet creation, run once to create the wallet file
 
 web3.eth.accounts.wallet.create(1);
 let encryptedWallet = web3.eth.accounts.wallet.encrypt(password);
-fs.writeFile("wallet.json", JSON.stringify(encryptedWallet), function (
-  err,
-  data
-) {
-  if (err) {
-    return console.log(err);
+fs.writeFile(
+  "walletbs.json",
+  JSON.stringify(encryptedWallet),
+  function (err, data) {
+    if (err) {
+      return console.log(err);
+    }
+    console.log(JSON.stringify(encryptedWallet));
   }
-  console.log(JSON.stringify(encryptedWallet));
-});
+);
