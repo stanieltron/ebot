@@ -1,8 +1,9 @@
+/// https://tokenlists.org/token-list?url=tokens.1inch.eth
 const inchtokens = {
   "name": "1inch",
-  "timestamp": "2020-11-10T23:37:17+00:00",
+  "timestamp": "2020-11-20T11:28:06+00:00",
   "version": {
-    "major": 7,
+    "major": 10,
     "minor": 0,
     "patch": 0
   },
@@ -323,14 +324,6 @@ const inchtokens = {
       "symbol": "AST",
       "decimals": 4,
       "logoURI": "https://tokens.1inch.exchange/0x27054b13b1b798b345b591a4d22e6562d47ea75a.png"
-    },
-    {
-      "address": "0x278a83B64C3e3E1139f8E8A52D96360cA3c69A3D",
-      "chainId": 1,
-      "name": "Nexxo",
-      "symbol": "NEXXO",
-      "decimals": 18,
-      "logoURI": "https://tokens.1inch.exchange/0x278a83b64c3e3e1139f8e8a52d96360ca3c69a3d.png"
     },
     {
       "address": "0x28cb7e841ee97947a86B06fA4090C8451f64c0be",
@@ -1133,14 +1126,6 @@ const inchtokens = {
       "logoURI": "https://tokens.1inch.exchange/0x0258f474786ddfd37abce6df6bbb1dd5dfc4434a.png"
     },
     {
-      "address": "0x9041Fe5B3FDEA0f5e4afDC17e75180738D877A01",
-      "chainId": 1,
-      "name": "ProToken",
-      "symbol": "PRO",
-      "decimals": 18,
-      "logoURI": "https://tokens.1inch.exchange/0x9041fe5b3fdea0f5e4afdc17e75180738d877a01.png"
-    },
-    {
       "address": "0x910Dfc18D6EA3D6a7124A6F8B5458F281060fa4c",
       "chainId": 1,
       "name": "x8currency",
@@ -1651,14 +1636,6 @@ const inchtokens = {
       "symbol": "COL",
       "decimals": 18,
       "logoURI": "https://tokens.1inch.exchange/0xc76fb75950536d98fa62ea968e1d6b45ffea2a55.png"
-    },
-    {
-      "address": "0xC86D054809623432210c107af2e3F619DcFbf652",
-      "chainId": 1,
-      "name": "SentinelProtocol",
-      "symbol": "UPP",
-      "decimals": 18,
-      "logoURI": "https://tokens.1inch.exchange/0xc86d054809623432210c107af2e3f619dcfbf652.png"
     },
     {
       "address": "0xCC4304A31d09258b0029eA7FE63d032f52e44EFe",
@@ -3690,7 +3667,7 @@ const inchtokens = {
       "name": "WrappedANATHA",
       "symbol": "wANATHA",
       "decimals": 18,
-      "logoURI": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x3383c5a8969Dc413bfdDc9656Eb80A1408E4bA20/logo.png"
+      "logoURI": "https://tokens.1inch.exchange/0x3383c5a8969dc413bfddc9656eb80a1408e4ba20.png"
     },
     {
       "address": "0x18aAA7115705e8be94bfFEBDE57Af9BFc265B998",
@@ -3698,7 +3675,7 @@ const inchtokens = {
       "name": "Audius",
       "symbol": "AUDIO",
       "decimals": 18,
-      "logoURI": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x18aAA7115705e8be94bfFEBDE57Af9BFc265B998/logo.png"
+      "logoURI": "https://tokens.1inch.exchange/0x18aaa7115705e8be94bffebde57af9bfc265b998.png"
     },
     {
       "address": "0xa665FED1b0C9dA00e91ca582f77dF36E325048c5",
@@ -3706,7 +3683,7 @@ const inchtokens = {
       "name": "yfarm.finance",
       "symbol": "YFM",
       "decimals": 18,
-      "logoURI": "https://etherscan.io/images/main/empty-token.png"
+      "logoURI": "https://tokens.1inch.exchange/0xa665fed1b0c9da00e91ca582f77df36e325048c5.png"
     },
     {
       "address": "0xdacD69347dE42baBfAEcD09dC88958378780FB62",
@@ -3714,7 +3691,7 @@ const inchtokens = {
       "name": "AtariToken",
       "symbol": "ATRI",
       "decimals": 0,
-      "logoURI": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xdacD69347dE42baBfAEcD09dC88958378780FB62/logo.png"
+      "logoURI": "https://tokens.1inch.exchange/0xdacd69347de42babfaecd09dc88958378780fb62.png"
     },
     {
       "address": "0x0954906da0Bf32d5479e25f46056d22f08464cab",
@@ -3722,7 +3699,7 @@ const inchtokens = {
       "name": "Index",
       "symbol": "INDEX",
       "decimals": 18,
-      "logoURI": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0x0954906da0Bf32d5479e25f46056d22f08464cab/logo.png"
+      "logoURI": "https://tokens.1inch.exchange/0x0954906da0bf32d5479e25f46056d22f08464cab.png"
     },
     {
       "address": "0xC57d533c50bC22247d49a368880fb49a1caA39F7",
@@ -3730,7 +3707,103 @@ const inchtokens = {
       "name": "PowerTradeFuelToken",
       "symbol": "PTF",
       "decimals": 18,
-      "logoURI": "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xC57d533c50bC22247d49a368880fb49a1caA39F7/logo.png"
+      "logoURI": "https://tokens.1inch.exchange/0xc57d533c50bc22247d49a368880fb49a1caa39f7.png"
+    },
+    {
+      "address": "0x20c36f062a31865bED8a5B1e512D9a1A20AA333A",
+      "chainId": 1,
+      "name": "DefiDollarDAO",
+      "symbol": "DFD",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x20c36f062a31865bed8a5b1e512d9a1a20aa333a.png"
+    },
+    {
+      "address": "0x95a4492F028aa1fd432Ea71146b433E7B4446611",
+      "chainId": 1,
+      "name": "APYGovernanceToken",
+      "symbol": "APY",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x95a4492f028aa1fd432ea71146b433e7b4446611.png"
+    },
+    {
+      "address": "0xbEa98c05eEAe2f3bC8c3565Db7551Eb738c8CCAb",
+      "chainId": 1,
+      "name": "Geyser",
+      "symbol": "GYSR",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0xbea98c05eeae2f3bc8c3565db7551eb738c8ccab.png"
+    },
+    {
+      "address": "0xA89ac6e529aCf391CfbBD377F3aC9D93eae9664e",
+      "chainId": 1,
+      "name": "Keep4r",
+      "symbol": "KP4R",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0xa89ac6e529acf391cfbbd377f3ac9d93eae9664e.png"
+    },
+    {
+      "address": "0xF5D669627376EBd411E34b98F19C868c8ABA5ADA",
+      "chainId": 1,
+      "name": "AxieInfinityShard",
+      "symbol": "AXS",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0xf5d669627376ebd411e34b98f19c868c8aba5ada.png"
+    },
+    {
+      "address": "0x297E4e5e59Ad72B1B0A2fd446929e76117be0E0a",
+      "chainId": 1,
+      "name": "ValorToken",
+      "symbol": "VALOR",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x297e4e5e59ad72b1b0a2fd446929e76117be0e0a.png"
+    },
+    {
+      "address": "0x00a8b738E453fFd858a7edf03bcCfe20412f0Eb0",
+      "chainId": 1,
+      "name": "AllianceBlockToken",
+      "symbol": "ALBT",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x00a8b738e453ffd858a7edf03bccfe20412f0eb0.png"
+    },
+    {
+      "address": "0x5bEaBAEBB3146685Dd74176f68a0721F91297D37",
+      "chainId": 1,
+      "name": "BounceToken",
+      "symbol": "BOT",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x5beabaebb3146685dd74176f68a0721f91297d37.png"
+    },
+    {
+      "address": "0x05D3606d5c81EB9b7B18530995eC9B29da05FaBa",
+      "chainId": 1,
+      "name": "TomoChain",
+      "symbol": "TOMOE",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x05d3606d5c81eb9b7b18530995ec9b29da05faba.png"
+    },
+    {
+      "address": "0xB1f66997A5760428D3a87D68b90BfE0aE64121cC",
+      "chainId": 1,
+      "name": "LuaToken",
+      "symbol": "LUA",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0xb1f66997a5760428d3a87d68b90bfe0ae64121cc.png"
+    },
+    {
+      "address": "0x39eAE99E685906fF1C11A962a743440d0a1A6e09",
+      "chainId": 1,
+      "name": "Holyheld",
+      "symbol": "HOLY",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x39eae99e685906ff1c11a962a743440d0a1a6e09.png"
+    },
+    {
+      "address": "0x9d942bD31169eD25a1ca78c776DAB92dE104e50E",
+      "chainId": 1,
+      "name": "DeFISocks2020",
+      "symbol": "DEFISOCKS",
+      "decimals": 18,
+      "logoURI": "https://etherscan.io/images/main/empty-token.png"
     }
   ],
   "logoURI": "https://1inch.exchange/assets/images/logo.png"
