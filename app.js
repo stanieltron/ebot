@@ -586,7 +586,9 @@ app.post("/hook", async (req, res) => {
                       } else {
                         console.log(
                           "if we had " +
-                            frontRunAmount_bottom +
+                            BigNumber(frontRunAmount_bottom).div(
+                              BigNumber("1000000000000000000")
+                            ) +
                             " we could expect prof with slip " +
                             BigNumber(profitAfterGas_bottom).div(
                               BigNumber("1000000000000000000")
@@ -594,7 +596,9 @@ app.post("/hook", async (req, res) => {
                         );
                         console.log(
                           "if we had " +
-                            frontRunAmount_top +
+                            BigNumber(frontRunAmount_top).div(
+                              BigNumber("1000000000000000000")
+                            ) +
                             " we could expect prof with slip " +
                             BigNumber(profitAfterGas_top).div(
                               BigNumber("1000000000000000000")
