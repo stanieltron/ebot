@@ -49,6 +49,7 @@ web3.eth.getBlock(11293525).then((result) => {
 
 // wallet file password
 let password = "bohatier";
+let password2 = "bohatier";
 
 //wallet creation, run once to create the wallet file
 
@@ -70,7 +71,7 @@ let mainWallet = web3.eth.accounts.wallet.decrypt(keystoreArray, password);
 
 rawdata = fs.readFileSync("walletbs.json");
 keystoreArray = JSON.parse(rawdata);
-let bsWallet = web3.eth.accounts.wallet.decrypt(keystoreArray, password);
+let bsWallet = web3.eth.accounts.wallet.decrypt(keystoreArray, password2);
 
 /////////////////////
 
