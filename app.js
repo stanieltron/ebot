@@ -888,8 +888,6 @@ app.post("/hook", async (req, res) => {
 
                 pricelog();
 
-                exec("start redalert.mp3", (error, stdout, stderr) => {});
-
                 console.log(
                   startTime.getHours() +
                     ":" +
@@ -1238,6 +1236,7 @@ app.post("/hook", async (req, res) => {
                   });
                 ////////////
 
+                exec("start redalert.mp3", (error, stdout, stderr) => {});
 
               }
               // SPOT PENDING VIABLE PENDING TRANSACTION
