@@ -1,3 +1,4 @@
+/// https://tokenlists.org/token-list?url=https://gateway.ipfs.io/ipns/tokens.uniswap.org
 const unitokens = {
   "name": "Uniswap Default List",
   "timestamp": "2020-09-17T00:12:46.685Z",
