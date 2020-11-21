@@ -1,4 +1,4 @@
-[
+const tradeHelperABI = [
 	{
 		"inputs": [],
 		"stateMutability": "nonpayable",
@@ -102,3 +102,5 @@
 		"type": "function"
 	}
 ]
+
+export default tradeHelperABI;
