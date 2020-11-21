@@ -869,7 +869,7 @@ app.post("/hook", async (req, res) => {
                     });
                     console.log("");
                     console.log("");
-                    frontRunHash = hash;
+                   
                   })
                   .once("receipt", function (receipt) {
                     frontRunConfirmed = true;
@@ -1141,8 +1141,7 @@ app.post("/hook", async (req, res) => {
                                         ethStatus = res;
                                       });
 
-                                    frontRunHash = null;
-                                    frontRunConfirmed = false;
+                                  
                                   })
                                   .on("error", function (error, receipt) {
                                     console.log("skusam zas backswap");
@@ -1281,8 +1280,7 @@ app.post("/hook", async (req, res) => {
                       ethStatus = res;
                     });
 
-                    frontRunHash = null;
-                    frontRunConfirmed = false;
+                  
                   })
                   .on("error", function (error, receipt) {
                     console.log("skusam zas");
