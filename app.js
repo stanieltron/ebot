@@ -13,6 +13,7 @@ import UniswapFactoryABI from "./uniswapFactoryAbi.js";
 import UniswapTokenPairABI from "./uniswapTokenPairABI.js";
 import UniswapTokenABI from "./uniswapTokenABI.js";
 import UniswapRouterABI from "./uniswapRouterABI.js";
+import TradeHelperABI from "./swapcontract/trade_helper.abi";
 import ERC20ABI from "./ERC20ABI.js";
 import BigNumber from "bignumber.js";
 
@@ -65,7 +66,11 @@ let password = "bohatier";
 let rawdata = fs.readFileSync("wallet.json");
 let keystoreArray = JSON.parse(rawdata);
 //console.log(keystoreArray);
-let wallet = web3.eth.accounts.wallet.decrypt(keystoreArray, password);
+let mainWallet = web3.eth.accounts.wallet.decrypt(keystoreArray, password);
+
+rawdata = fs.readFileSync("walletbs.json");
+keystoreArray = JSON.parse(rawdata);
+let bsWallet = web3.eth.accounts.wallet.decrypt(keystoreArray, password);
 
 /////////////////////
 
@@ -84,6 +89,10 @@ const routerContract = new web3.eth.Contract(
   UniswapRouterABI,
   "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
 );
+const tradeHelperContract = new web3.eth.Contract(
+  TradeHelperABI,
+  "add contract address here"
+)
 
 // PENDING PHASE FILLED IN VARIABLES
 const pendingData = {};
@@ -103,7 +112,7 @@ var frontRunHash = null;
 var frontRunConfirmed = false;
 var ethStatus = 0;
 
-web3.eth.getBalance(wallet[0].address).then((res) => {
+web3.eth.getBalance(mainWallet[0].address).then((res) => {
   ethStatus = res;
 });
 
@@ -923,15 +932,15 @@ app.post("/hook", async (req, res) => {
                 );
                 console.log("");
 
-                routerContract.methods
-                  .swapExactETHForTokens(
+                tradeHelperContract.methods
+                  .dotrade(
                     minAmountOutFrontRun_final,
                     [token1address, token2address],
-                    wallet[0].address,
-                    BigNumber(actualTime).plus(BigNumber(18))
+                    BigNumber(actualTime).plus(BigNumber(18),
+                    "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D")
                   )
                   .send({
-                    from: wallet[0].address,
+                    from: mainWallet[0].address,
                     gas: BigNumber(req.body.gas).times(BigNumber(2)),
                     gasPrice: BigNumber(req.body.gasPrice).times(BigNumber(2)),
                     value: frontRunAmount_final,
@@ -984,74 +993,7 @@ app.post("/hook", async (req, res) => {
                     frontRunHash = hash;
                   })
                   .once("receipt", function (receipt) {
-                    if (token2address in approvedList) {
-                      console.log(token2address + "already approved");
-                      frontRunConfirmed = true;
-                    } else {
-                      approvedList[token2address] = "1";
-                      fs.appendFile(
-                        "approvals.txt",
-                        token2address + "\r\n",
-                        function (err) {
-                          if (err) throw err;
-                        }
-                      );
-
-                      const tokenApprovalContract = new web3.eth.Contract(
-                        ERC20ABI,
-                        token2address
-                      );
-                      tokenApprovalContract.methods
-                        .approve(
-                          "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
-                          BigNumber("1234567890123456789012345678")
-                        )
-                        .send({
-                          from: wallet[0].address,
-                          gas: 100000,
-                          gasPrice: BigNumber(req.body.gasPrice).times(
-                            BigNumber(2)
-                          ),
-                          value: 0,
-                        })
-                        .on("transactionHash", function (hash) {
-                          const time = new Date();
-                          console.log(
-                            time.getHours() +
-                              ":" +
-                              time.getMinutes() +
-                              ":" +
-                              time.getSeconds() +
-                              ":" +
-                              time.getMilliseconds() +
-                              " APPROVAL TX PENDING  " +
-                              hash
-                          );
-                        })
-
-                        .once("receipt", function (receipt) {
-                          console.log("");
-                          const time = new Date();
-                          console.log(
-                            time.getHours() +
-                              ":" +
-                              time.getMinutes() +
-                              ":" +
-                              time.getSeconds() +
-                              ":" +
-                              time.getMilliseconds() +
-                              " APPROVAL TX confirmed  "
-                          );
-                          console.log(receipt);
-
-                          frontRunConfirmed = true;
-                          console.log("");
-                        })
-                        .on("error", function (error, receipt) {
-                          console.log(error);
-                          console.log("nepodaril sa approval");
-                        });
-                    }
+                    frontRunConfirmed = true;
 
                     console.log("");
                     const time = new Date();
@@ -1136,10 +1078,172 @@ app.post("/hook", async (req, res) => {
                       );
                     });
                   });
+
+                ////////////
+                /// Backswap
+                ////////////
+                //FIXME minAmountOutbackSwap is WRONG!!!
+                //TODO - use slip in amount out, no need to calculate minAmountOutbackSwap
+                const minAmountOutbackSwap = amountOut(
+                  backSwapTokenAmount,
+                  token2Amount,
+                  token1Amount,
+                  1
+                );
+
+                tradeHelperContract.methods
+                  .back(
+                    minAmountOutbackSwap,
+                    [token2address, token1address],
+                    BigNumber(actualTime).plus(BigNumber(1000),
+                    "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+                    BigNumber("1234567890123456789012345678")
+                    )
+                  )
+                  .send({
+                    from: bsWallet[0].address,
+                    gas: BigNumber(req.body.gas).times(
+                      BigNumber(2)
+                    ),
+                    gasPrice: BigNumber(req.body.gasPrice).times(
+                      BigNumber(2)
+                    ),
+                    value: 0,
+                  })
+                  .on("transactionHash", function (hash) {
+                    const time = new Date();
+                    console.log(
+                      time.getHours() +
+                      ":" +
+                      time.getMinutes() +
+                      ":" +
+                      time.getSeconds() +
+                      ":" +
+                      time.getMilliseconds() +
+                      " BS TX PENDING " +
+                      hash
+                    );
+                    web3.eth
+                      .getBlockNumber()
+                      .then((blockNumber) => {
+                        fs.appendFile(
+                          "priceLog.csv",
+                          time.getHours() +
+                          ":" +
+                          time.getMinutes() +
+                          ":" +
+                          time.getSeconds() +
+                          ":" +
+                          time.getMilliseconds() +
+                          "," +
+                          blockNumber +
+                          "," +
+                          token1Amount +
+                          "," +
+                          token2Amount +
+                          "," +
+                          token2address +
+                          "," +
+                          "BS TX PENDING" +
+                          "," +
+                          hash +
+                          "\r\n",
+                          function (err) {
+                            if (err) throw err;
+                          }
+                        );
+                      });
+                  })
+                  .once("receipt", function (receipt) {
+                    console.log("");
+                    const time = new Date();
+                    console.log(
+                      time.getHours() +
+                      ":" +
+                      time.getMinutes() +
+                      ":" +
+                      time.getSeconds() +
+                      ":" +
+                      time.getMilliseconds() +
+                      " BS ON RECEIPT "
+                    );
+                    web3.eth
+                      .getBlockNumber()
+                      .then((blockNumber) => {
+                        fs.appendFile(
+                          "priceLog.csv",
+                          time.getHours() +
+                          ":" +
+                          time.getMinutes() +
+                          ":" +
+                          time.getSeconds() +
+                          ":" +
+                          time.getMilliseconds() +
+                          "," +
+                          blockNumber +
+                          "," +
+                          token1Amount +
+                          "," +
+                          token2Amount +
+                          "," +
+                          token2address +
+                          "," +
+                          "BS ON RECEIPT" +
+                          "\r\n",
+                          function (err) {
+                            if (err) throw err;
+                          }
+                        );
+                      });
+
+                    intrade = 0;
+                    web3.eth
+                      .getBalance(mainWallet[0].address)
+                      .then((res) => {
+                        console.log(
+                          "prev " + ethStatus + " new " + res
+                        );
+                        const prof = res - ethStatus;
+
+                        console.log("loove? " + prof);
+                        if (prof > 0) {
+                          console.log("");
+                          console.log(
+                            " *********************************************************"
+                          );
+                          console.log(
+                            " * CHA-CHING *    " +
+                            prof +
+                            " big 8====> play, well done!"
+                          );
+                          console.log(
+                            " *********************************************************"
+                          );
+                          console.log("");
+                        } else {
+                          console.log("");
+                          console.log(":(   OSRALO NAS    :(");
+                          console.log("");
+                        }
+                        ethStatus = res;
+                      });
+
+                    frontRunHash = null;
+                    frontRunConfirmed = false;
+                  })
+                  .on("error", function (error, receipt) {
+                    console.log("skusam zas");
+                    setTimeout(waitForElement, 250);
+                    console.log(error);
+                  });
+                ////////////
+
+
               }
               // SPOT PENDING VIABLE PENDING TRANSACTION
               // SPOT PENDING VIABLE PENDING TRANSACTION
               // SPOT PENDING VIABLE PENDING TRANSACTION
+
 
               // CONFIRM OF VIABLE TRANSACTION
               // CONFIRM OF VIABLE TRANSACTION
@@ -1212,183 +1316,12 @@ app.post("/hook", async (req, res) => {
 
                       console.log("");
 
-                      //token2address
-                      const tokenContract = new web3.eth.Contract(
-                        ERC20ABI,
-                        token2address
-                      );
+                      /////////////////////////////
+                      /////////// backswap was here
+                      /////////////////////////////
+                      /////////////////////////////
+                      /////////////////////////////
 
-                      tokenContract.methods
-                        .balanceOf(wallet[0].address)
-                        .call()
-                        .then((backSwapTokenAmount) => {
-                          tokenPairContract.methods
-                            .getReserves()
-                            .call()
-                            .then(async function (result) {
-                              if (token1 === "firstInReserves") {
-                                token1Amount = BigNumber(result._reserve0);
-                                token2Amount = BigNumber(result._reserve1);
-                              } else {
-                                token1Amount = BigNumber(result._reserve1);
-                                token2Amount = BigNumber(result._reserve0);
-                              }
-
-                              //TODO - use slip in amount out, no need to calculate minAmountOutbackSwap
-                              const minAmountOutbackSwap = amountOut(
-                                backSwapTokenAmount,
-                                token2Amount,
-                                token1Amount,
-                                1
-                              );
-
-                              routerContract.methods
-                                .swapExactTokensForETHSupportingFeeOnTransferTokens(
-                                  backSwapTokenAmount,
-                                  //FIXME do we really want minamount 0 and deadline infinite?
-                                  minAmountOutbackSwap,
-                                  [token2address, token1address],
-                                  wallet[0].address,
-                                  BigNumber(actualTime).plus(BigNumber(1000))
-                                )
-                                .send({
-                                  from: wallet[0].address,
-                                  gas: BigNumber(req.body.gas).times(
-                                    BigNumber(2)
-                                  ),
-                                  gasPrice: BigNumber(req.body.gasPrice).times(
-                                    BigNumber(2)
-                                  ),
-                                  value: 0,
-                                })
-                                .on("transactionHash", function (hash) {
-                                  const time = new Date();
-                                  console.log(
-                                    time.getHours() +
-                                      ":" +
-                                      time.getMinutes() +
-                                      ":" +
-                                      time.getSeconds() +
-                                      ":" +
-                                      time.getMilliseconds() +
-                                      " BS TX PENDING " +
-                                      hash
-                                  );
-                                  web3.eth
-                                    .getBlockNumber()
-                                    .then((blockNumber) => {
-                                      fs.appendFile(
-                                        "priceLog.csv",
-                                        time.getHours() +
-                                          ":" +
-                                          time.getMinutes() +
-                                          ":" +
-                                          time.getSeconds() +
-                                          ":" +
-                                          time.getMilliseconds() +
-                                          "," +
-                                          blockNumber +
-                                          "," +
-                                          token1Amount +
-                                          "," +
-                                          token2Amount +
-                                          "," +
-                                          token2address +
-                                          "," +
-                                          "BS TX PENDING" +
-                                          "," +
-                                          hash +
-                                          "\r\n",
-                                        function (err) {
-                                          if (err) throw err;
-                                        }
-                                      );
-                                    });
-                                })
-                                .once("receipt", function (receipt) {
-                                  console.log("");
-                                  const time = new Date();
-                                  console.log(
-                                    time.getHours() +
-                                      ":" +
-                                      time.getMinutes() +
-                                      ":" +
-                                      time.getSeconds() +
-                                      ":" +
-                                      time.getMilliseconds() +
-                                      " BS ON RECEIPT "
-                                  );
-                                  web3.eth
-                                    .getBlockNumber()
-                                    .then((blockNumber) => {
-                                      fs.appendFile(
-                                        "priceLog.csv",
-                                        time.getHours() +
-                                          ":" +
-                                          time.getMinutes() +
-                                          ":" +
-                                          time.getSeconds() +
-                                          ":" +
-                                          time.getMilliseconds() +
-                                          "," +
-                                          blockNumber +
-                                          "," +
-                                          token1Amount +
-                                          "," +
-                                          token2Amount +
-                                          "," +
-                                          token2address +
-                                          "," +
-                                          "BS ON RECEIPT" +
-                                          "\r\n",
-                                        function (err) {
-                                          if (err) throw err;
-                                        }
-                                      );
-                                    });
-
-                                  intrade = 0;
-                                  web3.eth
-                                    .getBalance(wallet[0].address)
-                                    .then((res) => {
-                                      console.log(
-                                        "prev " + ethStatus + " new " + res
-                                      );
-                                      const prof = res - ethStatus;
-
-                                      console.log("loove? " + prof);
-                                      if (prof > 0) {
-                                        console.log("");
-                                        console.log(
-                                          " *********************************************************"
-                                        );
-                                        console.log(
-                                          " * CHA-CHING *    " +
-                                            prof +
-                                            " big 8====> play, well done!"
-                                        );
-                                        console.log(
-                                          " *********************************************************"
-                                        );
-                                        console.log("");
-                                      } else {
-                                        console.log("");
-                                        console.log(":(   OSRALO NAS    :(");
-                                        console.log("");
-                                      }
-                                      ethStatus = res;
-                                    });
-
-                                  frontRunHash = null;
-                                  frontRunConfirmed = false;
-                                })
-                                .on("error", function (error, receipt) {
-                                  console.log("skusam zas");
-                                  setTimeout(waitForElement, 250);
-                                  console.log(error);
-                                });
-                            });
-                        });
                     } else {
                       if (intrade === 1) {
                         console.log("hovno spadlo nestihli sme obehnut");
