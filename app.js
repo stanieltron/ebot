@@ -1081,6 +1081,7 @@ app.post("/hook", async (req, res) => {
                 /// Backswap
                 ////////////
                 //FIXME minAmountOutbackSwap is WRONG!!!
+                //should we use profit_final?
                 //TODO - use slip in amount out, no need to calculate minAmountOutbackSwap
                 const minAmountOutbackSwap = amountOut(
                   backSwapTokenAmount,
