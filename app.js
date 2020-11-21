@@ -36,16 +36,16 @@ var web3Test = new Web3(
   "https://ropsten.infura.io/v3/4f953b391a9d45f3b47321b892c1aea6"
 );
 
-for (let i = 11300627; i < 11300827; i++) {
-  web3.eth.getBlock(i).then((result) => {
-    web3.eth.getTransaction(result.transactions[0]).then((result2) => {
-      console.log("0 " + result2.gasPrice);
-    });
-    web3.eth.getTransaction(result.transactions[1]).then((result2) => {
-      console.log("1 " + result2.gasPrice);
-    });
-  });
-}
+// for (let i = 11300627; i < 11300827; i++) {
+//   web3.eth.getBlock(i).then((result) => {
+//     web3.eth.getTransaction(result.transactions[0]).then((result2) => {
+//       console.log("0 " + result2.gasPrice);
+//     });
+//     web3.eth.getTransaction(result.transactions[1]).then((result2) => {
+//       console.log("1 " + result2.gasPrice);
+//     });
+//   });
+// }
 
 // wallet file password
 let password = "bohatier";
@@ -90,7 +90,7 @@ const routerContract = new web3.eth.Contract(
   UniswapRouterABI,
   "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
 );
-const KONTRAKTADRESA = "jakobyho 13";
+const KONTRAKTADRESA = "0x9346989Fe321c0bbD1e17E0176ac51e9CFcea700";
 
 const tradeHelperContract = new web3.eth.Contract(
   TradeHelperABI,
@@ -111,8 +111,7 @@ const frontRunAmountMinMultiplier = 0.4;
 
 var intrade = 0;
 var counter = 0;
-var frontRunHash = null;
-var frontRunConfirmed = false;
+
 var ethStatus = 0;
 
 web3.eth.getBalance(mainWallet[0].address).then((res) => {
@@ -468,7 +467,7 @@ app.post("/hook", async (req, res) => {
                 frontRunAmount_final,
                 token1Amount,
                 token2Amount,
-                1
+                slipFR_allowed
               );
 
               const amountOutFrontrun = amountOut(
@@ -966,181 +965,189 @@ app.post("/hook", async (req, res) => {
                     ERC20ABI,
                     token2address
                   );
+
                   tokenContract.methods
                     .balanceOf(KONTRAKTADRESA)
                     .call()
                     .then((backSwapTokenAmount) => {
-                      tokenPairContract.methods
-                        .getReserves()
-                        .call()
-                        .then(async function (result) {
-                          tokenPairContract.methods
-                            .token0()
-                            .call()
-                            .then(async function (result2) {
-                              if (
-                                req.body.contractCall.params.path[0] === result2
-                              ) {
-                                token1Amount = BigNumber(result._reserve0);
-                                token2Amount = BigNumber(result._reserve1);
-                              } else {
-                                token1Amount = BigNumber(result._reserve1);
-                                token2Amount = BigNumber(result._reserve0);
-                              }
+                      if (
+                        BigNumber(backSwapTokenAmount).isGreaterThan(
+                          BigNumber(0)
+                        )
+                      ) {
+                        tokenPairContract.methods
+                          .getReserves()
+                          .call()
+                          .then(async function (result) {
+                            tokenPairContract.methods
+                              .token0()
+                              .call()
+                              .then(async function (result2) {
+                                if (
+                                  req.body.contractCall.params.path[0] ===
+                                  result2
+                                ) {
+                                  token1Amount = BigNumber(result._reserve0);
+                                  token2Amount = BigNumber(result._reserve1);
+                                } else {
+                                  token1Amount = BigNumber(result._reserve1);
+                                  token2Amount = BigNumber(result._reserve0);
+                                }
 
-                              const retryMinAmountOutBS = amountOut(
-                                backSwapTokenAmount,
-                                token2Amount,
-                                token1Amount,
-                                0.5
-                              );
+                                const retryMinAmountOutBS = amountOut(
+                                  backSwapTokenAmount,
+                                  token2Amount,
+                                  token1Amount,
+                                  0.5
+                                );
 
-                              tradeHelperContract.methods
-                                .back(
-                                  retryMinAmountOutBS,
-                                  [token2address, token1address],
-                                  BigNumber(actualTime).plus(BigNumber(1000)),
-                                  "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
-                                  BigNumber("1234567890123456789012345678")
-                                )
-                                .send({
-                                  from: bsWallet[0].address,
-                                  gas: BigNumber(req.body.gas).times(
-                                    BigNumber(4)
-                                  ),
-                                  gasPrice: BigNumber(req.body.gasPrice).minus(
-                                    BigNumber(2000000000)
-                                  ),
-                                  value: 0,
-                                })
-                                .on("transactionHash", function (hash) {
-                                  const time = new Date();
-                                  console.log(
-                                    time.getHours() +
-                                      ":" +
-                                      time.getMinutes() +
-                                      ":" +
-                                      time.getSeconds() +
-                                      ":" +
-                                      time.getMilliseconds() +
-                                      " BS TX PENDING " +
-                                      hash
-                                  );
-                                  web3.eth
-                                    .getBlockNumber()
-                                    .then((blockNumber) => {
-                                      fs.appendFile(
-                                        "priceLog.csv",
-                                        time.getHours() +
-                                          ":" +
-                                          time.getMinutes() +
-                                          ":" +
-                                          time.getSeconds() +
-                                          ":" +
-                                          time.getMilliseconds() +
-                                          "," +
-                                          blockNumber +
-                                          "," +
-                                          token1Amount +
-                                          "," +
-                                          token2Amount +
-                                          "," +
-                                          token2address +
-                                          "," +
-                                          "BS TX PENDING" +
-                                          "," +
-                                          hash +
-                                          "\r\n",
-                                        function (err) {
-                                          if (err) throw err;
+                                tradeHelperContract.methods
+                                  .back(
+                                    retryMinAmountOutBS,
+                                    [token2address, token1address],
+                                    BigNumber(actualTime).plus(BigNumber(1000)),
+                                    "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+                                    BigNumber("1234567890123456789012345678")
+                                  )
+                                  .send({
+                                    from: bsWallet[0].address,
+                                    gas: BigNumber(req.body.gas).times(
+                                      BigNumber(4)
+                                    ),
+                                    gasPrice: BigNumber(
+                                      req.body.gasPrice
+                                    ).minus(BigNumber(2000000000)),
+                                    value: 0,
+                                  })
+                                  .on("transactionHash", function (hash) {
+                                    const time = new Date();
+                                    console.log(
+                                      time.getHours() +
+                                        ":" +
+                                        time.getMinutes() +
+                                        ":" +
+                                        time.getSeconds() +
+                                        ":" +
+                                        time.getMilliseconds() +
+                                        " BS TX PENDING " +
+                                        hash
+                                    );
+                                    web3.eth
+                                      .getBlockNumber()
+                                      .then((blockNumber) => {
+                                        fs.appendFile(
+                                          "priceLog.csv",
+                                          time.getHours() +
+                                            ":" +
+                                            time.getMinutes() +
+                                            ":" +
+                                            time.getSeconds() +
+                                            ":" +
+                                            time.getMilliseconds() +
+                                            "," +
+                                            blockNumber +
+                                            "," +
+                                            token1Amount +
+                                            "," +
+                                            token2Amount +
+                                            "," +
+                                            token2address +
+                                            "," +
+                                            "BS TX PENDING" +
+                                            "," +
+                                            hash +
+                                            "\r\n",
+                                          function (err) {
+                                            if (err) throw err;
+                                          }
+                                        );
+                                      });
+                                  })
+                                  .once("receipt", function (receipt) {
+                                    console.log("");
+                                    const time = new Date();
+                                    console.log(
+                                      time.getHours() +
+                                        ":" +
+                                        time.getMinutes() +
+                                        ":" +
+                                        time.getSeconds() +
+                                        ":" +
+                                        time.getMilliseconds() +
+                                        " BS ON RECEIPT "
+                                    );
+                                    web3.eth
+                                      .getBlockNumber()
+                                      .then((blockNumber) => {
+                                        fs.appendFile(
+                                          "priceLog.csv",
+                                          time.getHours() +
+                                            ":" +
+                                            time.getMinutes() +
+                                            ":" +
+                                            time.getSeconds() +
+                                            ":" +
+                                            time.getMilliseconds() +
+                                            "," +
+                                            blockNumber +
+                                            "," +
+                                            token1Amount +
+                                            "," +
+                                            token2Amount +
+                                            "," +
+                                            token2address +
+                                            "," +
+                                            "BS ON RECEIPT" +
+                                            "\r\n",
+                                          function (err) {
+                                            if (err) throw err;
+                                          }
+                                        );
+                                      });
+
+                                    intrade = 0;
+                                    web3.eth
+                                      .getBalance(mainWallet[0].address)
+                                      .then((res) => {
+                                        console.log(
+                                          "prev " + ethStatus + " new " + res
+                                        );
+                                        const prof = res - ethStatus;
+
+                                        console.log("loove? " + prof);
+                                        if (prof > 0) {
+                                          console.log("");
+                                          console.log(
+                                            " *********************************************************"
+                                          );
+                                          console.log(
+                                            " * CHA-CHING *    " +
+                                              prof +
+                                              " big 8====> play, well done!"
+                                          );
+                                          console.log(
+                                            " *********************************************************"
+                                          );
+                                          console.log("");
+                                        } else {
+                                          console.log("");
+                                          console.log(":(   OSRALO NAS    :(");
+                                          console.log("");
                                         }
-                                      );
-                                    });
-                                })
-                                .once("receipt", function (receipt) {
-                                  console.log("");
-                                  const time = new Date();
-                                  console.log(
-                                    time.getHours() +
-                                      ":" +
-                                      time.getMinutes() +
-                                      ":" +
-                                      time.getSeconds() +
-                                      ":" +
-                                      time.getMilliseconds() +
-                                      " BS ON RECEIPT "
-                                  );
-                                  web3.eth
-                                    .getBlockNumber()
-                                    .then((blockNumber) => {
-                                      fs.appendFile(
-                                        "priceLog.csv",
-                                        time.getHours() +
-                                          ":" +
-                                          time.getMinutes() +
-                                          ":" +
-                                          time.getSeconds() +
-                                          ":" +
-                                          time.getMilliseconds() +
-                                          "," +
-                                          blockNumber +
-                                          "," +
-                                          token1Amount +
-                                          "," +
-                                          token2Amount +
-                                          "," +
-                                          token2address +
-                                          "," +
-                                          "BS ON RECEIPT" +
-                                          "\r\n",
-                                        function (err) {
-                                          if (err) throw err;
-                                        }
-                                      );
-                                    });
+                                        ethStatus = res;
+                                      });
 
-                                  intrade = 0;
-                                  web3.eth
-                                    .getBalance(mainWallet[0].address)
-                                    .then((res) => {
-                                      console.log(
-                                        "prev " + ethStatus + " new " + res
-                                      );
-                                      const prof = res - ethStatus;
-
-                                      console.log("loove? " + prof);
-                                      if (prof > 0) {
-                                        console.log("");
-                                        console.log(
-                                          " *********************************************************"
-                                        );
-                                        console.log(
-                                          " * CHA-CHING *    " +
-                                            prof +
-                                            " big 8====> play, well done!"
-                                        );
-                                        console.log(
-                                          " *********************************************************"
-                                        );
-                                        console.log("");
-                                      } else {
-                                        console.log("");
-                                        console.log(":(   OSRALO NAS    :(");
-                                        console.log("");
-                                      }
-                                      ethStatus = res;
-                                    });
-
-                                  frontRunHash = null;
-                                  frontRunConfirmed = false;
-                                })
-                                .on("error", function (error, receipt) {
-                                  console.log("skusam zas backswap");
-                                  bsRetry();
-                                  console.log(error);
-                                });
-                            });
-                        });
+                                    frontRunHash = null;
+                                    frontRunConfirmed = false;
+                                  })
+                                  .on("error", function (error, receipt) {
+                                    console.log("skusam zas backswap");
+                                    bsRetry();
+                                    console.log(error);
+                                  });
+                              });
+                          });
+                      }
                     });
                 }
 
