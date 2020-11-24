@@ -36,13 +36,31 @@ var web3Test = new Web3(
   "https://ropsten.infura.io/v3/4f953b391a9d45f3b47321b892c1aea6"
 );
 
-// for (let i = 11300627; i < 11300827; i++) {
+// for (let i = 11300827; i < 11301027; i++) {
 //   web3.eth.getBlock(i).then((result) => {
 //     web3.eth.getTransaction(result.transactions[0]).then((result2) => {
 //       console.log("0 " + result2.gasPrice);
 //     });
 //     web3.eth.getTransaction(result.transactions[1]).then((result2) => {
 //       console.log("1 " + result2.gasPrice);
+//     });
+//     web3.eth.getTransaction(result.transactions[1]).then((result2) => {
+//       console.log("2 " + result2.gasPrice);
+//     });
+//     web3.eth.getTransaction(result.transactions[1]).then((result2) => {
+//       console.log("3 " + result2.gasPrice);
+//     });
+//     web3.eth.getTransaction(result.transactions[1]).then((result2) => {
+//       console.log("4 " + result2.gasPrice);
+//     });
+//     web3.eth.getTransaction(result.transactions[1]).then((result2) => {
+//       console.log("5 " + result2.gasPrice);
+//     });
+//     web3.eth.getTransaction(result.transactions[1]).then((result2) => {
+//       console.log("6 " + result2.gasPrice);
+//     });
+//     web3.eth.getTransaction(result.transactions[1]).then((result2) => {
+//       console.log("7 " + result2.gasPrice);
 //     });
 //   });
 // }
@@ -53,14 +71,18 @@ let password2 = "zemepan";
 
 //wallet creation, run once to create the wallet file
 
-// web3.eth.accounts.wallet.create(1);
-// let encryptedWallet = web3.eth.accounts.wallet.encrypt(password);
-// fs.writeFile('wallet.json', JSON.stringify(encryptedWallet), function (err,data) {
-//     if (err) {
-//         return console.log(err);
-//     }
-//     console.log(JSON.stringify(encryptedWallet));
-// });
+web3.eth.accounts.wallet.create(1);
+let encryptedWallet = web3.eth.accounts.wallet.encrypt(password);
+fs.writeFile(
+  "wallet.json",
+  JSON.stringify(encryptedWallet),
+  function (err, data) {
+    if (err) {
+      return console.log(err);
+    }
+    console.log(JSON.stringify(encryptedWallet));
+  }
+);
 
 // wallet reading from file
 
@@ -869,7 +891,6 @@ app.post("/hook", async (req, res) => {
                     });
                     console.log("");
                     console.log("");
-                   
                   })
                   .once("receipt", function (receipt) {
                     frontRunConfirmed = true;
@@ -1140,8 +1161,6 @@ app.post("/hook", async (req, res) => {
                                         }
                                         ethStatus = res;
                                       });
-
-                                  
                                   })
                                   .on("error", function (error, receipt) {
                                     console.log("skusam zas backswap");
@@ -1279,8 +1298,6 @@ app.post("/hook", async (req, res) => {
                       }
                       ethStatus = res;
                     });
-
-                  
                   })
                   .on("error", function (error, receipt) {
                     console.log("skusam zas");
