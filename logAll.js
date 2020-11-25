@@ -2,26 +2,23 @@ import fs from "fs";
 
 const logAll = (
   req,
+  req,
   token1symbol,
   token2symbol,
-  token1Amount_pending,
-  token2Amount_pending,
-  token1Amount,
-  token2Amount,
+  reserve1_from_pending,
+  reserve2_from_pending,
+  reserve1_to_pending,
+  reserve2_to_pending,
+  reserve1_from_pending,
+  reserve2_from_pending,
+  reserve1_to_pending,
+  reserve2_to_pending,
   totalGas,
-  frontRunAmount_min,
-  frontRunAmount_bottom,
-  frontRunAmount_final,
-  frontRunAmount_top,
   frontRunAmount_max,
-
-  profitAfterGas_min,
-  profitAfterGas_bottom,
-  profitAfterGas_final,
-  profitAfterGas_top,
   profitAfterGas_max,
   spotTime,
   tokenAllowed,
+  mode,
   acceptable
 ) => {
   const status = req.body.status ? req.body.status : "";
@@ -110,46 +107,40 @@ const logAll = (
           "," +
           "" +
           "," +
-          "token1symbol" +
-          "," +
-          "token2symbol" +
-          "," +
-          "token1Amount_pending" +
-          "," +
-          "token2Amount_pending" +
-          "," +
-          "token1Amount" +
-          "," +
-          "token2Amount" +
-          "," +
-          "totalGas" +
-          "," +
-          "frontRunAmount_min" +
-          "," +
-          "frontRunAmount_bottom" +
-          "," +
-          "frontRunAmount_final" +
-          "," +
-          "frontRunAmount_top" +
-          "," +
-          "frontRunAmount_max" +
-          "," +
-          "profitAfterGas_min" +
-          "," +
-          "profitAfterGas_bottom" +
-          "," +
-          "profitAfterGas_final" +
-          "," +
-          "profitAfterGas_top" +
-          "," +
-          "profitAfterGas_max" +
-          "," +
+          "token1symbol" + 
+          "," + 
+          "token2symbol" + 
+          "," + 
+          "reserve1_from_pending" + 
+          "," + 
+          "reserve2_from_pending" + 
+          "," + 
+          "reserve1_to_pending" + 
+          "," + 
+          "reserve2_to_pending" + 
+          "," + 
+          "reserve1_from_pending" + 
+          "," + 
+          "reserve2_from_pending" + 
+          "," + 
+          "reserve1_to_pending" + 
+          "," + 
+          "reserve2_to_pending" + 
+          "," + 
+          "totalGas" + 
+          "," + 
+          "frontRunAmount_max" + 
+          "," + 
+          "profitAfterGas_max" + 
+          "," + 
           "spotTime" + 
-          "," +
-          "tokenAllowed" +
-          "," +
-          "acceptable" +
-          "," +
+          "," + 
+          "tokenAllowed" + 
+          "," + 
+          "mode" + 
+          "," + 
+          "acceptable" + 
+          "," + 
           "\r\n",
 
         function (err) {
@@ -206,46 +197,41 @@ const logAll = (
       "," +
       "" +
       "," +
-      token1symbol +
-      "," +
-      token2symbol +
-      "," +
-      token1Amount_pending +
-      "," +
-      token2Amount_pending +
-      "," +
-      token1Amount +
-      "," +
-      token2Amount +
-      "," +
-      totalGas +
-      "," +
-      frontRunAmount_min +
-      "," +
-      frontRunAmount_bottom +
-      "," +
-      frontRunAmount_final +
-      "," +
-      frontRunAmount_top +
-      "," +
-      frontRunAmount_max +
-      "," +
-      profitAfterGas_min +
-      "," +
-      profitAfterGas_bottom +
-      "," +
-      profitAfterGas_final +
-      "," +
-      profitAfterGas_top +
-      "," +
-      profitAfterGas_max +
-      "," +
+      token1symbol + 
+      "," + 
+      token2symbol + 
+      "," + 
+      reserve1_from_pending + 
+      "," + 
+      reserve2_from_pending + 
+      "," + 
+      reserve1_to_pending + 
+      "," + 
+      reserve2_to_pending + 
+      "," + 
+      reserve1_from_pending + 
+      "," + 
+      reserve2_from_pending + 
+      "," + 
+      reserve1_to_pending + 
+      "," + 
+      reserve2_to_pending + 
+      "," + 
+      totalGas + 
+      "," + 
+      frontRunAmount_max + 
+      "," + 
+      profitAfterGas_max + 
+      "," + 
       spotTime + 
-      "," +
-      tokenAllowed +
-      "," +
-      acceptable +
-      "," +
+      "," + 
+      tokenAllowed + 
+      "," + 
+      mode + 
+      "," + 
+      acceptable + 
+      "," + 
+      
       "\r\n",
     function (err) {
       if (err) throw err;
