@@ -17,6 +17,8 @@ const logAll = (
   profitAfterGas_max,
   spotTime,
   tokenAllowed,
+  switchAmount,
+  profit,
   mode,
   acceptable
 ) => {
@@ -136,6 +138,10 @@ const logAll = (
           "," +
           "tokenAllowed" +
           "," +
+          "switchAmount" +
+          "," +
+          "profit" +
+          "," +
           "mode" +
           "," +
           "acceptable" +
@@ -225,6 +231,10 @@ const logAll = (
       spotTime +
       "," +
       tokenAllowed +
+      "," +
+      switchAmount +
+      "," +
+      profit +
       "," +
       mode +
       "," +

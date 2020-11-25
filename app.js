@@ -366,55 +366,63 @@ app.post("/hook", async (req, res) => {
       pricelog();
     }
     // exec("start redalert.mp3", (error, stdout, stderr) => {});
+
+    //LOG
+    //LOG
+    //LOG
+    const tokenContract1 = new web3.eth.Contract(
+      UniswapTokenABI,
+      token1address
+    );
+    const tokenContract2 = new web3.eth.Contract(
+      UniswapTokenABI,
+      token2address
+    );
+
+    tokenContract1.methods
+      .symbol()
+      .call()
+      .then(function (result) {
+        tokenContract2.methods
+          .symbol()
+          .call()
+          .then(function (result2) {
+            if (req.body.hash in pendingData) {
+              LogAll(
+                req,
+                result,
+                result2,
+                pendingData[req.body.hash].reserve1_from_pending,
+                pendingData[req.body.hash].reserve2_from_pending,
+                pendingData[req.body.hash].reserve1_to_pending,
+                pendingData[req.body.hash].reserve2_to_pending,
+                reserve1_from,
+                reserve2_from,
+                reserve1_to,
+                reserve2_to,
+                pendingData[req.body.hash].totalGas,
+                pendingData[req.body.hash].frontRunAmount_max,
+                pendingData[req.body.hash].profitAfterGas_max,
+                spotTime,
+                tokenAllowed,
+                switchAmount,
+                profit,
+                mode,
+                pendingData[req.body.hash].acceptable
+              );
+            }
+            if (req.body.status != "pending") {
+              //POZEOR
+
+              delete pendingData[req.body.hash];
+            }
+          });
+      });
+    //LOG
+    //LOG
+    //LOG
   }
-  //LOG
-  //LOG
-  //LOG
-  const tokenContract1 = new web3.eth.Contract(UniswapTokenABI, token1address);
-  const tokenContract2 = new web3.eth.Contract(UniswapTokenABI, token2address);
 
-  tokenContract1.methods
-    .symbol()
-    .call()
-    .then(function (result) {
-      token1symbol = result;
-      tokenContract2.methods
-        .symbol()
-        .call()
-        .then(function (result2) {
-          token2symbol = result2;
-          if (req.body.hash in pendingData) {
-            LogAll(
-              req,
-              result,
-              result2,
-              pendingData[req.body.hash].reserve1_from_pending,
-              pendingData[req.body.hash].reserve2_from_pending,
-              pendingData[req.body.hash].reserve1_to_pending,
-              pendingData[req.body.hash].reserve2_to_pending,
-              reserve1_from,
-              reserve2_from,
-              reserve1_to,
-              reserve2_to,
-              pendingData[req.body.hash].totalGas,
-              pendingData[req.body.hash].frontRunAmount_max,
-              pendingData[req.body.hash].profitAfterGas_max,
-              spotTime,
-              tokenAllowed,
-              mode,
-              pendingData[req.body.hash].acceptable
-            );
-          }
-          if (req.body.status != "pending") {
-            //POZEOR
-
-            delete pendingData[req.body.hash];
-          }
-        });
-    });
-  //LOG
-  //LOG
-  //LOG
   res.status(200).end();
 });
 
