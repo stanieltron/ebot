@@ -2,17 +2,16 @@ import fs from "fs";
 
 const logAll = (
   req,
-  req,
   token1symbol,
   token2symbol,
   reserve1_from_pending,
   reserve2_from_pending,
   reserve1_to_pending,
   reserve2_to_pending,
-  reserve1_from_pending,
-  reserve2_from_pending,
-  reserve1_to_pending,
-  reserve2_to_pending,
+  reserve1_from,
+  reserve2_from,
+  reserve1_to,
+  reserve2_to,
   totalGas,
   frontRunAmount_max,
   profitAfterGas_max,
@@ -107,40 +106,40 @@ const logAll = (
           "," +
           "" +
           "," +
-          "token1symbol" + 
-          "," + 
-          "token2symbol" + 
-          "," + 
-          "reserve1_from_pending" + 
-          "," + 
-          "reserve2_from_pending" + 
-          "," + 
-          "reserve1_to_pending" + 
-          "," + 
-          "reserve2_to_pending" + 
-          "," + 
-          "reserve1_from_pending" + 
-          "," + 
-          "reserve2_from_pending" + 
-          "," + 
-          "reserve1_to_pending" + 
-          "," + 
-          "reserve2_to_pending" + 
-          "," + 
-          "totalGas" + 
-          "," + 
-          "frontRunAmount_max" + 
-          "," + 
-          "profitAfterGas_max" + 
-          "," + 
-          "spotTime" + 
-          "," + 
-          "tokenAllowed" + 
-          "," + 
-          "mode" + 
-          "," + 
-          "acceptable" + 
-          "," + 
+          "token1symbol" +
+          "," +
+          "token2symbol" +
+          "," +
+          "reserve1_from_pending" +
+          "," +
+          "reserve2_from_pending" +
+          "," +
+          "reserve1_to_pending" +
+          "," +
+          "reserve2_to_pending" +
+          "," +
+          "reserve1_from" +
+          "," +
+          "reserve2_from" +
+          "," +
+          "reserve1_to" +
+          "," +
+          "reserve2_to" +
+          "," +
+          "totalGas" +
+          "," +
+          "frontRunAmount_max" +
+          "," +
+          "profitAfterGas_max" +
+          "," +
+          "spotTime" +
+          "," +
+          "tokenAllowed" +
+          "," +
+          "mode" +
+          "," +
+          "acceptable" +
+          "," +
           "\r\n",
 
         function (err) {
@@ -197,41 +196,40 @@ const logAll = (
       "," +
       "" +
       "," +
-      token1symbol + 
-      "," + 
-      token2symbol + 
-      "," + 
-      reserve1_from_pending + 
-      "," + 
-      reserve2_from_pending + 
-      "," + 
-      reserve1_to_pending + 
-      "," + 
-      reserve2_to_pending + 
-      "," + 
-      reserve1_from_pending + 
-      "," + 
-      reserve2_from_pending + 
-      "," + 
-      reserve1_to_pending + 
-      "," + 
-      reserve2_to_pending + 
-      "," + 
-      totalGas + 
-      "," + 
-      frontRunAmount_max + 
-      "," + 
-      profitAfterGas_max + 
-      "," + 
-      spotTime + 
-      "," + 
-      tokenAllowed + 
-      "," + 
-      mode + 
-      "," + 
-      acceptable + 
-      "," + 
-      
+      token1symbol +
+      "," +
+      token2symbol +
+      "," +
+      reserve1_from_pending +
+      "," +
+      reserve2_from_pending +
+      "," +
+      reserve1_to_pending +
+      "," +
+      reserve2_to_pending +
+      "," +
+      reserve1_from +
+      "," +
+      reserve2_from +
+      "," +
+      reserve1_to +
+      "," +
+      reserve2_to +
+      "," +
+      totalGas +
+      "," +
+      frontRunAmount_max +
+      "," +
+      profitAfterGas_max +
+      "," +
+      spotTime +
+      "," +
+      tokenAllowed +
+      "," +
+      mode +
+      "," +
+      acceptable +
+      "," +
       "\r\n",
     function (err) {
       if (err) throw err;

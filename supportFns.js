@@ -81,74 +81,76 @@ export const getReserves = async (mode, token1address, token2address) => {
       pairAddress_to = result;
     });
 
-  console.log("f " + pairAddress_from);
-  console.log("t " + pairAddress_to);
 
-  const tokenPairContract_from = new web3.eth.Contract(
-    UniswapTokenPairABI, // import the contracts's ABI and use it here
-    pairAddress_from
-  );
-  const tokenPairContract_to = new web3.eth.Contract(
-    UniswapTokenPairABI, // import the contracts's ABI and use it here
-    pairAddress_to
-  );
 
-  await tokenPairContract_from.methods
-    .getReserves()
-    .call()
-    .then(async function (result) {
-      await tokenPairContract_from.methods
-        .token0()
-        .call()
-        .then(async function (result2) {
-          console.log(token1address + " " + result2);
-          if (token1address === result2) {
-            reserve1_from = BigNumber(result._reserve0);
-            reserve2_from = BigNumber(result._reserve1);
-          } else {
-            reserve1_from = BigNumber(result._reserve1);
-            reserve2_from = BigNumber(result._reserve0);
-          }
-        });
-    });
+  if (
+    pairAddress_from !== "0x0000000000000000000000000000000000000000" &&
+    pairAddress_to !== "0x0000000000000000000000000000000000000000"
+  ) {
+    const tokenPairContract_from = new web3.eth.Contract(
+      UniswapTokenPairABI, // import the contracts's ABI and use it here
+      pairAddress_from
+    );
+    const tokenPairContract_to = new web3.eth.Contract(
+      UniswapTokenPairABI, // import the contracts's ABI and use it here
+      pairAddress_to
+    );
 
-  await tokenPairContract_to.methods
-    .getReserves()
-    .call()
-    .then(async function (result) {
-      await tokenPairContract_from.methods
-        .token0()
-        .call()
-        .then(async function (result2) {
-          console.log(token1address + " " + result2);
-          if (token1address === result2) {
-            reserve1_to = BigNumber(result._reserve0);
-            reserve2_to = BigNumber(result._reserve1);
-          } else {
-            reserve1_to = BigNumber(result._reserve1);
-            reserve2_to = BigNumber(result._reserve0);
-          }
-        });
-    });
+    await tokenPairContract_from.methods
+      .getReserves()
+      .call()
+      .then(async function (result) {
+        await tokenPairContract_from.methods
+          .token0()
+          .call()
+          .then(async function (result2) {
+            if (token1address === result2) {
+              reserve1_from = BigNumber(result._reserve0);
+              reserve2_from = BigNumber(result._reserve1);
+            } else {
+              reserve1_from = BigNumber(result._reserve1);
+              reserve2_from = BigNumber(result._reserve0);
+            }
+          });
+      });
 
-  const reserves = {
-    pairAddress_from: pairAddress_from,
-    pairAddress_to: pairAddress_to,
-    reserve1_from: reserve1_from,
-    reserve2_from: reserve2_from,
-    reserve1_to: reserve1_to,
-    reserve2_to: reserve2_to,
-  };
-  //   console.log("");
-  //   console.log("pairAddress_from " + pairAddress_from);
-  //   console.log("pairAddress_to " + pairAddress_to);
-  //   console.log("reserve1_from " + reserve1_from);
-  //   console.log("reserve2_from " + reserve2_from);
-  //   console.log("reserve1_to " + reserve1_to);
-  //   console.log("reserve2_to " + reserve2_to);
-  //   console.log("");
+    await tokenPairContract_to.methods
+      .getReserves()
+      .call()
+      .then(async function (result) {
+        await tokenPairContract_from.methods
+          .token0()
+          .call()
+          .then(async function (result2) {
+            if (token1address === result2) {
+              reserve1_to = BigNumber(result._reserve0);
+              reserve2_to = BigNumber(result._reserve1);
+            } else {
+              reserve1_to = BigNumber(result._reserve1);
+              reserve2_to = BigNumber(result._reserve0);
+            }
+          });
+      });
 
-  return reserves;
+    const reserves = {
+      pairAddress_from: pairAddress_from,
+      pairAddress_to: pairAddress_to,
+      reserve1_from: reserve1_from,
+      reserve2_from: reserve2_from,
+      reserve1_to: reserve1_to,
+      reserve2_to: reserve2_to,
+    };
+    //   console.log("");
+    //   console.log("pairAddress_from " + pairAddress_from);
+    //   console.log("pairAddress_to " + pairAddress_to);
+    //   console.log("reserve1_from " + reserve1_from);
+    //   console.log("reserve2_from " + reserve2_from);
+    //   console.log("reserve1_to " + reserve1_to);
+    //   console.log("reserve2_to " + reserve2_to);
+    //   console.log("");
+    
+    return reserves;
+  } else return 0;
 };
 
 export const amountOut = (amountIn, reserveIn, reserveOut, slip) => {
@@ -376,12 +378,12 @@ export const switchProfit = (
   const reserve1_to = BigNumber(reserve1_t);
   const reserve2_to = BigNumber(reserve2_t);
 
-  console.log("switchProfit " + frVal);
-  console.log("switchProfit " + switchVal);
-  console.log("switchProfit " + reserve1_from);
-  console.log("switchProfit " + reserve2_from);
-  console.log("switchProfit " + reserve1_to);
-  console.log("switchProfit " + reserve2_to);
+  //   console.log("switchProfit " + frVal);
+  //   console.log("switchProfit " + switchVal);
+  //   console.log("switchProfit " + reserve1_from);
+  //   console.log("switchProfit " + reserve2_from);
+  //   console.log("switchProfit " + reserve1_to);
+  //   console.log("switchProfit " + reserve2_to);
 
   const amountOutSwitch = amountOut(switchVal, reserve1_from, reserve2_from, 0);
   const amountOutFrontRun = amountOut(frVal, reserve1_to, reserve2_to, 0);
@@ -395,12 +397,12 @@ export const switchProfit = (
   );
   const profit = BigNumber(amountOut_backSwap).minus(switchVal);
 
-  console.log("switchProfit amountOutSwitch " + amountOutSwitch);
-  console.log("switchProfit amountOutFrontRun " + amountOutFrontRun);
-  console.log("switchProfit reserve1_afterFR " + reserve1_afterFR);
-  console.log("switchProfit reserve2_afterFR " + reserve2_afterFR);
-  console.log("switchProfit amountOut_backSwap " + amountOut_backSwap);
-  console.log("switchProfit profit " + profit);
+  //   console.log("switchProfit amountOutSwitch " + amountOutSwitch);
+  //   console.log("switchProfit amountOutFrontRun " + amountOutFrontRun);
+  //   console.log("switchProfit reserve1_afterFR " + reserve1_afterFR);
+  //   console.log("switchProfit reserve2_afterFR " + reserve2_afterFR);
+  //   console.log("switchProfit amountOut_backSwap " + amountOut_backSwap);
+  //   console.log("switchProfit profit " + profit);
 
   return profit;
 };
