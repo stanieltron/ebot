@@ -60,11 +60,11 @@ export const getReserves = async (mode, token1address, token2address) => {
   var factoryContract_to = "";
 
   if (mode === 1) {
-    factoryContract_from = factoryContractU;
-    factoryContract_to = factoryContractS;
-  } else if (mode === 2) {
     factoryContract_from = factoryContractS;
     factoryContract_to = factoryContractU;
+  } else if (mode === 2) {
+    factoryContract_from = factoryContractU;
+    factoryContract_to = factoryContractS;
   }
 
   await factoryContract_from.methods
@@ -80,8 +80,6 @@ export const getReserves = async (mode, token1address, token2address) => {
     .then(function (result) {
       pairAddress_to = result;
     });
-
-
 
   if (
     pairAddress_from !== "0x0000000000000000000000000000000000000000" &&
@@ -104,7 +102,7 @@ export const getReserves = async (mode, token1address, token2address) => {
           .token0()
           .call()
           .then(async function (result2) {
-            if (token1address === result2) {
+            if (token1address.toLowerCase() === result2.toLowerCase()) {
               reserve1_from = BigNumber(result._reserve0);
               reserve2_from = BigNumber(result._reserve1);
             } else {
@@ -122,7 +120,7 @@ export const getReserves = async (mode, token1address, token2address) => {
           .token0()
           .call()
           .then(async function (result2) {
-            if (token1address === result2) {
+            if (token1address.toLowerCase() === result2.toLowerCase()) {
               reserve1_to = BigNumber(result._reserve0);
               reserve2_to = BigNumber(result._reserve1);
             } else {
@@ -148,7 +146,7 @@ export const getReserves = async (mode, token1address, token2address) => {
     //   console.log("reserve1_to " + reserve1_to);
     //   console.log("reserve2_to " + reserve2_to);
     //   console.log("");
-    
+
     return reserves;
   } else return 0;
 };

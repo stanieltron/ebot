@@ -12,6 +12,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "abi-decoder": "^2.3.0",
     "afplay": "^1.0.3",
     "audic": "^2.0.0",
     "audio": "^1.2.0",
