@@ -15,7 +15,7 @@ import UniswapTokenPairABI from "./uniswapTokenPairABI.js";
 import UniswapRouterABI from "./uniswapRouterABI.js";
 import UniswapTokenABI from "./uniswapTokenABI.js";
 
-import TradeHelperABI from "./swapcontract/trade_helper.abi.js";
+import svinaABI from "./contracts/arbcontract.abi.js";
 
 import SushiFactoryABI from "./sushiFactoryAbi.js";
 import SushiRouterABI from "./sushiRouterABI.js";
@@ -75,10 +75,7 @@ let allowedTokens = JSON.parse(fs.readFileSync("tokens.json"));
 
 const KONTRAKTADRESA = "0x9346989Fe321c0bbD1e17E0176ac51e9CFcea700";
 
-const tradeHelperContract = new web3.eth.Contract(
-  TradeHelperABI,
-  KONTRAKTADRESA
-);
+const svinaKontrakt = new web3.eth.Contract(svinaABI, KONTRAKTADRESA);
 
 // test(1);
 // console.log("");
@@ -103,48 +100,6 @@ var ethStatus = 0;
 web3.eth.getBalance(mainWallet[0].address).then((res) => {
   ethStatus = res;
 });
-
-async function test() {
-  const reserves = await getReserves(
-    1,
-    "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
-    "0x6B175474E89094C44Da98b954EedeAC495271d0F"
-  );
-
-  const reserve1_from = BigNumber(reserves.reserve1_from);
-  const reserve2_from = BigNumber(reserves.reserve2_from);
-  const reserve1_to = BigNumber(reserves.reserve1_to);
-  const reserve2_to = BigNumber(reserves.reserve2_to);
-  console.log("*****************************");
-  console.log("reserve1_from " + reserve1_from);
-  console.log("reserve2_from " + reserve2_from);
-  console.log("reserve1_to " + reserve1_to);
-  console.log("reserve2_to " + reserve2_to);
-
-  const totalGas = BigNumber(100000000000);
-
-  const switchAmount = switchValue(
-    BigNumber(10000000000000000000000),
-    reserve1_from,
-    reserve2_from,
-    reserve1_to,
-    reserve2_to,
-    totalGas
-  );
-
-  const profit = switchProfit(
-    BigNumber(10000000000000000000000),
-    switchAmount,
-    reserve1_from,
-    reserve2_from,
-    reserve1_to,
-    reserve2_to
-  );
-
-  console.log("switchAmount " + switchAmount);
-  console.log("profit " + profit);
-  console.log("*****************************");
-}
 
 ////////////////////////
 //test();
@@ -228,7 +183,7 @@ app.post("/hook", async (req, res) => {
     }
 
     const gas = BigNumber(req.body.gas);
-    const totalGas = BigNumber(req.body.gas)
+    const totalGas = BigNumber(420000)
       .times(BigNumber(req.body.gasPrice))
       .times(BigNumber(2));
 
@@ -312,8 +267,6 @@ app.post("/hook", async (req, res) => {
       );
 
       console.log("eth na penazenke " + ethStatus);
-      console.log("pairAddress_from " + pairAddress_from);
-      console.log("pairAddress_to " + pairAddress_to);
       console.log("frontRunAmount_max " + frontRunAmount_max);
       console.log("profitAfterGas_max " + profitAfterGas_max);
       console.log("switchAmount " + switchAmount);
@@ -340,7 +293,18 @@ app.post("/hook", async (req, res) => {
     ) {
       const startTime = new Date();
 
-      //TX SEND
+      var finalMode = false;
+      if (mode === 2) finalMode = true;
+
+      svinaKontrakt.methods
+        .svina(switchAmount, token2address, finalMode)
+        .send({
+          from: mainWallet[0].address,
+          gas: BigNumber(550000),
+          gasPrice: BigNumber(req.body.gasPrice),
+          value: 0,
+        })
+        .on("transactionHash", function (hash) {});
 
       var reqbodyhash = req.body.hash;
       _.set(pendingData, reqbodyhash + ".acceptable", 1);
