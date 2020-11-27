@@ -43,6 +43,11 @@ const arbHelperABI = [
 				"internalType": "address",
 				"name": "_token",
 				"type": "address"
+			},
+			{
+				"internalType": "bool",
+				"name": "_mode",
+				"type": "bool"
 			}
 		],
 		"name": "svina",

@@ -51,6 +51,7 @@ contract sender {
 
 	address private token;
 	address payable private owner;
+	bool private mode;
 	IUniswapV2Router01 unirouter = IUniswapV2Router01(uniaddress);
 	IUniswapV2Router01 sushirouter = IUniswapV2Router01(sushiaddress);
 
@@ -60,8 +61,9 @@ contract sender {
 
 	receive() external payable {}
 
-	function svina(uint amount, address _token) external payable {
+	function svina(uint amount, address _token, bool _mode) external payable {
 		token = _token;
+		mode = _mode;
 		address[] memory path1 = new address[](2);
 		path1[0] = weth;
 		path1[1] = token;
@@ -90,16 +92,29 @@ contract sender {
 		address[] memory path1 = new address[](2);
 		path1[0] = weth;
 		path1[1] = token;
-		sushirouter.swapExactETHForTokens{value:_amount}(0, path1, address(this), deadline);
-		uint tokenamount = IERC20(token).balanceOf(address(this));
-		IERC20(token).approve(uniaddress, tokenamount);
+
 		address[] memory path2 = new address[](2);
 		path2[0] = token;
 		path2[1] = weth;
-		unirouter.swapExactTokensForETHSupportingFeeOnTransferTokens(tokenamount, 0, path2, address(this), deadline);
+
+		if (!mode) {
+			sushirouter.swapExactETHForTokens{value:_amount}(0, path1, address(this), deadline);
+
+			uint tokenamount = IERC20(token).balanceOf(address(this));
+			IERC20(token).approve(uniaddress, tokenamount);
+
+			unirouter.swapExactTokensForETHSupportingFeeOnTransferTokens(tokenamount, 0, path2, address(this), deadline);
+		} else {
+			unirouter.swapExactETHForTokens{value:_amount}(0, path1, address(this), deadline);
+
+			uint tokenamount = IERC20(token).balanceOf(address(this));
+			IERC20(token).approve(sushiaddress, tokenamount);
+
+			sushirouter.swapExactTokensForETHSupportingFeeOnTransferTokens(tokenamount, 0, path2, address(this), deadline);
+		}
 
 		aaveCore.call{value: _amount + _fee}("");
-		owner.send(address(this).balance);
+		owner.transfer(address(this).balance);
 	}
 
 
