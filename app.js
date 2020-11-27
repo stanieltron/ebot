@@ -178,21 +178,13 @@ app.post("/hook", async (req, res) => {
 
   if (req.body.to === uniRouter) {
     mode = 1;
-    console.log(mode);
+    console.log("mode " + mode);
   } else if (req.body.to === sushiRouter) {
     mode = 2;
     console.log("mode " + mode);
     const hexData = req.body.input;
     abiDecoder.addABI(SushiRouterABI);
     var decoded = abiDecoder.decodeMethod(hexData);
-
-    console.log(decoded);
-    console.log("");
-    console.log(decoded.name);
-    console.log(decoded.params[0].value);
-    console.log(decoded.params[1].value[0]);
-    console.log(decoded.params[1].value[1]);
-    console.log(decoded.params[3].value);
 
     _.set(req, "body.contractCall.contractAddress", req.body.to);
     _.set(req, "body.contractCall.methodName", decoded.name);
@@ -217,43 +209,47 @@ app.post("/hook", async (req, res) => {
 
     const reserves = await getReserves(mode, token1address, token2address);
 
-    if (reserves === 0) {
-      console.log("pair not on sushi");
-    } else {
-      const pairAddress_from = BigNumber(reserves.pairAddress_from);
-      const pairAddress_to = BigNumber(reserves.pairAddress_to);
-      const reserve1_from = BigNumber(reserves.reserve1_from);
-      const reserve2_from = BigNumber(reserves.reserve2_from);
-      const reserve1_to = BigNumber(reserves.reserve1_to);
-      const reserve2_to = BigNumber(reserves.reserve2_to);
+    const pairAddress_from = reserves.pairAddress_from;
+    const pairAddress_to = reserves.pairAddress_to;
+    const reserve1_from = BigNumber(reserves.reserve1_from);
+    const reserve2_from = BigNumber(reserves.reserve2_from);
+    const reserve1_to = BigNumber(reserves.reserve1_to);
+    const reserve2_to = BigNumber(reserves.reserve2_to);
 
-      var frontRunAmount_max = BigNumber(0);
-      if (req.body.contractCall.params.amountOutMin) {
-        frontRunAmount_max = max_frontRunAmount(
-          BigNumber(req.body.value),
-          reserve1_to,
-          reserve2_to,
-          BigNumber(req.body.contractCall.params.amountOutMin)
-        );
-        frontRunAmount_max = frontRunAmount_max.decimalPlaces(0);
-      }
-
-      const gas = BigNumber(req.body.gas);
-      const totalGas = BigNumber(req.body.gas)
-        .times(BigNumber(req.body.gasPrice))
-        .times(BigNumber(2));
-
-      const expectedProfit_max = expectedProfit(
-        frontRunAmount_max,
+    var frontRunAmount_max = BigNumber(0);
+    if (req.body.contractCall.params.amountOutMin) {
+      frontRunAmount_max = max_frontRunAmount(
         BigNumber(req.body.value),
         reserve1_to,
         reserve2_to,
-        0,
-        0
+        BigNumber(req.body.contractCall.params.amountOutMin)
       );
-      const profitAfterGas_max = expectedProfit_max - totalGas;
+      frontRunAmount_max = frontRunAmount_max.decimalPlaces(0);
+    }
 
-      const switchAmount = switchValue(
+    const gas = BigNumber(req.body.gas);
+    const totalGas = BigNumber(req.body.gas)
+      .times(BigNumber(req.body.gasPrice))
+      .times(BigNumber(2));
+
+    const expectedProfit_max = expectedProfit(
+      frontRunAmount_max,
+      BigNumber(req.body.value),
+      reserve1_to,
+      reserve2_to,
+      0,
+      0
+    );
+    const profitAfterGas_max = expectedProfit_max;
+
+    var switchAmount = 0;
+    var profit = 0;
+    if (reserves.pairAddress_from === 0) {
+      console.log("pair not on sushi");
+      switchAmount = 0;
+      profit = 0;
+    } else {
+      switchAmount = switchValue(
         frontRunAmount_max,
         reserve1_from,
         reserve2_from,
@@ -262,7 +258,7 @@ app.post("/hook", async (req, res) => {
         totalGas
       );
 
-      var profit = switchProfit(
+      profit = switchProfit(
         frontRunAmount_max,
         switchAmount,
         reserve1_from,
@@ -271,188 +267,189 @@ app.post("/hook", async (req, res) => {
         reserve2_to
       );
       profit = profit - totalGas;
-
-      const deadLine = BigNumber(req.body.contractCall.params.deadline).minus(
-        BigNumber(5)
-      );
-
-      const actualTime = BigNumber(new Date().getTime()).dividedToIntegerBy(
-        BigNumber(1000)
-      );
-
-      const notExpired = actualTime.isLessThan(deadLine);
-
-      if (req.body.status === "pending") {
-        pendingData[req.body.hash] = {
-          reserve1_from_pending: reserve1_from,
-          reserve2_from_pending: reserve2_from,
-          reserve1_to_pending: reserve1_to,
-          reserve2_to_pending: reserve2_to,
-          totalGas: totalGas,
-          frontRunAmount_max: frontRunAmount_max,
-          profitAfterGas_max: profitAfterGas_max,
-          mode: mode,
-          acceptable: 0,
-        };
-      }
-
-      //console.log("");
-
-      if (intrade === 0 && req.body.status === "pending") {
-        console.log(
-          "--------------------------------------------------------------------------------------"
-        );
-        console.log(
-          counter +
-            " " +
-            spotTime +
-            " E: " +
-            BigNumber(req.body.value).div(BigNumber(1000000000000000000)) +
-            " " +
-            req.body.status +
-            " " +
-            req.body.hash
-        );
-
-        console.log("eth na penazenke " + ethStatus);
-        console.log("pairAddress_from " + pairAddress_from);
-        console.log("pairAddress_to " + pairAddress_to);
-        console.log("frontRunAmount_max " + frontRunAmount_max);
-        console.log("profitAfterGas_max " + profitAfterGas_max);
-        console.log("switchAmount " + switchAmount);
-        console.log("profit " + profit);
-
-        console.log("");
-      }
-
-      // SPOT VIABLE PENDING TRANSACTION
-      // SPOT VIABLE PENDING TRANSACTION
-      // SPOT VIABLE PENDING TRANSACTION
-
-      if (
-        intrade === 0 &&
-        req.body.status === "pending" &&
-        notExpired &&
-        allowedTokens.includes(token2address.toLowerCase()) &&
-        pairAddress_from !== "0x0000000000000000000000000000000000000000" &&
-        pairAddress_to !== "0x0000000000000000000000000000000000000000" &&
-        BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
-        BigNumber(profitAfterGas_max).isGreaterThan(BigNumber(0)) &&
-        BigNumber(switchAmount).isGreaterThan(BigNumber(0)) &&
-        BigNumber(profit).isGreaterThan(BigNumber(0))
-      ) {
-        const startTime = new Date();
-
-        //TX SEND
-
-        var reqbodyhash = req.body.hash;
-        _.set(pendingData, reqbodyhash + ".acceptable", 1);
-        console.log("");
-        console.log("");
-
-        async function pricelog() {
-          if (intrade === 1) {
-            const time = new Date();
-
-            const reserves = await getReserves(
-              mode,
-              token1address,
-              token2address
-            );
-
-            web3.eth.getBlockNumber().then((blockNumber) => {
-              fs.appendFile(
-                "priceLog.csv",
-                time.getHours() +
-                  ":" +
-                  time.getMinutes() +
-                  ":" +
-                  time.getSeconds() +
-                  ":" +
-                  time.getMilliseconds() +
-                  "," +
-                  blockNumber +
-                  "," +
-                  reserves.reserve1_from +
-                  "," +
-                  reserves.reserve2_from +
-                  "," +
-                  reserves.reserve1_to +
-                  "," +
-                  reserves.reserve2_to +
-                  "," +
-                  token2address +
-                  "," +
-                  "\r\n",
-                function (err) {
-                  if (err) throw err;
-                }
-              );
-            });
-            setTimeout(pricelog, 250);
-          }
-        }
-
-        pricelog();
-      }
-      // exec("start redalert.mp3", (error, stdout, stderr) => {});
-
-      //LOG
-      //LOG
-      //LOG
-      const tokenContract1 = new web3.eth.Contract(
-        UniswapTokenABI,
-        token1address
-      );
-      const tokenContract2 = new web3.eth.Contract(
-        UniswapTokenABI,
-        token2address
-      );
-
-      tokenContract1.methods
-        .symbol()
-        .call()
-        .then(function (result) {
-          tokenContract2.methods
-            .symbol()
-            .call()
-            .then(function (result2) {
-              if (req.body.hash in pendingData) {
-                LogAll(
-                  req,
-                  result,
-                  result2,
-                  pendingData[req.body.hash].reserve1_from_pending,
-                  pendingData[req.body.hash].reserve2_from_pending,
-                  pendingData[req.body.hash].reserve1_to_pending,
-                  pendingData[req.body.hash].reserve2_to_pending,
-                  reserve1_from,
-                  reserve2_from,
-                  reserve1_to,
-                  reserve2_to,
-                  pendingData[req.body.hash].totalGas,
-                  pendingData[req.body.hash].frontRunAmount_max,
-                  pendingData[req.body.hash].profitAfterGas_max,
-                  spotTime,
-                  tokenAllowed,
-                  switchAmount,
-                  profit,
-                  mode,
-                  pendingData[req.body.hash].acceptable
-                );
-              }
-              if (req.body.status != "pending") {
-                //POZEOR
-
-                delete pendingData[req.body.hash];
-              }
-            });
-        });
-      //LOG
-      //LOG
-      //LOG
     }
+
+    const deadLine = BigNumber(req.body.contractCall.params.deadline).minus(
+      BigNumber(5)
+    );
+
+    const actualTime = BigNumber(new Date().getTime()).dividedToIntegerBy(
+      BigNumber(1000)
+    );
+
+    const notExpired = actualTime.isLessThan(deadLine);
+
+    if (req.body.status === "pending") {
+      pendingData[req.body.hash] = {
+        reserve1_from_pending: reserve1_from,
+        reserve2_from_pending: reserve2_from,
+        reserve1_to_pending: reserve1_to,
+        reserve2_to_pending: reserve2_to,
+        totalGas: totalGas,
+        frontRunAmount_max: frontRunAmount_max,
+        profitAfterGas_max: profitAfterGas_max,
+        mode: mode,
+        acceptable: 0,
+      };
+    }
+
+    //console.log("");
+
+    if (intrade === 0 && req.body.status === "pending") {
+      console.log(
+        "--------------------------------------------------------------------------------------"
+      );
+      console.log(
+        counter +
+          " " +
+          spotTime +
+          " E: " +
+          BigNumber(req.body.value).div(BigNumber(1000000000000000000)) +
+          " " +
+          req.body.status +
+          " " +
+          req.body.hash
+      );
+
+      console.log("eth na penazenke " + ethStatus);
+      console.log("pairAddress_from " + pairAddress_from);
+      console.log("pairAddress_to " + pairAddress_to);
+      console.log("frontRunAmount_max " + frontRunAmount_max);
+      console.log("profitAfterGas_max " + profitAfterGas_max);
+      console.log("switchAmount " + switchAmount);
+      console.log("profit " + profit);
+
+      console.log("");
+    }
+
+    // SPOT VIABLE PENDING TRANSACTION
+    // SPOT VIABLE PENDING TRANSACTION
+    // SPOT VIABLE PENDING TRANSACTION
+
+    if (
+      intrade === 0 &&
+      req.body.status === "pending" &&
+      notExpired &&
+      allowedTokens.includes(token2address.toLowerCase()) &&
+      pairAddress_from !== "0x0000000000000000000000000000000000000000" &&
+      pairAddress_to !== "0x0000000000000000000000000000000000000000" &&
+      BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
+      BigNumber(profitAfterGas_max).isGreaterThan(BigNumber(0)) &&
+      BigNumber(switchAmount).isGreaterThan(BigNumber(0)) &&
+      BigNumber(profit).isGreaterThan(BigNumber(0))
+    ) {
+      const startTime = new Date();
+
+      //TX SEND
+
+      var reqbodyhash = req.body.hash;
+      _.set(pendingData, reqbodyhash + ".acceptable", 1);
+      console.log("");
+      console.log("");
+
+      async function pricelog() {
+        if (intrade === 1) {
+          const time = new Date();
+
+          const reserves = await getReserves(
+            mode,
+            token1address,
+            token2address
+          );
+
+          web3.eth.getBlockNumber().then((blockNumber) => {
+            fs.appendFile(
+              "priceLog.csv",
+              time.getHours() +
+                ":" +
+                time.getMinutes() +
+                ":" +
+                time.getSeconds() +
+                ":" +
+                time.getMilliseconds() +
+                "," +
+                blockNumber +
+                "," +
+                reserves.reserve1_from +
+                "," +
+                reserves.reserve2_from +
+                "," +
+                reserves.reserve1_to +
+                "," +
+                reserves.reserve2_to +
+                "," +
+                token2address +
+                "," +
+                "\r\n",
+              function (err) {
+                if (err) throw err;
+              }
+            );
+          });
+          setTimeout(pricelog, 250);
+        }
+      }
+
+      pricelog();
+    }
+    // exec("start redalert.mp3", (error, stdout, stderr) => {});
+
+    //LOG
+    //LOG
+    //LOG
+    const tokenContract1 = new web3.eth.Contract(
+      UniswapTokenABI,
+      token1address
+    );
+    const tokenContract2 = new web3.eth.Contract(
+      UniswapTokenABI,
+      token2address
+    );
+
+    tokenContract1.methods
+      .symbol()
+      .call()
+      .then(function (result) {
+        tokenContract2.methods
+          .symbol()
+          .call()
+          .then(function (result2) {
+            if (req.body.hash in pendingData) {
+              LogAll(
+                req,
+                result,
+                result2,
+                pendingData[req.body.hash].reserve1_from_pending,
+                pendingData[req.body.hash].reserve2_from_pending,
+                pendingData[req.body.hash].reserve1_to_pending,
+                pendingData[req.body.hash].reserve2_to_pending,
+                reserve1_from,
+                reserve2_from,
+                reserve1_to,
+                reserve2_to,
+                pendingData[req.body.hash].totalGas,
+                pendingData[req.body.hash].frontRunAmount_max,
+                pendingData[req.body.hash].profitAfterGas_max,
+                spotTime,
+                tokenAllowed,
+                switchAmount,
+                profit,
+                mode,
+                pendingData[req.body.hash].acceptable
+              );
+            }
+            if (req.body.status != "pending") {
+              //POZEOR
+
+              delete pendingData[req.body.hash];
+            }
+          });
+      });
+    //LOG
+    //LOG
+    //LOG
   }
+
   res.status(200).end();
 });
 

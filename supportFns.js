@@ -81,10 +81,7 @@ export const getReserves = async (mode, token1address, token2address) => {
       pairAddress_to = result;
     });
 
-  if (
-    pairAddress_from !== "0x0000000000000000000000000000000000000000" &&
-    pairAddress_to !== "0x0000000000000000000000000000000000000000"
-  ) {
+  if (pairAddress_from !== "0x0000000000000000000000000000000000000000") {
     const tokenPairContract_from = new web3.eth.Contract(
       UniswapTokenPairABI, // import the contracts's ABI and use it here
       pairAddress_from
@@ -116,7 +113,7 @@ export const getReserves = async (mode, token1address, token2address) => {
       .getReserves()
       .call()
       .then(async function (result) {
-        await tokenPairContract_from.methods
+        await tokenPairContract_to.methods
           .token0()
           .call()
           .then(async function (result2) {
@@ -148,7 +145,39 @@ export const getReserves = async (mode, token1address, token2address) => {
     //   console.log("");
 
     return reserves;
-  } else return 0;
+  } else {
+    const tokenPairContract_to = new web3.eth.Contract(
+      UniswapTokenPairABI, // import the contracts's ABI and use it here
+      pairAddress_to
+    );
+    await tokenPairContract_to.methods
+      .getReserves()
+      .call()
+      .then(async function (result) {
+        await tokenPairContract_to.methods
+          .token0()
+          .call()
+          .then(async function (result2) {
+            if (token1address.toLowerCase() === result2.toLowerCase()) {
+              reserve1_to = BigNumber(result._reserve0);
+              reserve2_to = BigNumber(result._reserve1);
+            } else {
+              reserve1_to = BigNumber(result._reserve1);
+              reserve2_to = BigNumber(result._reserve0);
+            }
+          });
+      });
+
+    const reserves = {
+      pairAddress_from: 0,
+      pairAddress_to: pairAddress_to,
+      reserve1_from: 0,
+      reserve2_from: 0,
+      reserve1_to: reserve1_to,
+      reserve2_to: reserve2_to,
+    };
+    return reserves;
+  }
 };
 
 export const amountOut = (amountIn, reserveIn, reserveOut, slip) => {
