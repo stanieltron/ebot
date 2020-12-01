@@ -17,11 +17,8 @@ const logAll = (
   profitAfterGas_max,
   spotTime,
   tokenAllowed,
-  switchAmount,
-  profit,
-  switchAmount_fr,
-  profit_fr,
-  mode,
+  finalAmount,
+  expectedProfit_final,
   acceptable,
   prices
 ) => {
@@ -141,15 +138,9 @@ const logAll = (
           "," +
           "tokenAllowed" +
           "," +
-          "switchAmount" +
+          "finalAmount" +
           "," +
-          "profit" +
-          "," +
-          "switchAmount_fr" +
-          "," +
-          "profit_fr" +
-          "," +
-          "mode" +
+          "expectedProfit_final" +
           "," +
           "acceptable" +
           "," +
@@ -239,15 +230,9 @@ const logAll = (
       "," +
       tokenAllowed +
       "," +
-      switchAmount +
+      finalAmount +
       "," +
-      profit +
-      "," +
-      switchAmount_fr +
-      "," +
-      profit_fr +
-      "," +
-      mode +
+      expectedProfit_final +
       "," +
       acceptable +
       "," +

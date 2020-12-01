@@ -202,6 +202,8 @@ web3.eth.getBalance(mainWallet[0].address).then((res) => {
 app.post("/hook", async (req, res) => {
   counter++;
   var mode = "";
+  var buymode = "";
+
   const spotDate = new Date();
   const spotTime =
     spotDate.getHours() +
@@ -279,12 +281,6 @@ app.post("/hook", async (req, res) => {
       );
       frontRunAmount_max = frontRunAmount_max.decimalPlaces(0);
     }
-
-    const gas = BigNumber(req.body.gas);
-    const totalGas = BigNumber(420000)
-      .times(BigNumber(req.body.gasPrice))
-      .times(BigNumber(1.1));
-
     const expectedProfit_max = expectedProfit(
       frontRunAmount_max,
       BigNumber(req.body.value),
@@ -293,53 +289,97 @@ app.post("/hook", async (req, res) => {
       0,
       0
     );
-    const profitAfterGas_max = expectedProfit_max;
 
-    var switchAmount = 0;
-    var profit = 0;
-    var switchAmount_fr = 0;
-    var profit_fr = 0;
-    if (reserves.pairAddress_from === 0) {
-      console.log("pair not on sushi");
-    } else {
-      switchAmount = switchValue(
-        BigNumber(req.body.value),
-        reserve1_from,
-        reserve2_from,
-        reserve1_to,
-        reserve2_to,
-        totalGas
-      );
+    const frontRunAmount_min = BigNumber(totalGas)
+      .div(BigNumber(expectedProfit_max))
+      .times(BigNumber(frontRunAmount_max));
 
-      profit = switchProfit(
-        BigNumber(req.body.value),
-        switchAmount,
-        reserve1_from,
-        reserve2_from,
-        reserve1_to,
-        reserve2_to
-      );
-      profit = profit - totalGas;
+    var finalAmount = 0;
 
-      switchAmount_fr = switchValue(
-        BigNumber(frontRunAmount_max).times(BigNumber(0.9)),
-        reserve1_from,
-        reserve2_from,
-        reserve1_to,
-        reserve2_to,
-        totalGas
-      );
-
-      profit_fr = switchProfit(
-        BigNumber(frontRunAmount_max).times(BigNumber(0.9)),
-        switchAmount_fr,
-        reserve1_from,
-        reserve2_from,
-        reserve1_to,
-        reserve2_to
-      );
-      profit = profit - totalGas;
+    if (ethStatus - BigNumber(100000000000000000) > frontRunAmount_min) {
+      finalAmount = ethStatus - BigNumber(100000000000000000);
+      if (ethStatus - BigNumber(100000000000000000) > frontRunAmount_max) {
+        finalAmount = frontRunAmount_max.decimalPlaces(0);
+      }
     }
+
+    const gas = BigNumber(req.body.gas);
+    const gasPrice = BigNumber(req.body.gasPrice);
+    const totalGas = BigNumber(gas).times(gasPrice).times(BigNumber(4));
+
+    profitAfterGas_max = expectedProfit_max.minus(totalGas);
+
+    var expectedProfit_final = expectedProfit(
+      finalAmount,
+      BigNumber(req.body.value),
+      reserve1_to,
+      reserve2_to,
+      1,
+      1
+    );
+
+    if (finalAmount === 0) {
+      expectedProfit_final = 0;
+    }
+    //     if (reserves.pairAddress_from === 0) {
+
+    //     }
+    // else {
+    // const amountOutUni = amountOut(finalAmount,reserve1_to,reserve2_to)
+    // const amountOutsushi = amountOut(finalAmount,reserve1_from,reserve2_from)
+    // if (BigNumber(amountOutUni).isGreaterThan(BigNumber(amountOutsushi)){
+    //   //buy from uni
+    // }
+    // else{
+    //   //buy from sushi
+    // }
+    // }
+
+    // var switchAmount = 0;
+    // var profit = 0;
+    // var switchAmount_fr = 0;
+    // var profit_fr = 0;
+    // if (reserves.pairAddress_from === 0) {
+    //   console.log("pair not on sushi");
+    // } else {
+    //   switchAmount = switchValue(
+    //     BigNumber(req.body.value),
+    //     reserve1_from,
+    //     reserve2_from,
+    //     reserve1_to,
+    //     reserve2_to,
+    //     totalGas
+    //   );
+
+    //   profit = switchProfit(
+    //     BigNumber(req.body.value),
+    //     switchAmount,
+    //     reserve1_from,
+    //     reserve2_from,
+    //     reserve1_to,
+    //     reserve2_to
+    //   );
+    //   profit = profit - totalGas;
+
+    //   switchAmount_fr = switchValue(
+    //     BigNumber(frontRunAmount_max).times(BigNumber(0.9)),
+    //     reserve1_from,
+    //     reserve2_from,
+    //     reserve1_to,
+    //     reserve2_to,
+    //     totalGas
+    //   );
+
+    //   profit_fr = switchProfit(
+    //     BigNumber(frontRunAmount_max).times(BigNumber(0.9)),
+    //     switchAmount_fr,
+    //     reserve1_from,
+    //     reserve2_from,
+    //     reserve1_to,
+    //     reserve2_to
+    //   );
+    //   profit = profit - totalGas;
+    // }
 
     const deadLine = BigNumber(req.body.contractCall.params.deadline).minus(
       BigNumber(5)
@@ -402,14 +442,14 @@ app.post("/hook", async (req, res) => {
 
     const fr_ok =
       BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
-      BigNumber(profitAfterGas_max).isGreaterThan(BigNumber(0));
-
+      BigNumber(profitAfterGas_max).isGreaterThan(BigNumber(0)) &&
+      BigNumber(expectedProfit_final).isGreaterThan(
+        BigNumber(100000000000000000)
+      );
     if (
       req.body.status === "pending" &&
       notExpired &&
       allowedTokens.includes(token2address.toLowerCase()) &&
-      pairAddress_from !== "0x0000000000000000000000000000000000000000" &&
-      pairAddress_to !== "0x0000000000000000000000000000000000000000" &&
       fr_ok
     ) {
       intrade = 1;
@@ -419,27 +459,15 @@ app.post("/hook", async (req, res) => {
       var finalMode = false;
       if (mode === 2) finalMode = true;
       console.log("MAME TRADE " + req.body.hash);
-      var amountfinal = 0;
-      var gasfinal = 0;
-      var gasfinal1 = 0;
-
-      if (fr_ok) {
-        amountfinal = switchAmount_fr;
-        gasfinal = BigNumber(req.body.gasPrice).plus(BigNumber(1000000000));
-        gasfinal1 = BigNumber(req.body.gasPrice).times(BigNumber(1.5));
-      } else if (tr_ok) {
-        amountfinal = switchAmount;
-        gasfinal = BigNumber(req.body.gasPrice).minus(BigNumber(1000000000));
-        gasfinal1 = BigNumber(req.body.gasPrice);
-      }
 
       exec("start redalert.mp3", (error, stdout, stderr) => {});
+      
       svinaKontrakt.methods
         .svina(amountfinal, token2address, finalMode)
         .send({
           from: mainWallet[0].address,
-          gas: BigNumber(550000),
-          gasPrice: gasfinal,
+          gas: gas.times(BigNumber(1.2)),
+          gasPrice: gasPrice.times(BigNumber(2)),
           value: 0,
         })
         .on("transactionHash", function (hash) {
@@ -448,54 +476,17 @@ app.post("/hook", async (req, res) => {
         })
         .once("receipt", function (blocek) {
           console.log("MAME BLOCEK " + blocek);
-          web3.eth.getBalance(mainWallet[0].address).then((res) => {
-            console.log("PREDTYM " + ethStatus + " POTOM " + res);
-            var vysledok = BigNumber(res).minus(BigNumber(ethStatus));
-            console.log("VYSLEDOK " + vysledok);
-
-            web3.eth.getTransaction(req.body.hash).then((restx) => {
-              web3.eth.getTransaction(ourTxHAsh).then((restxOur) => {
-                fs.appendFile(
-                  "loveLog.csv",
-                  ethStatus +
-                    "," +
-                    res +
-                    "," +
-                    req.body.hash +
-                    "," +
-                    ourTxHAsh +
-                    "," +
-                    restx.blockNumber +
-                    "," +
-                    restxOur.blockNumber +
-                    "," +
-                    restx.gasPrice +
-                    "," +
-                    restxOur.gasPrice +
-                    "," +
-                    restx.transactionIndex +
-                    "," +
-                    restxOur.transactionIndex +
-                    "," +
-                    "\r\n",
-                  function (err) {
-                    if (err) throw err;
-                  }
-                );
-              });
-            });
-
-            ethStatus = res;
-          });
-          intrade = 0;
         });
 
+      //BACKSWAP  
+      // amountoutmin = amountfinal
       svinaKontrakt1.methods
         .svina(amountfinal, token2address, finalMode)
         .send({
           from: bsWallet[0].address,
-          gas: BigNumber(550000),
-          gasPrice: gasfinal1,
+          gas: gas.times(BigNumber(1.2)),
+          //  gasPrice: gasPrice.minus(BigNumber(1000000000)),
+          gasPrice: gasPrice.times(BigNumber(1)),
           value: 0,
         })
         .on("transactionHash", function (hash) {
@@ -504,46 +495,49 @@ app.post("/hook", async (req, res) => {
         })
         .once("receipt", function (blocek) {
           console.log("MAME BLOCEK BS " + blocek);
-          web3.eth.getBalance(mainWallet[0].address).then((res) => {
-            console.log("PREDTYM " + ethStatus + " POTOM " + res);
-            var vysledok = BigNumber(res).minus(BigNumber(ethStatus));
-            console.log("VYSLEDOK " + vysledok);
+          intrade = 0;
+        })
+        .on("error", function (hash) {
+        console.log("nevydalo")
+          //loop
 
-            web3.eth.getTransaction(req.body.hash).then((restx) => {
-              web3.eth.getTransaction(ourTxHAsh).then((restxOur) => {
-                fs.appendFile(
-                  "loveLog.csv",
-                  ethStatus +
-                    "," +
-                    res +
-                    "," +
-                    req.body.hash +
-                    "," +
-                    ourTxHAsh +
-                    "," +
-                    restx.blockNumber +
-                    "," +
-                    restxOur.blockNumber +
-                    "," +
-                    restx.gasPrice +
-                    "," +
-                    restxOur.gasPrice +
-                    "," +
-                    restx.transactionIndex +
-                    "," +
-                    restxOur.transactionIndex +
-                    "," +
-                    "\r\n",
-                  function (err) {
-                    if (err) throw err;
-                  }
-                );
-              });
-            });
+          
+const resell = () => {
+if (intrade === 1){
+  const tokenPairContract_to = new web3.eth.Contract(
+    UniswapTokenPairABI, // import the contracts's ABI and use it here
+    pairAddress_to
+  );
+  await tokenPairContract_to.methods
+    .getReserves()
+    .call()
+    .then(async function (result) {
+      await tokenPairContract_to.methods
+        .token0()
+        .call()
+        .then(async function (result2) {
+          if (token1address.toLowerCase() === result2.toLowerCase()) {
+            reserve1_to = BigNumber(result._reserve0);
+            reserve2_to = BigNumber(result._reserve1);
+          } else {
+            reserve1_to = BigNumber(result._reserve1);
+            reserve2_to = BigNumber(result._reserve0);
+          }
 
-            ethStatus = res;
-          });
+          const amount
+
+
+
         });
+    });
+  }
+
+}
+
+
+          
+        })
+        ;
 
       var reqbodyhash = req.body.hash;
       _.set(pendingData, reqbodyhash + ".acceptable", 1);
@@ -684,13 +678,11 @@ app.post("/hook", async (req, res) => {
                         pendingData[req.body.hash].totalGas,
                         pendingData[req.body.hash].frontRunAmount_max,
                         pendingData[req.body.hash].profitAfterGas_max,
+                        finalAmount,
+                        expectedProfit_final,
                         spotTime,
                         tokenAllowed,
-                        switchAmount,
-                        profit,
-                        switchAmount_fr,
-                        profit_fr,
-                        mode,
+
                         pendingData[req.body.hash].acceptable,
                         prices
                       );
