@@ -13,8 +13,6 @@ import UniswapTokenPairABI from "./uniswapTokenPairABI.js";
 import UniswapRouterABI from "./uniswapRouterABI.js";
 import UniswapTokenABI from "./uniswapTokenABI.js";
 
-import TradeHelperABI from "./swapcontract/trade_helper.abi.js";
-
 import SushiFactoryABI from "./sushiFactoryAbi.js";
 import SushiRouterABI from "./sushiRouterABI.js";
 
@@ -422,7 +420,9 @@ export const switchProfit = (
     reserve1_afterFR,
     0
   );
-  const profit = BigNumber(amountOut_backSwap).minus(switchVal);
+  const profit = BigNumber(amountOut_backSwap).minus(
+    switchVal.times(BigNumber(1.0009))
+  );
 
   //   console.log("switchProfit amountOutSwitch " + amountOutSwitch);
   //   console.log("switchProfit amountOutFrontRun " + amountOutFrontRun);

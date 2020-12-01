@@ -15,7 +15,7 @@ import UniswapTokenPairABI from "./uniswapTokenPairABI.js";
 import UniswapRouterABI from "./uniswapRouterABI.js";
 import UniswapTokenABI from "./uniswapTokenABI.js";
 
-import svinaABI from "./contracts/arbcontract.abi.js";
+import svinaABI from "./contracts/arbcontract/arbcontract.abi.js";
 
 import SushiFactoryABI from "./sushiFactoryAbi.js";
 import SushiRouterABI from "./sushiRouterABI.js";
@@ -46,6 +46,9 @@ var web3 = new Web3(
   "https://mainnet.infura.io/v3/5d2e5548a7984b9e8339d288dff18f91"
 );
 
+var web31 = new Web3(
+  "https://mainnet.infura.io/v3/5d2e5548a7984b9e8339d288dff18f91"
+);
 var web3Test = new Web3(
   "https://ropsten.infura.io/v3/4f953b391a9d45f3b47321b892c1aea6"
 );
@@ -56,15 +59,16 @@ const sushiRouter = "0xd9e1cE17f2641f24aE83637ab66a2cca9C378B9F";
 /////////////////////
 // wallet file password
 let password = "bohatier";
-let password2 = "zemepan";
+let password1 = "zemepan";
 // wallet reading from file
 let rawdata = fs.readFileSync("wallet.json");
 let keystoreArray = JSON.parse(rawdata);
-//console.log(keystoreArray);
+
+let rawdata1 = fs.readFileSync("walletbs.json");
+let keystoreArray1 = JSON.parse(rawdata1);
 let mainWallet = web3.eth.accounts.wallet.decrypt(keystoreArray, password);
-rawdata = fs.readFileSync("walletbs.json");
-keystoreArray = JSON.parse(rawdata);
-let bsWallet = web3.eth.accounts.wallet.decrypt(keystoreArray, password2);
+let bsWallet = web31.eth.accounts.wallet.decrypt(keystoreArray1, password1);
+
 /////////////////////
 
 var approvedList = {};
@@ -73,13 +77,9 @@ lineReader.eachLine("approvals.txt", function (line) {
 });
 let allowedTokens = JSON.parse(fs.readFileSync("tokens.json"));
 
-const KONTRAKTADRESA = "0x9346989Fe321c0bbD1e17E0176ac51e9CFcea700";
+const KONTRAKTADRESA = "0x6986Fdb7ae8E854bFd346aA9F9713BBef86eB0eD";
 
 const svinaKontrakt = new web3.eth.Contract(svinaABI, KONTRAKTADRESA);
-
-// test(1);
-// console.log("");
-// switchValues(10, 1000, 10000, 1000, 10000, 0.3);
 
 // PENDING PHASE FILLED IN VARIABLES
 const pendingData = {};
@@ -101,10 +101,104 @@ web3.eth.getBalance(mainWallet[0].address).then((res) => {
   ethStatus = res;
 });
 
+
+
 ////////////////////////
+// var list2 = [
+//   "0xc868c7bb9f91f1bb5b13413535c1f741ed1d5be432b59c1ec94c33352b640656",
+//   "0x48b934d9eff58d1dea40e9fa3197084e0000683ef677f195080abad15b220115",
+//   "0x05b6f25b7bad9f3fa794784c33b10a840edc7f98d41d075bbdbab4f3246a3b4b",
+//   "0xca0afbb432b2ecf68dfe75fc193bb1ace9ec66a0bfdf2cb17e35927410c42413",
+//   "0xa4cee1e276c85203b68573ed90ddc3ff209235dd715c94dbdd6073bd6d2fb59e",
+//   "0xc976c1be63b5fa7a0a18ebea3777b3bea7e381e062415ed089c5109a6ac9f8f6",
+//   "0xa72b673a847196240e4c0875bf1befedbcbedbd379cd2cd11e06daadd5398774",
+//   "0x3710e749c87269e1ca9236c334c14bcfc17e2c4a1893935652f650445397908b",
+//   "0x2043e20470425f6880751b8487c1cf4010dac56b31a9afbe170a7880aa92e177",
+//   "0x814ad0b1e15af1f266c4d1458d7b7833dd26caab82f88d70f9c12389ec2558b8",
+//   "0x660910f7ae6a39cf312bc5f3574f3fb0f813777b1d64a98cd8f208583d0cb783",
+//   "0x4fe0c8df35b1960e8bff334e6098d775c99322c13b927e43315f1170cf154a8d",
+//   "0xbb5760cca9b0e427e74dbc32191efb8d5d5449e68980e02d1b1e9cb5633d53a6",
+//   "0x71d27db133905bb2459c1ec70cbe9897594667679fc1fa18b30870673d507b38",
+//   "0x9cbb92c8b16ccd49958f1ca87cb6cb6eb584de5176316fcc59addb295edc8351",
+//   "0xd3352c36470f57c2531163811e77a6900c8123b4f9fb7e55a289d9ea76f8233e",
+// ];
+
+// var list = [
+//   "0x480b4c1631b1f3268797d435c173d1c4d02614c2e8668099a4b57a2af0b9e684",
+//   "0x2f729dd32ef3c657492735da2bd833cda2da8e6d22965ceecffa00b068e9b302",
+//   "0x6a384251e77b626382de38d6ba6840e6727c7fe661c88d638dcc589920f89c81",
+//   "0x7b4a5b39860a613c5aae81322e83bf50f088917c5a7d8beb56610acd899a4526",
+//   "0xe7d15fa86a209a010e6e3751929c010efc607054799b3c1f9c9e3af2c96318cd",
+//   "0x8397445c445bf2ba391301265d2c38fd999eb2fe768b5331b5a8b749b214bcc5",
+//   "0xffea9d7553d0e4ab4844277442f5caca7858a34e04afd25ef4e11e9b79412a22",
+//   "0x03bdc45c4218b3810538b3d310606132ff35ef9155a6dce1ef749331c66d4bdb",
+//   "0x785b56a2c448b58bb8c783b8099439278cb26db58a0292ad564d7510ba21425f",
+//   "0x064a6487caa79d638fc39ba5e367553e88a88897c4fb3cbdf7dcc10551de812e",
+//   "0x5ed564e707f17515bfca3a7bd288dc0bb17b60224bfa8cb23d6f16806ce7f394",
+//   "0xff1f849e1ad0f262a9bafe489bda2be368fae33ca624ac99cc7443193692dd61",
+//   "0xc1e5c273ff68b05df94025036b8056ef1786bc6f77db8ec6857bd212f08ceab9",
+//   "0xc5c294c0dafdadbc8c4d44fe6a7006a8b6fc8b09a033bc810fd49c3dedef29ac",
+//   "0x696c986b789311884f22d6c3adc6f4442c8c3cf1405ec35999bfb03380ca09d5",
+// ];
+// for (let i = 0; i < list.length; i++) {
+//   web3.eth.getTransaction(list[i]).then((res) => {
+//     console.log(i + "," + res.transactionIndex + "," + res.gasPrice);
+//   });
+// }
+
 //test();
 ///////////////////////
-
+// svinaKontrakt.methods
+//   .svina(
+//     BigNumber(1000000000000000000),
+//     "0xD8E3FB3b08eBA982F2754988d70D57eDc0055ae6",
+//     true
+//   )
+//   .send({
+//     from: bsWallet[0].address,
+//     gas: BigNumber(550000),
+//     gasPrice: BigNumber(50000000000),
+//     value: 0,
+//   })
+//   .on("transactionHash", function (hash) {
+//     console.log("MAME HASH BS" + hash);
+//   })
+//   .once("receipt", function (blocek) {
+//     console.log("MAME BLOCEK BS " + blocek);
+//     web3.eth.getBalance(mainWallet[0].address).then((res) => {
+//       // web3.eth.getTransaction(req.body.hash).then((restx) => {
+//       //   web3.eth.getTransaction(ourTxHAsh).then((restxOur) => {
+//       //     fs.appendFile(
+//       //       "loveLog.csv",
+//       //       ethStatus +
+//       //         "," +
+//       //         res +
+//       //         "," +
+//       //         req.body.hash +
+//       //         "," +
+//       //         ourTxHAsh +
+//       //         "," +
+//       //         restx.blockNumber +
+//       //         "," +
+//       //         restxOur.blockNumber +
+//       //         "," +
+//       //         restx.gasPrice +
+//       //         "," +
+//       //         restxOur.gasPrice +
+//       //         "," +
+//       //         restx.transactionIndex +
+//       //         "," +
+//       //         restxOur.transactionIndex +
+//       //         "," +
+//       //         "\r\n",
+//       //       function (err) {
+//       //         if (err) throw err;
+//       //       }
+//       //     );
+//       //   });
+//       // });
+//     });
+//   });
 ////////////////////////////////////////////////////////// GETTING TX
 app.post("/hook", async (req, res) => {
   counter++;
@@ -153,7 +247,12 @@ app.post("/hook", async (req, res) => {
 
     //console.log(req.body.contractCall);
   }
-  if (req.body.contractCall.methodName !== "swapExactETHForTokens") {
+
+  if (
+    req.body.contractCall.methodName !== "swapExactETHForTokens" ||
+    req.body.contractCall == null ||
+    req.body.contractCall === undefined
+  ) {
   } else {
     const token1address = req.body.contractCall.params.path[0];
     const token2address = req.body.contractCall.params.path[1];
@@ -185,7 +284,7 @@ app.post("/hook", async (req, res) => {
     const gas = BigNumber(req.body.gas);
     const totalGas = BigNumber(420000)
       .times(BigNumber(req.body.gasPrice))
-      .times(BigNumber(2));
+      .times(BigNumber(1.1));
 
     const expectedProfit_max = expectedProfit(
       frontRunAmount_max,
@@ -199,13 +298,13 @@ app.post("/hook", async (req, res) => {
 
     var switchAmount = 0;
     var profit = 0;
+    var switchAmount_fr = 0;
+    var profit_fr = 0;
     if (reserves.pairAddress_from === 0) {
       console.log("pair not on sushi");
-      switchAmount = 0;
-      profit = 0;
     } else {
       switchAmount = switchValue(
-        frontRunAmount_max,
+        BigNumber(req.body.value),
         reserve1_from,
         reserve2_from,
         reserve1_to,
@@ -214,8 +313,27 @@ app.post("/hook", async (req, res) => {
       );
 
       profit = switchProfit(
-        frontRunAmount_max,
+        BigNumber(req.body.value),
         switchAmount,
+        reserve1_from,
+        reserve2_from,
+        reserve1_to,
+        reserve2_to
+      );
+      profit = profit - totalGas;
+
+      switchAmount_fr = switchValue(
+        BigNumber(frontRunAmount_max).times(BigNumber(0.9)),
+        reserve1_from,
+        reserve2_from,
+        reserve1_to,
+        reserve2_to,
+        totalGas
+      );
+
+      profit_fr = switchProfit(
+        BigNumber(frontRunAmount_max).times(BigNumber(0.9)),
+        switchAmount_fr,
         reserve1_from,
         reserve2_from,
         reserve1_to,
@@ -271,92 +389,219 @@ app.post("/hook", async (req, res) => {
       console.log("profitAfterGas_max " + profitAfterGas_max);
       console.log("switchAmount " + switchAmount);
       console.log("profit " + profit);
+      console.log("switchAmount_fr " + switchAmount_fr);
+      console.log("profit_fr " + profit_fr);
 
       console.log("");
+    } else if (intrade === 1) {
+      console.log("SME V TRADE DOPIICII");
     }
 
     // SPOT VIABLE PENDING TRANSACTION
     // SPOT VIABLE PENDING TRANSACTION
     // SPOT VIABLE PENDING TRANSACTION
 
+    const fr_ok =
+      BigNumber(switchAmount_fr).isGreaterThan(BigNumber(0)) &&
+      BigNumber(profit_fr).isGreaterThan(BigNumber(10000000000000000)) &&
+      BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
+      BigNumber(profitAfterGas_max).isGreaterThan(BigNumber(0));
+
+    const tr_ok =
+      BigNumber(switchAmount).isGreaterThan(BigNumber(0)) &&
+      BigNumber(profit).isGreaterThan(BigNumber(10000000000000000));
+
     if (
-      intrade === 0 &&
       req.body.status === "pending" &&
       notExpired &&
       allowedTokens.includes(token2address.toLowerCase()) &&
       pairAddress_from !== "0x0000000000000000000000000000000000000000" &&
       pairAddress_to !== "0x0000000000000000000000000000000000000000" &&
-      BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
-      BigNumber(profitAfterGas_max).isGreaterThan(BigNumber(0)) &&
-      BigNumber(switchAmount).isGreaterThan(BigNumber(0)) &&
-      BigNumber(profit).isGreaterThan(BigNumber(0))
+      (fr_ok || tr_ok)
     ) {
+      intrade = 1;
+      var ourTxHAsh = "";
       const startTime = new Date();
-
+      exec("start redalert.mp3", (error, stdout, stderr) => {});
       var finalMode = false;
       if (mode === 2) finalMode = true;
+      console.log("MAME TRADE " + req.body.hash);
+      var amountfinal = 0;
+      var gasfinal = 0;
+      var gasfinal1 = 0;
+
+      if (fr_ok) {
+        amountfinal = switchAmount_fr;
+        gasfinal = BigNumber(req.body.gasPrice).plus(BigNumber(1000000000));
+        gasfinal1 = BigNumber(req.body.gasPrice).times(BigNumber(1.5));
+      } else if (tr_ok) {
+        amountfinal = switchAmount;
+        gasfinal = BigNumber(req.body.gasPrice).minus(BigNumber(1000000000));
+        gasfinal1 = BigNumber(req.body.gasPrice);
+      }
 
       svinaKontrakt.methods
-        .svina(switchAmount, token2address, finalMode)
+        .svina(amountfinal, token2address, finalMode)
         .send({
           from: mainWallet[0].address,
           gas: BigNumber(550000),
-          gasPrice: BigNumber(req.body.gasPrice),
+          gasPrice: gasfinal,
           value: 0,
         })
-        .on("transactionHash", function (hash) {});
+        .on("transactionHash", function (hash) {
+          console.log("MAME HASH " + hash);
+           ourTxHAsh = hash;
+        })
+        .once("receipt", function (blocek) {
+          console.log("MAME BLOCEK " + blocek);
+          web3.eth.getBalance(mainWallet[0].address).then((res) => {
+            console.log("PREDTYM " + ethStatus + " POTOM " + res);
+            var vysledok = BigNumber(res).minus(BigNumber(ethStatus));
+            console.log("VYSLEDOK " + vysledok);
+
+            web3.eth.getTransaction(req.body.hash).then((restx) => {
+              web3.eth.getTransaction(ourTxHAsh).then((restxOur) => {
+                fs.appendFile(
+                  "loveLog.csv",
+                  ethStatus +
+                    "," +
+                    res +
+                    "," +
+                    req.body.hash +
+                    "," +
+                    ourTxHAsh +
+                    "," +
+                    restx.blockNumber +
+                    "," +
+                    restxOur.blockNumber +
+                    "," +
+                    restx.gasPrice +
+                    "," +
+                    restxOur.gasPrice +
+                    "," +
+                    restx.transactionIndex +
+                    "," +
+                    restxOur.transactionIndex +
+                    "," +
+                    "\r\n",
+                  function (err) {
+                    if (err) throw err;
+                  }
+                );
+              });
+            });
+
+            ethStatus = res;
+          });
+          intrade = 0;
+        });
+
+      svinaKontrakt.methods
+        .svina(amountfinal, token2address, finalMode)
+        .send({
+          from: bsWallet[0].address,
+          gas: BigNumber(550000),
+          gasPrice: gasfinal1,
+          value: 0,
+        })
+        .on("transactionHash", function (hash) {
+          console.log("MAME HASH BS" + hash);
+          ourTxHAsh = hash;
+        })
+        .once("receipt", function (blocek) {
+          console.log("MAME BLOCEK BS " + blocek);
+          web3.eth.getBalance(mainWallet[0].address).then((res) => {
+            console.log("PREDTYM " + ethStatus + " POTOM " + res);
+            var vysledok = BigNumber(res).minus(BigNumber(ethStatus));
+            console.log("VYSLEDOK " + vysledok);
+
+            web3.eth.getTransaction(req.body.hash).then((restx) => {
+              web3.eth.getTransaction(ourTxHAsh).then((restxOur) => {
+                fs.appendFile(
+                  "loveLog.csv",
+                  ethStatus +
+                    "," +
+                    res +
+                    "," +
+                    req.body.hash +
+                    "," +
+                    ourTxHAsh +
+                    "," +
+                    restx.blockNumber +
+                    "," +
+                    restxOur.blockNumber +
+                    "," +
+                    restx.gasPrice +
+                    "," +
+                    restxOur.gasPrice +
+                    "," +
+                    restx.transactionIndex +
+                    "," +
+                    restxOur.transactionIndex +
+                    "," +
+                    "\r\n",
+                  function (err) {
+                    if (err) throw err;
+                  }
+                );
+              });
+            });
+
+            ethStatus = res;
+          });
+        });
 
       var reqbodyhash = req.body.hash;
       _.set(pendingData, reqbodyhash + ".acceptable", 1);
       console.log("");
       console.log("");
 
-      async function pricelog() {
-        if (intrade === 1) {
-          const time = new Date();
+      // async function pricelog() {
+      //   if (intrade === 1) {
+      //     const time = new Date();
 
-          const reserves = await getReserves(
-            mode,
-            token1address,
-            token2address
-          );
+      //     const reserves = await getReserves(
+      //       mode,
+      //       token1address,
+      //       token2address
+      //     );
 
-          web3.eth.getBlockNumber().then((blockNumber) => {
-            fs.appendFile(
-              "priceLog.csv",
-              time.getHours() +
-                ":" +
-                time.getMinutes() +
-                ":" +
-                time.getSeconds() +
-                ":" +
-                time.getMilliseconds() +
-                "," +
-                blockNumber +
-                "," +
-                reserves.reserve1_from +
-                "," +
-                reserves.reserve2_from +
-                "," +
-                reserves.reserve1_to +
-                "," +
-                reserves.reserve2_to +
-                "," +
-                token2address +
-                "," +
-                "\r\n",
-              function (err) {
-                if (err) throw err;
-              }
-            );
-          });
-          setTimeout(pricelog, 250);
-        }
-      }
+      //     web3.eth.getBlockNumber().then((blockNumber) => {
+      //       fs.appendFile(
+      //         "priceLog.csv",
+      //         time.getHours() +
+      //           ":" +
+      //           time.getMinutes() +
+      //           ":" +
+      //           time.getSeconds() +
+      //           ":" +
+      //           time.getMilliseconds() +
+      //           "," +
+      //           blockNumber +
+      //           "," +
+      //           reserves.reserve1_from +
+      //           "," +
+      //           reserves.reserve2_from +
+      //           "," +
+      //           reserves.reserve1_to +
+      //           "," +
+      //           reserves.reserve2_to +
+      //           "," +
+      //           token2address +
+      //           "," +
+      //           "\r\n",
+      //         function (err) {
+      //           if (err) throw err;
+      //         }
+      //       );
+      //     });
+      //     setTimeout(pricelog, 250);
+      //   }
+      // }
 
-      pricelog();
+      // pricelog();
     }
-    // exec("start redalert.mp3", (error, stdout, stderr) => {});
+     exec("start redalert.mp3", (error, stdout, stderr) => {});
 
     //LOG
     //LOG
@@ -377,36 +622,95 @@ app.post("/hook", async (req, res) => {
         tokenContract2.methods
           .symbol()
           .call()
-          .then(function (result2) {
-            if (req.body.hash in pendingData) {
-              LogAll(
-                req,
-                result,
-                result2,
-                pendingData[req.body.hash].reserve1_from_pending,
-                pendingData[req.body.hash].reserve2_from_pending,
-                pendingData[req.body.hash].reserve1_to_pending,
-                pendingData[req.body.hash].reserve2_to_pending,
-                reserve1_from,
-                reserve2_from,
-                reserve1_to,
-                reserve2_to,
-                pendingData[req.body.hash].totalGas,
-                pendingData[req.body.hash].frontRunAmount_max,
-                pendingData[req.body.hash].profitAfterGas_max,
-                spotTime,
-                tokenAllowed,
-                switchAmount,
-                profit,
-                mode,
-                pendingData[req.body.hash].acceptable
-              );
-            }
-            if (req.body.status != "pending") {
-              //POZEOR
+          .then(async function (result2) {
+            const prices = [];
+            var firstReserve = 0;
 
-              delete pendingData[req.body.hash];
-            }
+            const tokenPairContract_to = new web3.eth.Contract(
+              UniswapTokenPairABI, // import the contracts's ABI and use it here
+              pairAddress_to
+            );
+
+            await tokenPairContract_to.methods
+              .token0()
+              .call()
+              .then(async function (result4) {
+                if (token1address.toLowerCase() === result4.toLowerCase()) {
+                  firstReserve = 0;
+                } else {
+                  firstReserve = 1;
+                }
+                var n = 0;
+                const getPrices = () => {
+                  if (n < 30) {
+                    tokenPairContract_to.methods
+
+                      .getReserves()
+                      .call()
+                      .then(async function (result5) {
+                        if (firstReserve === 0) {
+                          prices.push(result5._reserve0);
+                          prices.push(result5._reserve1);
+                        } else {
+                          prices.push(result5._reserve1);
+                          prices.push(result5._reserve0);
+                        }
+                        setTimeout(getPrices, 2000);
+                        n++;
+                      });
+                  } else if (n < 50) {
+                    tokenPairContract_to.methods
+
+                      .getReserves()
+                      .call()
+                      .then(async function (result5) {
+                        if (firstReserve === 0) {
+                          prices.push(result5._reserve0);
+                          prices.push(result5._reserve1);
+                        } else {
+                          prices.push(result5._reserve1);
+                          prices.push(result5._reserve0);
+                        }
+                        setTimeout(getPrices, 12000);
+                        n++;
+                      });
+                  } else {
+                    if (req.body.hash in pendingData) {
+                      LogAll(
+                        req,
+                        result,
+                        result2,
+                        pendingData[req.body.hash].reserve1_from_pending,
+                        pendingData[req.body.hash].reserve2_from_pending,
+                        pendingData[req.body.hash].reserve1_to_pending,
+                        pendingData[req.body.hash].reserve2_to_pending,
+                        reserve1_from,
+                        reserve2_from,
+                        reserve1_to,
+                        reserve2_to,
+                        pendingData[req.body.hash].totalGas,
+                        pendingData[req.body.hash].frontRunAmount_max,
+                        pendingData[req.body.hash].profitAfterGas_max,
+                        spotTime,
+                        tokenAllowed,
+                        switchAmount,
+                        profit,
+                        switchAmount_fr,
+                        profit_fr,
+                        mode,
+                        pendingData[req.body.hash].acceptable,
+                        prices
+                      );
+                    }
+                    if (req.body.status != "pending") {
+                      //POZEOR
+
+                      delete pendingData[req.body.hash];
+                    }
+                  }
+                };
+                getPrices();
+              });
           });
       });
     //LOG
