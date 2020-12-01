@@ -80,6 +80,7 @@ let allowedTokens = JSON.parse(fs.readFileSync("tokens.json"));
 const KONTRAKTADRESA = "0x6986Fdb7ae8E854bFd346aA9F9713BBef86eB0eD";
 
 const svinaKontrakt = new web3.eth.Contract(svinaABI, KONTRAKTADRESA);
+const svinaKontrakt1 = new web31.eth.Contract(svinaABI, KONTRAKTADRESA);
 
 // PENDING PHASE FILLED IN VARIABLES
 const pendingData = {};
@@ -100,8 +101,6 @@ var ethStatus = 0;
 web3.eth.getBalance(mainWallet[0].address).then((res) => {
   ethStatus = res;
 });
-
-
 
 ////////////////////////
 // var list2 = [
@@ -450,7 +449,7 @@ app.post("/hook", async (req, res) => {
         })
         .on("transactionHash", function (hash) {
           console.log("MAME HASH " + hash);
-           ourTxHAsh = hash;
+          ourTxHAsh = hash;
         })
         .once("receipt", function (blocek) {
           console.log("MAME BLOCEK " + blocek);
@@ -496,7 +495,7 @@ app.post("/hook", async (req, res) => {
           intrade = 0;
         });
 
-      svinaKontrakt.methods
+      svinaKontrakt1.methods
         .svina(amountfinal, token2address, finalMode)
         .send({
           from: bsWallet[0].address,
@@ -600,8 +599,8 @@ app.post("/hook", async (req, res) => {
       // }
 
       // pricelog();
+      exec("start redalert.mp3", (error, stdout, stderr) => {});
     }
-     exec("start redalert.mp3", (error, stdout, stderr) => {});
 
     //LOG
     //LOG
