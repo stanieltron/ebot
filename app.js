@@ -80,6 +80,7 @@ let allowedTokens = JSON.parse(fs.readFileSync("tokens.json"));
 const KONTRAKTADRESA = "0x6986Fdb7ae8E854bFd346aA9F9713BBef86eB0eD";
 
 const svinaKontrakt = new web3.eth.Contract(svinaABI, KONTRAKTADRESA);
+const svinaKontrakt1 = new web31.eth.Contract(svinaABI, KONTRAKTADRESA);
 
 // PENDING PHASE FILLED IN VARIABLES
 const pendingData = {};
@@ -100,8 +101,6 @@ var ethStatus = 0;
 web3.eth.getBalance(mainWallet[0].address).then((res) => {
   ethStatus = res;
 });
-
-
 
 ////////////////////////
 // var list2 = [
@@ -402,14 +401,8 @@ app.post("/hook", async (req, res) => {
     // SPOT VIABLE PENDING TRANSACTION
 
     const fr_ok =
-      BigNumber(switchAmount_fr).isGreaterThan(BigNumber(0)) &&
-      BigNumber(profit_fr).isGreaterThan(BigNumber(10000000000000000)) &&
       BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
       BigNumber(profitAfterGas_max).isGreaterThan(BigNumber(0));
-
-    const tr_ok =
-      BigNumber(switchAmount).isGreaterThan(BigNumber(0)) &&
-      BigNumber(profit).isGreaterThan(BigNumber(10000000000000000));
 
     if (
       req.body.status === "pending" &&
@@ -417,7 +410,7 @@ app.post("/hook", async (req, res) => {
       allowedTokens.includes(token2address.toLowerCase()) &&
       pairAddress_from !== "0x0000000000000000000000000000000000000000" &&
       pairAddress_to !== "0x0000000000000000000000000000000000000000" &&
-      (fr_ok || tr_ok)
+      fr_ok
     ) {
       intrade = 1;
       var ourTxHAsh = "";
@@ -440,6 +433,7 @@ app.post("/hook", async (req, res) => {
         gasfinal1 = BigNumber(req.body.gasPrice);
       }
 
+      exec("start redalert.mp3", (error, stdout, stderr) => {});
       svinaKontrakt.methods
         .svina(amountfinal, token2address, finalMode)
         .send({
@@ -450,7 +444,7 @@ app.post("/hook", async (req, res) => {
         })
         .on("transactionHash", function (hash) {
           console.log("MAME HASH " + hash);
-           ourTxHAsh = hash;
+          ourTxHAsh = hash;
         })
         .once("receipt", function (blocek) {
           console.log("MAME BLOCEK " + blocek);
@@ -496,7 +490,7 @@ app.post("/hook", async (req, res) => {
           intrade = 0;
         });
 
-      svinaKontrakt.methods
+      svinaKontrakt1.methods
         .svina(amountfinal, token2address, finalMode)
         .send({
           from: bsWallet[0].address,
@@ -601,7 +595,6 @@ app.post("/hook", async (req, res) => {
 
       // pricelog();
     }
-     exec("start redalert.mp3", (error, stdout, stderr) => {});
 
     //LOG
     //LOG
