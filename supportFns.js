@@ -45,6 +45,77 @@ const routerContractS = new web3.eth.Contract(
   "0xd9e1cE17f2641f24aE83637ab66a2cca9C378B9F"
 );
 
+export const resell = (otherTokenAmount, requiredEthAmount, token2address) => {
+  var reserve1 = 0;
+  var reserve2 = 0;
+  var intrade = 1
+    const tokenPairContract_to = new web3.eth.Contract(
+      UniswapTokenPairABI, // import the contracts's ABI and use it here
+      token2address
+    );
+    tokenPairContract_to.methods
+      .getReserves()
+      .call()
+      .then(async function (result) {
+        tokenPairContract_to.methods
+          .token0()
+          .call()
+          .then(async function (result2) {
+            if (token1address.toLowerCase() === result2.toLowerCase()) {
+              reserve1 = BigNumber(result._reserve0);
+              reserve2 = BigNumber(result._reserve1);
+            } else {
+              reserve1 = BigNumber(result._reserve1);
+              reserve2 = BigNumber(result._reserve0);
+            }
+
+            const amountoutResell = amountOut(
+              otherTokenAmount,
+              reserve2,
+              reserve1,
+              1
+            );
+            console.log(requiredEthAmount + " " + amountoutResell);
+
+            if (
+              BigNumber(amountoutResell).isGreaterThan(
+                BigNumber(requiredEthAmount)
+              )
+            ) {
+              Kontrakt.methods
+                .back(
+                  requiredEthAmount,
+                  [token2address, token1address],
+                  BigNumber(actualTime).plus(BigNumber(18)),
+                  "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+                  BigNumber(9234567891234567891234567)
+                )
+                .send({
+                  from: bsWallet[0].address,
+                  gas: gas.times(BigNumber(1.2)),
+                  //  gasPrice: gasPrice.minus(BigNumber(1000000000)),
+                  gasPrice: gasPrice.times(BigNumber(1)),
+                  value: 0,
+                })
+                .on("transactionHash", function (hash) {
+                  console.log("MAME HASH BS" + hash);
+                  ourTxHAsh = hash;
+                })
+                .once("receipt", function (blocek) {
+                  console.log("MAME BLOCEK BS " + blocek);
+                  intrade = 0;
+                })
+                .on("error", function (hash) {
+                  setTimeout(resell, 2000);
+                });
+            } else {
+              setTimeout(resell, 2000);
+            }
+          });
+      });
+  return intrade
+};
+
 export const getReserves = async (mode, token1address, token2address) => {
   var reserve1_from = "";
   var reserve2_from = "";

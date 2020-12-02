@@ -30,6 +30,7 @@ import {
   switchProfit,
   max_frontRunAmount,
   amountOut,
+  resell,
 } from "./supportFns.js";
 import LogAll from "./logAll.js";
 
@@ -199,6 +200,7 @@ web3.eth.getBalance(mainWallet[0].address).then((res) => {
 //       // });
 //     });
 //   });
+
 ////////////////////////////////////////////////////////// GETTING TX
 app.post("/hook", async (req, res) => {
   counter++;
@@ -214,18 +216,6 @@ app.post("/hook", async (req, res) => {
     spotDate.getSeconds() +
     ":" +
     spotDate.getMilliseconds();
-
-  console.log(
-    counter +
-      " " +
-      spotTime +
-      " E: " +
-      BigNumber(req.body.value).div(BigNumber(1000000000000000000)) +
-      " " +
-      req.body.status +
-      " " +
-      req.body.hash
-  );
 
   if (req.body.to === uniRouter) {
     mode = 1;
@@ -308,7 +298,7 @@ app.post("/hook", async (req, res) => {
     const gasPrice = BigNumber(req.body.gasPrice);
     const totalGas = BigNumber(gas).times(gasPrice).times(BigNumber(4));
 
-    profitAfterGas_max = expectedProfit_max.minus(totalGas);
+    const profitAfterGas_max = expectedProfit_max.minus(totalGas);
 
     var expectedProfit_final = expectedProfit(
       finalAmount,
@@ -319,8 +309,17 @@ app.post("/hook", async (req, res) => {
       1
     );
 
+    const minAmountOut_final = amountOut(
+      finalAmount,
+      reserve1_to,
+      reserve2_to,
+      1
+    );
+
+    var profitAfterGas_final = BigNumber(expectedProfit_final).minus(totalGas);
+
     if (finalAmount === 0) {
-      expectedProfit_final = 0;
+      profitAfterGas_final = 0;
     }
     //     if (reserves.pairAddress_from === 0) {
 
@@ -444,10 +443,11 @@ app.post("/hook", async (req, res) => {
     const fr_ok =
       BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
       BigNumber(profitAfterGas_max).isGreaterThan(BigNumber(0)) &&
-      BigNumber(expectedProfit_final).isGreaterThan(
+      BigNumber(profitAfterGas_final).isGreaterThan(
         BigNumber(100000000000000000)
       );
     if (
+      intrade === 0 &&
       req.body.status === "pending" &&
       notExpired &&
       allowedTokens.includes(token2address.toLowerCase()) &&
@@ -464,12 +464,17 @@ app.post("/hook", async (req, res) => {
       exec("start redalert.mp3", (error, stdout, stderr) => {});
 
       Kontrakt.methods
-        .dotrade(amountfinal, token2address, finalMode)
+        .dotrade(
+          minAmountOut_final,
+          [token1address, token2address],
+          BigNumber(actualTime).plus(BigNumber(18)),
+          "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
+        )
         .send({
           from: mainWallet[0].address,
           gas: gas.times(BigNumber(1.2)),
           gasPrice: gasPrice.times(BigNumber(2)),
-          value: 0,
+          value: finalAmount,
         })
         .on("transactionHash", function (hash) {
           console.log("MAME HASH " + hash);
@@ -481,8 +486,14 @@ app.post("/hook", async (req, res) => {
 
       //BACKSWAP
       // amountoutmin = amountfinal
-      svinaKontrakt1.methods
-        .back(amountfinal, token2address, finalMode)
+      Kontrakt.methods
+        .back(
+          expectedProfit_final,
+          [token2address, token1address],
+          BigNumber(actualTime).plus(BigNumber(18)),
+          "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+          BigNumber(9234567891234567891234567)
+        )
         .send({
           from: bsWallet[0].address,
           gas: gas.times(BigNumber(1.2)),
@@ -502,72 +513,18 @@ app.post("/hook", async (req, res) => {
           console.log("nevydalo");
           //loop
           const tokenContract = new web3.eth.Contract(ERC20ABI, token2address);
-
+          const requiredEthAmount = BigNumber(finalAmount)
+            .plus(totalGas)
+            .plus(BigNumber(10000000000000000));
           tokenContract.methods
             .balanceOf(KONTRAKTADRESA)
             .call()
             .then((backSwapTokenAmount) => {
-
-
-
-
-              const resell = (
-                otherTokenAmount,
+              intrade = resell(
+                backSwapTokenAmount,
                 requiredEthAmount,
                 token2address
-              ) => {
-                var reserve1 = 0;
-                var reserve2 = 0;
-                if (intrade === 1) {
-                  const tokenPairContract_to = new web3.eth.Contract(
-                    UniswapTokenPairABI, // import the contracts's ABI and use it here
-                    token2address
-                  );
-                  tokenPairContract_to.methods
-                    .getReserves()
-                    .call()
-                    .then(async function (result) {
-                      tokenPairContract_to.methods
-                        .token0()
-                        .call()
-                        .then(async function (result2) {
-                          if (
-                            token1address.toLowerCase() ===
-                            result2.toLowerCase()
-                          ) {
-                            reserve1 = BigNumber(result._reserve0);
-                            reserve2 = BigNumber(result._reserve1);
-                          } else {
-                            reserve1 = BigNumber(result._reserve1);
-                            reserve2 = BigNumber(result._reserve0);
-                          }
-
-                          const amountoutResell = amountOut(
-                            otherTokenAmount,
-                            reserve2,
-                            reserve1,
-                            1
-                          );
-                          console.log(
-                            requiredEthAmount + " " + amountoutResell
-                          );
-
-                          if (
-                            BigNumber(amountoutResell).isGreaterThan(
-                              BigNumber(requiredEthAmount)
-                            )
-                          ) {
-                            //DO SWAP
-                          } else {
-                            setTimeout(resell, 2000);
-                          }
-                        });
-                    });
-                }
-              };
-
-
-
+              );
             });
         });
 
