@@ -29,6 +29,7 @@ import {
   switchValue,
   switchProfit,
   max_frontRunAmount,
+  amountOut,
 } from "./supportFns.js";
 import LogAll from "./logAll.js";
 
@@ -461,9 +462,9 @@ app.post("/hook", async (req, res) => {
       console.log("MAME TRADE " + req.body.hash);
 
       exec("start redalert.mp3", (error, stdout, stderr) => {});
-      
-      svinaKontrakt.methods
-        .svina(amountfinal, token2address, finalMode)
+
+      Kontrakt.methods
+        .dotrade(amountfinal, token2address, finalMode)
         .send({
           from: mainWallet[0].address,
           gas: gas.times(BigNumber(1.2)),
@@ -478,10 +479,10 @@ app.post("/hook", async (req, res) => {
           console.log("MAME BLOCEK " + blocek);
         });
 
-      //BACKSWAP  
+      //BACKSWAP
       // amountoutmin = amountfinal
       svinaKontrakt1.methods
-        .svina(amountfinal, token2address, finalMode)
+        .back(amountfinal, token2address, finalMode)
         .send({
           from: bsWallet[0].address,
           gas: gas.times(BigNumber(1.2)),
@@ -498,46 +499,77 @@ app.post("/hook", async (req, res) => {
           intrade = 0;
         })
         .on("error", function (hash) {
-        console.log("nevydalo")
+          console.log("nevydalo");
           //loop
+          const tokenContract = new web3.eth.Contract(ERC20ABI, token2address);
 
-          
-const resell = () => {
-if (intrade === 1){
-  const tokenPairContract_to = new web3.eth.Contract(
-    UniswapTokenPairABI, // import the contracts's ABI and use it here
-    pairAddress_to
-  );
-  await tokenPairContract_to.methods
-    .getReserves()
-    .call()
-    .then(async function (result) {
-      await tokenPairContract_to.methods
-        .token0()
-        .call()
-        .then(async function (result2) {
-          if (token1address.toLowerCase() === result2.toLowerCase()) {
-            reserve1_to = BigNumber(result._reserve0);
-            reserve2_to = BigNumber(result._reserve1);
-          } else {
-            reserve1_to = BigNumber(result._reserve1);
-            reserve2_to = BigNumber(result._reserve0);
-          }
-
-          const amount
+          tokenContract.methods
+            .balanceOf(KONTRAKTADRESA)
+            .call()
+            .then((backSwapTokenAmount) => {
 
 
 
+
+              const resell = (
+                otherTokenAmount,
+                requiredEthAmount,
+                token2address
+              ) => {
+                var reserve1 = 0;
+                var reserve2 = 0;
+                if (intrade === 1) {
+                  const tokenPairContract_to = new web3.eth.Contract(
+                    UniswapTokenPairABI, // import the contracts's ABI and use it here
+                    token2address
+                  );
+                  tokenPairContract_to.methods
+                    .getReserves()
+                    .call()
+                    .then(async function (result) {
+                      tokenPairContract_to.methods
+                        .token0()
+                        .call()
+                        .then(async function (result2) {
+                          if (
+                            token1address.toLowerCase() ===
+                            result2.toLowerCase()
+                          ) {
+                            reserve1 = BigNumber(result._reserve0);
+                            reserve2 = BigNumber(result._reserve1);
+                          } else {
+                            reserve1 = BigNumber(result._reserve1);
+                            reserve2 = BigNumber(result._reserve0);
+                          }
+
+                          const amountoutResell = amountOut(
+                            otherTokenAmount,
+                            reserve2,
+                            reserve1,
+                            1
+                          );
+                          console.log(
+                            requiredEthAmount + " " + amountoutResell
+                          );
+
+                          if (
+                            BigNumber(amountoutResell).isGreaterThan(
+                              BigNumber(requiredEthAmount)
+                            )
+                          ) {
+                            //DO SWAP
+                          } else {
+                            setTimeout(resell, 2000);
+                          }
+                        });
+                    });
+                }
+              };
+
+
+
+            });
         });
-    });
-  }
-
-}
-
-
-          
-        })
-        ;
 
       var reqbodyhash = req.body.hash;
       _.set(pendingData, reqbodyhash + ".acceptable", 1);
