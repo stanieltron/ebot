@@ -45,7 +45,7 @@ const routerContractS = new web3.eth.Contract(
   "0xd9e1cE17f2641f24aE83637ab66a2cca9C378B9F"
 );
 
-export const resell = (otherTokenAmount, requiredEthAmount, token2address) => {
+export const resell = (otherTokenAmount, requiredEthAmount, token2address, Kontrakt,gas,gasPrice) => {
   var reserve1 = 0;
   var reserve2 = 0;
   var intrade = 1
@@ -92,14 +92,14 @@ export const resell = (otherTokenAmount, requiredEthAmount, token2address) => {
                 )
                 .send({
                   from: bsWallet[0].address,
-                  gas: gas.times(BigNumber(1.2)),
+                  gas: gas.times(BigNumber(2)),
                   //  gasPrice: gasPrice.minus(BigNumber(1000000000)),
                   gasPrice: gasPrice.times(BigNumber(1)),
                   value: 0,
                 })
                 .on("transactionHash", function (hash) {
                   console.log("MAME HASH BS" + hash);
-                  ourTxHAsh = hash;
+                  
                 })
                 .once("receipt", function (blocek) {
                   console.log("MAME BLOCEK BS " + blocek);
