@@ -4,6 +4,7 @@ const logAll = (
   req,
   token1symbol,
   token2symbol,
+  pairAddress_to,
   reserve1_from_pending,
   reserve2_from_pending,
   reserve1_to_pending,
@@ -18,6 +19,8 @@ const logAll = (
   spotTime,
   tokenAllowed,
   finalAmount,
+
+  minAmountOut_final,
   expectedProfit_final,
   acceptable,
   prices
@@ -112,6 +115,8 @@ const logAll = (
           "," +
           "token2symbol" +
           "," +
+          "pairAddress_to" +
+          "," +
           "reserve1_from_pending" +
           "," +
           "reserve2_from_pending" +
@@ -139,6 +144,8 @@ const logAll = (
           "tokenAllowed" +
           "," +
           "finalAmount" +
+          "," +
+          "minAmountOut_final" +
           "," +
           "expectedProfit_final" +
           "," +
@@ -204,6 +211,8 @@ const logAll = (
       "," +
       token2symbol +
       "," +
+      pairAddress_to +
+      "," +
       reserve1_from_pending +
       "," +
       reserve2_from_pending +
@@ -231,6 +240,8 @@ const logAll = (
       tokenAllowed +
       "," +
       finalAmount +
+      "," +
+      minAmountOut_final +
       "," +
       expectedProfit_final +
       "," +

@@ -502,6 +502,12 @@ app.post("/hook", async (req, res) => {
       if (mode === 2) finalMode = true;
       console.log("MAME TRADE " + req.body.hash);
 
+      console.log("R1 " + reserve1_to);
+      console.log("R2 " + reserve2_to);
+      console.log("finalAmount " + finalAmount);
+      console.log("minAmountOut_final " + minAmountOut_final);
+      console.log("ourGasPrice " + ourGasPrice);
+
       Kontrakt.methods
         .dotrade(
           minAmountOut_final,
@@ -520,6 +526,7 @@ app.post("/hook", async (req, res) => {
         })
         .on("error", function (hash) {
           console.log("nepresiel FR ");
+          intrade = 0;
         })
         .once("receipt", function (blocek) {
           console.log("MAME BLOCEK " + blocek);
@@ -558,6 +565,7 @@ app.post("/hook", async (req, res) => {
           const requiredEthAmount = BigNumber(finalAmount)
             .plus(totalGas)
             .plus(BigNumber(10000000000000000));
+
           tokenContract.methods
             .balanceOf(KONTRAKTADRESA)
             .call()
@@ -576,6 +584,9 @@ app.post("/hook", async (req, res) => {
                     pairAddress_to
                   );
                   /////////////////
+                  console.log("otherTokenAmount " + otherTokenAmount);
+                  console.log("requiredEthAmount " + requiredEthAmount);
+                  console.log("token2address " + token2address);
                   tokenPairContract_to.methods
                     .getReserves()
                     .call()
@@ -594,15 +605,21 @@ app.post("/hook", async (req, res) => {
                             reserve1 = BigNumber(result._reserve1);
                             reserve2 = BigNumber(result._reserve0);
                           }
+                          console.log("reserve1 " + reserve1);
+                          console.log("reserve2 " + reserve2);
 
                           const amountoutResell = amountOut(
-                            otherTokenAmount,
-                            reserve2,
-                            reserve1,
-                            0.5
+                            BigNumber(otherTokenAmount),
+                            BigNumber(reserve2),
+                            BigNumber(reserve1),
+                            BigNumber(0.5)
                           );
+
                           console.log(
-                            requiredEthAmount + " " + amountoutResell
+                            "req vs out " +
+                              requiredEthAmount +
+                              " " +
+                              amountoutResell
                           );
 
                           if (
@@ -643,7 +660,10 @@ app.post("/hook", async (req, res) => {
                 };
 
                 resell(otherTokenAmount, requiredEthAmount, token2address);
-              } else console.log("nepresiel ani FR");
+              } else {
+                console.log("nepresiel ani FR");
+                intrade = 0;
+              }
             });
         });
 
@@ -750,7 +770,7 @@ app.post("/hook", async (req, res) => {
                           prices.push(result5._reserve1);
                           prices.push(result5._reserve0);
                         }
-                        setTimeout(getPrices, 2000);
+                        setTimeout(getPrices, 1000);
                         n++;
                       });
                   } else if (n < 50) {
@@ -766,7 +786,7 @@ app.post("/hook", async (req, res) => {
                           prices.push(result5._reserve1);
                           prices.push(result5._reserve0);
                         }
-                        setTimeout(getPrices, 12000);
+                        setTimeout(getPrices, 3000);
                         n++;
                       });
                   } else {
@@ -775,6 +795,7 @@ app.post("/hook", async (req, res) => {
                         req,
                         result,
                         result2,
+                        pairAddress_to,
                         pendingData[req.body.hash].reserve1_from_pending,
                         pendingData[req.body.hash].reserve2_from_pending,
                         pendingData[req.body.hash].reserve1_to_pending,
@@ -787,6 +808,7 @@ app.post("/hook", async (req, res) => {
                         pendingData[req.body.hash].frontRunAmount_max,
                         pendingData[req.body.hash].profitAfterGas_max,
                         finalAmount,
+                        minAmountOut_final,
                         expectedProfit_final,
                         spotTime,
                         tokenAllowed,
