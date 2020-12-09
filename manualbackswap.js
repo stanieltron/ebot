@@ -52,7 +52,7 @@ const KONTRAKTADRESA = "0x9346989Fe321c0bbD1e17E0176ac51e9CFcea700";
 const Kontrakt1 = new web31.eth.Contract(tradehelperABI, KONTRAKTADRESA);
 
 const token1address = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2";
-const token2address = "0xc813ea5e3b48bebeedb796ab42a30c5599b01740";
+const token2address = "0x0e29e5abbb5fd88e28b2d355774e73bd47de3bcd";
 
 const actualTime = BigNumber(new Date().getTime()).dividedToIntegerBy(
   BigNumber(1000)

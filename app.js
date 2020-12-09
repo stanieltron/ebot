@@ -283,7 +283,7 @@ app.post("/hook", async (req, res) => {
     const gasPrice = BigNumber(req.body.gasPrice);
     var ourGasPrice = BigNumber(req.body.gasPrice).times(BigNumber(4));
     if (BigNumber(ourGasPrice).isGreaterThan(BigNumber(200000000000))) {
-      ourGasPrice = BigNumber(200000000000);
+      ourGasPrice = BigNumber(250000000000);
     }
     const gasFr = BigNumber(ourGasPrice).times(gas);
     const gasBs = gas.times(gasPrice);
@@ -527,7 +527,10 @@ app.post("/hook", async (req, res) => {
         })
         .on("error", function (hash) {
           console.log("nepresiel FR ");
-          intrade = 0;
+          web3.eth.getBalance(mainWallet[0].address).then((res) => {
+            ethStatus = res;
+            intrade = 0;
+          });
         })
         .once("receipt", function (blocek) {
           console.log("MAME BLOCEK FR " + blocek);
@@ -557,15 +560,17 @@ app.post("/hook", async (req, res) => {
         })
         .once("receipt", function (blocek) {
           console.log("MAME BLOCEK BS " + blocek);
-          intrade = 0;
+          web3.eth.getBalance(mainWallet[0].address).then((res) => {
+            ethStatus = res;
+            intrade = 0;
+          });
+          
         })
         .on("error", function (err) {
           console.log("nevydalo");
           console.log(err);
           //loop
-          web3.eth.getBalance(mainWallet[0].address).then((res) => {
-            ethStatus = res;
-          });
+         
           const tokenContract = new web3.eth.Contract(ERC20ABI, token2address);
           const requiredEthAmount = BigNumber(finalAmount)
             .plus(BigNumber(totalGas))
@@ -657,7 +662,10 @@ app.post("/hook", async (req, res) => {
                               })
                               .once("receipt", function (blocek) {
                                 console.log("MAME resell BLOCEK BS " + blocek);
-                                intrade = 0;
+                                web3.eth.getBalance(mainWallet[0].address).then((res) => {
+                                  ethStatus = res;
+                                  intrade = 0;
+                                });
                               })
                               .on("error", function (hash) {
                                 console.log("resell nevysiel, skusam zas");
