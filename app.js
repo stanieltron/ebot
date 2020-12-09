@@ -88,7 +88,7 @@ const pendingData = {};
 const pendingTXs = {};
 
 const slipFR_expected = 0.25;
-const slipFR_allowed = 1;
+const slipFR_allowed = 2;
 const slipBS_expected = 0.5;
 const slipBS_allowed = 1;
 
@@ -218,10 +218,10 @@ app.post("/hook", async (req, res) => {
 
   if (req.body.to === uniRouter) {
     mode = 1;
-    console.log("mode " + mode);
+    // console.log("mode " + mode);
   } else if (req.body.to === sushiRouter) {
     mode = 2;
-    console.log("mode " + mode);
+    //  console.log("mode " + mode);
     const hexData = req.body.input;
     abiDecoder.addABI(SushiRouterABI);
     var decoded = abiDecoder.decodeMethod(hexData);
@@ -328,7 +328,7 @@ app.post("/hook", async (req, res) => {
       reserve1_to,
       reserve2_to,
       slipFR_allowed,
-      slipBS_allowed
+      0
     );
 
     var profitAfterGas_final = BigNumber(expectedProfit_final).minus(totalGas);
@@ -473,7 +473,8 @@ app.post("/hook", async (req, res) => {
 
       console.log("");
     } else if (intrade === 1) {
-      console.log("SME V TRADE DOPIICII");
+    //  console.log("SME V TRADE DOPIICII");
+      console.log("");
     }
 
     // SPOT VIABLE PENDING TRANSACTION
@@ -529,7 +530,7 @@ app.post("/hook", async (req, res) => {
           intrade = 0;
         })
         .once("receipt", function (blocek) {
-          console.log("MAME BLOCEK " + blocek);
+          console.log("MAME BLOCEK FR " + blocek);
         });
 
       //BACKSWAP
@@ -540,7 +541,7 @@ app.post("/hook", async (req, res) => {
             .plus(BigNumber(expectedProfit_final))
             .decimalPlaces(0),
           [token2address, token1address],
-          BigNumber(actualTime).plus(BigNumber(18)),
+          BigNumber(actualTime).plus(BigNumber(300)),
           "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
           BigNumber(923456789012345678901234567)
         )
@@ -558,12 +559,16 @@ app.post("/hook", async (req, res) => {
           console.log("MAME BLOCEK BS " + blocek);
           intrade = 0;
         })
-        .on("error", function (hash) {
+        .on("error", function (err) {
           console.log("nevydalo");
+          console.log(err);
           //loop
+          web3.eth.getBalance(mainWallet[0].address).then((res) => {
+            ethStatus = res;
+          });
           const tokenContract = new web3.eth.Contract(ERC20ABI, token2address);
           const requiredEthAmount = BigNumber(finalAmount)
-            .plus(totalGas)
+            .plus(BigNumber(totalGas))
             .plus(BigNumber(10000000000000000));
 
           tokenContract.methods
@@ -579,14 +584,18 @@ app.post("/hook", async (req, res) => {
                   var reserve1 = 0;
                   var reserve2 = 0;
 
+                  web3.eth.getBalance(mainWallet[0].address).then((res) => {
+                    ethStatus = res;
+                  });
+
                   const tokenPairContract_to = new web3.eth.Contract(
                     UniswapTokenPairABI, // import the contracts's ABI and use it here
                     pairAddress_to
                   );
                   /////////////////
-                  console.log("otherTokenAmount " + otherTokenAmount);
-                  console.log("requiredEthAmount " + requiredEthAmount);
-                  console.log("token2address " + token2address);
+                  // console.log("otherTokenAmount " + otherTokenAmount);
+                  // console.log("requiredEthAmount " + requiredEthAmount);
+                  // console.log("token2address " + token2address);
                   tokenPairContract_to.methods
                     .getReserves()
                     .call()
@@ -605,22 +614,23 @@ app.post("/hook", async (req, res) => {
                             reserve1 = BigNumber(result._reserve1);
                             reserve2 = BigNumber(result._reserve0);
                           }
-                          console.log("reserve1 " + reserve1);
-                          console.log("reserve2 " + reserve2);
+                          // console.log("reserve1 " + reserve1);
+                          // console.log("reserve2 " + reserve2);
 
                           const amountoutResell = amountOut(
                             BigNumber(otherTokenAmount),
                             BigNumber(reserve2),
                             BigNumber(reserve1),
-                            BigNumber(0.5)
+                            BigNumber(1)
                           );
 
                           console.log(
-                            "req vs out " +
+                            "********req vs out " +
                               requiredEthAmount +
                               " " +
                               amountoutResell
                           );
+
 
                           if (
                             BigNumber(amountoutResell).isGreaterThan(
@@ -631,7 +641,7 @@ app.post("/hook", async (req, res) => {
                               .back(
                                 requiredEthAmount,
                                 [token2address, token1address],
-                                BigNumber(actualTime).plus(BigNumber(18)),
+                                BigNumber(actualTime).plus(BigNumber(300)),
                                 "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
                                 BigNumber(9234567891234567891234567)
                               )
@@ -639,21 +649,34 @@ app.post("/hook", async (req, res) => {
                                 from: bsWallet[0].address,
                                 gas: gas.times(BigNumber(2)),
                                 //  gasPrice: gasPrice.minus(BigNumber(1000000000)),
-                                gasPrice: gasPrice.times(BigNumber(1)),
+                                gasPrice: BigNumber(50000000000),
                                 value: 0,
                               })
                               .on("transactionHash", function (hash) {
-                                console.log("MAME HASH BS" + hash);
+                                console.log("MAME resell HASH BS " + hash);
                               })
                               .once("receipt", function (blocek) {
-                                console.log("MAME BLOCEK BS " + blocek);
+                                console.log("MAME resell BLOCEK BS " + blocek);
                                 intrade = 0;
                               })
                               .on("error", function (hash) {
-                                setTimeout(resell, 2000);
+                                console.log("resell nevysiel, skusam zas");
+                                setTimeout(function () {
+                                  resell(
+                                    otherTokenAmount,
+                                    requiredEthAmount,
+                                    token2address
+                                  );
+                                }, 2000);
                               });
                           } else {
-                            setTimeout(resell, 2000);
+                            setTimeout(function () {
+                              resell(
+                                otherTokenAmount,
+                                requiredEthAmount,
+                                token2address
+                              );
+                            }, 2000);
                           }
                         });
                     });
@@ -757,7 +780,7 @@ app.post("/hook", async (req, res) => {
                 }
                 var n = 0;
                 const getPrices = () => {
-                  if (n < 30) {
+                  if (n < 2) {
                     tokenPairContract_to.methods
 
                       .getReserves()
@@ -773,7 +796,7 @@ app.post("/hook", async (req, res) => {
                         setTimeout(getPrices, 1000);
                         n++;
                       });
-                  } else if (n < 50) {
+                  } else if (n < 3) {
                     tokenPairContract_to.methods
 
                       .getReserves()
@@ -786,7 +809,7 @@ app.post("/hook", async (req, res) => {
                           prices.push(result5._reserve1);
                           prices.push(result5._reserve0);
                         }
-                        setTimeout(getPrices, 3000);
+                        setTimeout(getPrices, 1000);
                         n++;
                       });
                   } else {
@@ -812,7 +835,6 @@ app.post("/hook", async (req, res) => {
                         expectedProfit_final,
                         spotTime,
                         tokenAllowed,
-
                         pendingData[req.body.hash].acceptable,
                         prices
                       );

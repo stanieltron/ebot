@@ -52,7 +52,7 @@ const KONTRAKTADRESA = "0x9346989Fe321c0bbD1e17E0176ac51e9CFcea700";
 const Kontrakt1 = new web31.eth.Contract(tradehelperABI, KONTRAKTADRESA);
 
 const token1address = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2";
-const token2address = "0x556148562d5ddeb72545d7ec4b3ec8edc8f55ba7";
+const token2address = "0xc813ea5e3b48bebeedb796ab42a30c5599b01740";
 
 const actualTime = BigNumber(new Date().getTime()).dividedToIntegerBy(
   BigNumber(1000)
@@ -121,13 +121,13 @@ factoryContractU.methods
                       token2address,
                       "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
                     ],
-                    BigNumber(actualTime).plus(BigNumber(18)),
+                    BigNumber(actualTime).plus(BigNumber(300)),
                     "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
                     BigNumber(9234567891234567891234567)
                   )
                   .send({
                     from: bsWallet[0].address,
-                    gas: BigNumber(540000),
+                    gas: BigNumber(350000),
 
                     gasPrice: BigNumber(50000000000),
                     value: 0,

@@ -4,7 +4,6 @@ const logAll = (
   req,
   token1symbol,
   token2symbol,
-  pairAddress_to,
   reserve1_from_pending,
   reserve2_from_pending,
   reserve1_to_pending,
@@ -16,12 +15,11 @@ const logAll = (
   totalGas,
   frontRunAmount_max,
   profitAfterGas_max,
-  spotTime,
-  tokenAllowed,
   finalAmount,
-
   minAmountOut_final,
   expectedProfit_final,
+  spotTime,
+  tokenAllowed,
   acceptable,
   prices
 ) => {
@@ -115,8 +113,6 @@ const logAll = (
           "," +
           "token2symbol" +
           "," +
-          "pairAddress_to" +
-          "," +
           "reserve1_from_pending" +
           "," +
           "reserve2_from_pending" +
@@ -139,15 +135,15 @@ const logAll = (
           "," +
           "profitAfterGas_max" +
           "," +
-          "spotTime" +
-          "," +
-          "tokenAllowed" +
-          "," +
           "finalAmount" +
           "," +
           "minAmountOut_final" +
           "," +
           "expectedProfit_final" +
+          "," +
+          "spotTime" +
+          "," +
+          "tokenAllowed" +
           "," +
           "acceptable" +
           "," +
@@ -206,12 +202,9 @@ const logAll = (
       deadline +
       "," +
       "" +
-      "," +
       token1symbol +
       "," +
       token2symbol +
-      "," +
-      pairAddress_to +
       "," +
       reserve1_from_pending +
       "," +
@@ -235,15 +228,15 @@ const logAll = (
       "," +
       profitAfterGas_max +
       "," +
-      spotTime +
-      "," +
-      tokenAllowed +
-      "," +
       finalAmount +
       "," +
       minAmountOut_final +
       "," +
       expectedProfit_final +
+      "," +
+      spotTime +
+      "," +
+      tokenAllowed +
       "," +
       acceptable +
       "," +
@@ -260,193 +253,193 @@ const logAll = (
       prices[5] +
       "," +
       prices[6] +
-      "," +
-      prices[7] +
-      "," +
-      prices[8] +
-      "," +
-      prices[9] +
-      "," +
-      prices[10] +
-      "," +
-      prices[11] +
-      "," +
-      prices[12] +
-      "," +
-      prices[13] +
-      "," +
-      prices[14] +
-      "," +
-      prices[15] +
-      "," +
-      prices[16] +
-      "," +
-      prices[17] +
-      "," +
-      prices[18] +
-      "," +
-      prices[19] +
-      "," +
-      prices[20] +
-      "," +
-      prices[21] +
-      "," +
-      prices[22] +
-      "," +
-      prices[23] +
-      "," +
-      prices[24] +
-      "," +
-      prices[25] +
-      "," +
-      prices[26] +
-      "," +
-      prices[27] +
-      "," +
-      prices[28] +
-      "," +
-      prices[29] +
-      "," +
-      prices[30] +
-      "," +
-      prices[31] +
-      "," +
-      prices[32] +
-      "," +
-      prices[33] +
-      "," +
-      prices[34] +
-      "," +
-      prices[35] +
-      "," +
-      prices[36] +
-      "," +
-      prices[37] +
-      "," +
-      prices[38] +
-      "," +
-      prices[39] +
-      "," +
-      prices[40] +
-      "," +
-      prices[41] +
-      "," +
-      prices[42] +
-      "," +
-      prices[43] +
-      "," +
-      prices[44] +
-      "," +
-      prices[45] +
-      "," +
-      prices[46] +
-      "," +
-      prices[47] +
-      "," +
-      prices[48] +
-      "," +
-      prices[49] +
-      "," +
-      prices[50] +
-      "," +
-      prices[51] +
-      "," +
-      prices[52] +
-      "," +
-      prices[53] +
-      "," +
-      prices[54] +
-      "," +
-      prices[55] +
-      "," +
-      prices[56] +
-      "," +
-      prices[57] +
-      "," +
-      prices[58] +
-      "," +
-      prices[59] +
-      "," +
-      prices[60] +
-      "," +
-      prices[61] +
-      "," +
-      prices[62] +
-      "," +
-      prices[63] +
-      "," +
-      prices[64] +
-      "," +
-      prices[65] +
-      "," +
-      prices[66] +
-      "," +
-      prices[67] +
-      "," +
-      prices[68] +
-      "," +
-      prices[69] +
-      "," +
-      prices[70] +
-      "," +
-      prices[71] +
-      "," +
-      prices[72] +
-      "," +
-      prices[73] +
-      "," +
-      prices[74] +
-      "," +
-      prices[75] +
-      "," +
-      prices[76] +
-      "," +
-      prices[77] +
-      "," +
-      prices[78] +
-      "," +
-      prices[79] +
-      "," +
-      prices[70] +
-      "," +
-      prices[81] +
-      "," +
-      prices[82] +
-      "," +
-      prices[83] +
-      "," +
-      prices[84] +
-      "," +
-      prices[85] +
-      "," +
-      prices[86] +
-      "," +
-      prices[87] +
-      "," +
-      prices[88] +
-      "," +
-      prices[89] +
-      "," +
-      prices[90] +
-      "," +
-      prices[91] +
-      "," +
-      prices[92] +
-      "," +
-      prices[93] +
-      "," +
-      prices[94] +
-      "," +
-      prices[95] +
-      "," +
-      prices[96] +
-      "," +
-      prices[97] +
-      "," +
-      prices[98] +
-      "," +
-      prices[99] +
-      "," +
+      // "," +
+      // prices[7] +
+      // "," +
+      // prices[8] +
+      // "," +
+      // prices[9] +
+      // "," +
+      // prices[10] +
+      // "," +
+      // prices[11] +
+      // "," +
+      // prices[12] +
+      // "," +
+      // prices[13] +
+      // "," +
+      // prices[14] +
+      // "," +
+      // prices[15] +
+      // "," +
+      // prices[16] +
+      // "," +
+      // prices[17] +
+      // "," +
+      // prices[18] +
+      // "," +
+      // prices[19] +
+      // "," +
+      // prices[20] +
+      // "," +
+      // prices[21] +
+      // "," +
+      // prices[22] +
+      // "," +
+      // prices[23] +
+      // "," +
+      // prices[24] +
+      // "," +
+      // prices[25] +
+      // "," +
+      // prices[26] +
+      // "," +
+      // prices[27] +
+      // "," +
+      // prices[28] +
+      // "," +
+      // prices[29] +
+      // "," +
+      // prices[30] +
+      // "," +
+      // prices[31] +
+      // "," +
+      // prices[32] +
+      // "," +
+      // prices[33] +
+      // "," +
+      // prices[34] +
+      // "," +
+      // prices[35] +
+      // "," +
+      // prices[36] +
+      // "," +
+      // prices[37] +
+      // "," +
+      // prices[38] +
+      // "," +
+      // prices[39] +
+      // "," +
+      // prices[40] +
+      // "," +
+      // prices[41] +
+      // "," +
+      // prices[42] +
+      // "," +
+      // prices[43] +
+      // "," +
+      // prices[44] +
+      // "," +
+      // prices[45] +
+      // "," +
+      // prices[46] +
+      // "," +
+      // prices[47] +
+      // "," +
+      // prices[48] +
+      // "," +
+      // prices[49] +
+      // "," +
+      // prices[50] +
+      // "," +
+      // prices[51] +
+      // "," +
+      // prices[52] +
+      // "," +
+      // prices[53] +
+      // "," +
+      // prices[54] +
+      // "," +
+      // prices[55] +
+      // "," +
+      // prices[56] +
+      // "," +
+      // prices[57] +
+      // "," +
+      // prices[58] +
+      // "," +
+      // prices[59] +
+      // "," +
+      // prices[60] +
+      // "," +
+      // prices[61] +
+      // "," +
+      // prices[62] +
+      // "," +
+      // prices[63] +
+      // "," +
+      // prices[64] +
+      // "," +
+      // prices[65] +
+      // "," +
+      // prices[66] +
+      // "," +
+      // prices[67] +
+      // "," +
+      // prices[68] +
+      // "," +
+      // prices[69] +
+      // "," +
+      // prices[70] +
+      // "," +
+      // prices[71] +
+      // "," +
+      // prices[72] +
+      // "," +
+      // prices[73] +
+      // "," +
+      // prices[74] +
+      // "," +
+      // prices[75] +
+      // "," +
+      // prices[76] +
+      // "," +
+      // prices[77] +
+      // "," +
+      // prices[78] +
+      // "," +
+      // prices[79] +
+      // "," +
+      // prices[70] +
+      // "," +
+      // prices[81] +
+      // "," +
+      // prices[82] +
+      // "," +
+      // prices[83] +
+      // "," +
+      // prices[84] +
+      // "," +
+      // prices[85] +
+      // "," +
+      // prices[86] +
+      // "," +
+      // prices[87] +
+      // "," +
+      // prices[88] +
+      // "," +
+      // prices[89] +
+      // "," +
+      // prices[90] +
+      // "," +
+      // prices[91] +
+      // "," +
+      // prices[92] +
+      // "," +
+      // prices[93] +
+      // "," +
+      // prices[94] +
+      // "," +
+      // prices[95] +
+      // "," +
+      // prices[96] +
+      // "," +
+      // prices[97] +
+      // "," +
+      // prices[98] +
+      // "," +
+      // prices[99] +
+      // "," +
       "\r\n",
     function (err) {
       if (err) throw err;
