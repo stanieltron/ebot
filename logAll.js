@@ -18,6 +18,8 @@ const logAll = (
   finalAmount,
   minAmountOut_final,
   expectedProfit_final,
+  expectedProfit_final_0,
+  expectedProfit_final_1,
   spotTime,
   tokenAllowed,
   acceptable,
@@ -141,6 +143,10 @@ const logAll = (
           "," +
           "expectedProfit_final" +
           "," +
+          "expectedProfit_final_0" +
+          "," +
+          "expectedProfit_final_1" +
+          "," +
           "spotTime" +
           "," +
           "tokenAllowed" +
@@ -233,6 +239,10 @@ const logAll = (
       minAmountOut_final +
       "," +
       expectedProfit_final +
+      "," +
+      expectedProfit_final_0 +
+      "," +
+      expectedProfit_final_1 +
       "," +
       spotTime +
       "," +
