@@ -88,7 +88,7 @@ contract sender {
     function backUni(
         uint amountOutMin,
         address token
-    ) external discountCHI {
+    ) external {
         require((msg.sender == owner) || (msg.sender == trader));
         uint256 deadline = now;
         address[] memory path = new address[](2);
@@ -102,7 +102,7 @@ contract sender {
     function backSushi(
         uint amountOutMin,
         address token
-    ) external discountCHI {
+    ) external {
         require((msg.sender == owner) || (msg.sender == trader));
         uint256 deadline = now;
         address[] memory path = new address[](2);
