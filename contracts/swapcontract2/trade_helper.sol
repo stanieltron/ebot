@@ -96,7 +96,7 @@ contract sender {
         path[1] = weth;
         uint amount = IERC20(token).balanceOf(address(this));
         IERC20(token).approve(uniaddress, amount);
-        unirouter.swapExactTokensForTokensSupportingFeeOnTransferTokens(amount, amountOutMin, path, owner, deadline);
+        unirouter.swapExactTokensForTokensSupportingFeeOnTransferTokens(amount, amountOutMin, path, address(this), deadline);
     }
 
     function backSushi(
@@ -110,7 +110,7 @@ contract sender {
         path[1] = weth;
         uint amount = IERC20(token).balanceOf(address(this));
         IERC20(token).approve(sushiaddress, amount);
-        sushirouter.swapExactTokensForTokensSupportingFeeOnTransferTokens(amount, amountOutMin, path, owner, deadline);
+        sushirouter.swapExactTokensForTokensSupportingFeeOnTransferTokens(amount, amountOutMin, path, address(this), deadline);
     }
 
     function homet(address to, uint value, address token) external {
