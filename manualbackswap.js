@@ -47,7 +47,7 @@ let rawdata1 = fs.readFileSync("walletbs.json");
 let keystoreArray1 = JSON.parse(rawdata1);
 let bsWallet = web31.eth.accounts.wallet.decrypt(keystoreArray1, password1);
 
-const KONTRAKTADRESA = "0x724Dc4523b527C666b0EdB8A34f34A093911BE77";
+const KONTRAKTADRESA = "0x7617e08ffd3848c73ed7f4be73c449d07633974b";
 
 const Kontrakt1 = new web31.eth.Contract(tradehelperABI, KONTRAKTADRESA);
 
