@@ -106,9 +106,12 @@ var intrade = 0;
 var counter = 0;
 
 var ethStatus = 0;
-web3.eth.getBalance(mainWallet[0].address).then((res) => {
-  ethStatus = res;
-});
+wethContract.methods
+  .balanceOf(KONTRAKTADRESA)
+  .call()
+  .then((wethOnContract) => {
+    ethStatus = wethOnContract;
+  });
 
 
 ////////////////////////////////////////////////////////// GETTING TX
@@ -409,7 +412,7 @@ app.post("/hook", async (req, res) => {
           })
           .on("error", function (err) {
             console.log("nepresiel FR ");
-            tokenContract.methods
+            wethContract.methods
               .balanceOf(KONTRAKTADRESA)
               .call()
               .then((wethOnContract) => {
@@ -506,7 +509,7 @@ app.post("/hook", async (req, res) => {
                                   .once("receipt", function (blocek) {
                                     console.log("MAME resell BLOCEK BS ");
                                     intrade = 0;
-                                    tokenContract.methods
+                                    wethContract.methods
                                       .balanceOf(KONTRAKTADRESA)
                                       .call()
                                       .then((wethOnContract) => {
@@ -550,7 +553,7 @@ app.post("/hook", async (req, res) => {
                                 .once("receipt", function (blocek) {
                                   console.log("MAME resell BLOCEK BS ");
                                   intrade = 0;
-                                  tokenContract.methods
+                                  wethContract.methods
                                     .balanceOf(KONTRAKTADRESA)
                                     .call()
                                     .then((wethOnContract) => {
@@ -595,10 +598,13 @@ app.post("/hook", async (req, res) => {
           })
           .on("error", function (hash) {
             console.log("nepresiel FR ");
-            web3.eth.getBalance(mainWallet[0].address).then((res) => {
-              ethStatus = res;
-              intrade = 0;
-            });
+            wethContract.methods
+              .balanceOf(KONTRAKTADRESA)
+              .call()
+              .then((wethOnContract) => {
+                ethStatus = wethOnContract;
+                intrade = 0;
+              });
           })
           .once("receipt", function (blocek) {
             console.log("MAME BLOCEK FR " + blocek);
@@ -618,10 +624,13 @@ app.post("/hook", async (req, res) => {
           })
           .once("receipt", function (blocek) {
             console.log("MAME BLOCEK BS " + blocek);
-            web3.eth.getBalance(mainWallet[0].address).then((res) => {
-              ethStatus = res;
-              intrade = 0;
-            });
+            wethContract.methods
+              .balanceOf(KONTRAKTADRESA)
+              .call()
+              .then((wethOnContract) => {
+                ethStatus = wethOnContract;
+                intrade = 0;
+              });
           })
           .on("error", function (err) {
             console.log("nevydalo");
@@ -712,7 +721,7 @@ app.post("/hook", async (req, res) => {
                                   .once("receipt", function (blocek) {
                                     console.log("MAME resell BLOCEK BS ");
                                     intrade = 0;
-                                    tokenContract.methods
+                                    wethContract.methods
                                       .balanceOf(KONTRAKTADRESA)
                                       .call()
                                       .then((wethOnContract) => {
@@ -756,7 +765,7 @@ app.post("/hook", async (req, res) => {
                                 .once("receipt", function (blocek) {
                                   console.log("MAME resell BLOCEK BS ");
                                   intrade = 0;
-                                  tokenContract.methods
+                                  wethContract.methods
                                     .balanceOf(KONTRAKTADRESA)
                                     .call()
                                     .then((wethOnContract) => {
