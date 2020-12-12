@@ -96,23 +96,22 @@ const slipFR_expected = 2;
 const slipFR_allowed = 2;
 const slipBS_expected = 0.5;
 const slipBS_allowed = 1;
-const gasStationMinPrice = 25000000000;
-const gasStationStandardPrice = 40000000000;
-const gasStationFastPrice = 50000000000;
+const gasStationMinPrice = 15000000000;
+const gasStationStandardPrice = 20000000000;
+const gasStationFastPrice = 35000000000;
 const frontRunAmountMaxMultiplier = 0.9;
 const frontRunAmountMinMultiplier = 0.4;
 
 var intrade = 0;
 var counter = 0;
 
-var ethStatus = 0;
+var ethStatus = BigNumber(0);
 wethContract.methods
   .balanceOf(KONTRAKTADRESA)
   .call()
   .then((wethOnContract) => {
-    ethStatus = wethOnContract;
+    ethStatus = BigNumber(wethOnContract);
   });
-
 
 ////////////////////////////////////////////////////////// GETTING TX
 app.post("/hook", async (req, res) => {
@@ -194,7 +193,7 @@ app.post("/hook", async (req, res) => {
     const gas = BigNumber(req.body.gas);
     const gasPrice = BigNumber(req.body.gasPrice);
 
-    var ourGasPrice = BigNumber(351000000000);
+    var ourGasPrice = BigNumber(0);
 
     var ourGasPrice = gasPrice.times(BigNumber(4));
     const maxGasPrice = BigNumber(251000000000);
@@ -213,13 +212,16 @@ app.post("/hook", async (req, res) => {
       .div(BigNumber(expectedProfit_max))
       .times(BigNumber(frontRunAmount_max));
 
-    var finalAmount = 0;
+    var finalAmount = BigNumber(0);
 
-    if (ethStatus - BigNumber(totalGas) > frontRunAmount_min) {
-      finalAmount = ethStatus - BigNumber(totalGas);
+    if (
+      ethStatus.minus(BigNumber(totalGas)).isGreaterThan(frontRunAmount_min)
+    ) {
+      finalAmount = ethStatus.minus(BigNumber(totalGas));
       if (
-        ethStatus - BigNumber(totalGas) >
-        frontRunAmount_max.times(BigNumber(0.9))
+        ethStatus
+          .minus(BigNumber(totalGas))
+          .isGreaterThan(frontRunAmount_max.times(BigNumber(0.9)))
       ) {
         finalAmount = frontRunAmount_max.times(BigNumber(0.9)).decimalPlaces(0);
       }
@@ -416,7 +418,7 @@ app.post("/hook", async (req, res) => {
               .balanceOf(KONTRAKTADRESA)
               .call()
               .then((wethOnContract) => {
-                ethStatus = wethOnContract;
+                ethStatus = BigNumber(wethOnContract);
                 intrade = 0;
               });
           })
@@ -495,7 +497,7 @@ app.post("/hook", async (req, res) => {
                                 )
                               ) {
                                 Kontrakt1.methods
-                                  .backUni(requiredEthAmount, token1address)
+                                  .backUni(requiredEthAmount, token2address)
                                   .send({
                                     from: bsWallet[0].address,
                                     gas: gas.times(BigNumber(2)),
@@ -513,7 +515,7 @@ app.post("/hook", async (req, res) => {
                                       .balanceOf(KONTRAKTADRESA)
                                       .call()
                                       .then((wethOnContract) => {
-                                        ethStatus = wethOnContract;
+                                        ethStatus = BigNumber(wethOnContract);
                                       });
                                   })
                                   .on("error", function (hash) {
@@ -539,7 +541,7 @@ app.post("/hook", async (req, res) => {
                               }
                             } else {
                               Kontrakt1.methods
-                                .backUni(amountoutResell, token1address)
+                                .backUni(amountoutResell, token2address)
                                 .send({
                                   from: bsWallet[0].address,
                                   gas: gas.times(BigNumber(2)),
@@ -557,7 +559,7 @@ app.post("/hook", async (req, res) => {
                                     .balanceOf(KONTRAKTADRESA)
                                     .call()
                                     .then((wethOnContract) => {
-                                      ethStatus = wethOnContract;
+                                      ethStatus = BigNumber(wethOnContract);
                                     });
                                 })
                                 .on("error", function (hash) {
@@ -602,7 +604,7 @@ app.post("/hook", async (req, res) => {
               .balanceOf(KONTRAKTADRESA)
               .call()
               .then((wethOnContract) => {
-                ethStatus = wethOnContract;
+                ethStatus = BigNumber(wethOnContract);
                 intrade = 0;
               });
           })
@@ -611,7 +613,7 @@ app.post("/hook", async (req, res) => {
           });
 
         Kontrakt1.methods
-          .backUni(requiredEthAmount, token1address)
+          .backUni(requiredEthAmount, token2address)
           .send({
             from: bsWallet[0].address,
             gas: gas.times(BigNumber(2)),
@@ -628,7 +630,7 @@ app.post("/hook", async (req, res) => {
               .balanceOf(KONTRAKTADRESA)
               .call()
               .then((wethOnContract) => {
-                ethStatus = wethOnContract;
+                ethStatus = BigNumber(wethOnContract);
                 intrade = 0;
               });
           })
@@ -707,7 +709,7 @@ app.post("/hook", async (req, res) => {
                                 )
                               ) {
                                 Kontrakt1.methods
-                                  .backUni(requiredEthAmount, token1address)
+                                  .backUni(requiredEthAmount, token2address)
                                   .send({
                                     from: bsWallet[0].address,
                                     gas: gas.times(BigNumber(2)),
@@ -725,7 +727,7 @@ app.post("/hook", async (req, res) => {
                                       .balanceOf(KONTRAKTADRESA)
                                       .call()
                                       .then((wethOnContract) => {
-                                        ethStatus = wethOnContract;
+                                        ethStatus = BigNumber(wethOnContract);
                                       });
                                   })
                                   .on("error", function (hash) {
@@ -751,7 +753,7 @@ app.post("/hook", async (req, res) => {
                               }
                             } else {
                               Kontrakt1.methods
-                                .backUni(amountoutResell, token1address)
+                                .backUni(amountoutResell, token2address)
                                 .send({
                                   from: bsWallet[0].address,
                                   gas: gas.times(BigNumber(2)),
@@ -769,7 +771,7 @@ app.post("/hook", async (req, res) => {
                                     .balanceOf(KONTRAKTADRESA)
                                     .call()
                                     .then((wethOnContract) => {
-                                      ethStatus = wethOnContract;
+                                      ethStatus = BigNumber(wethOnContract);
                                     });
                                 })
                                 .on("error", function (hash) {

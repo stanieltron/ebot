@@ -263,7 +263,7 @@ export const amountOut = (amountIn, reserveIn, reserveOut, slip) => {
     .times(BigNumber(100).minus(BigNumber(slip)))
     .div(BigNumber(100))
     .decimalPlaces(0);
-  return amountOut_withSlip;
+  return BigNumber(amountOut_withSlip);
 };
 
 export const switchValue = (
