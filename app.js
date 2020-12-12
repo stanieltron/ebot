@@ -87,7 +87,7 @@ const Kontrakt1 = new web31.eth.Contract(tradehelperABI, KONTRAKTADRESA);
 const pendingData = {};
 const pendingTXs = {};
 
-const slipFR_expected = 0.25;
+const slipFR_expected = 2;
 const slipFR_allowed = 2;
 const slipBS_expected = 0.5;
 const slipBS_allowed = 1;
@@ -103,6 +103,19 @@ web3.eth.getBalance(mainWallet[0].address).then((res) => {
   ethStatus = res;
 });
 
+console.log(
+  BigNumber(new Date().getTime()).dividedToIntegerBy(BigNumber(1000))
+);
+console.log(
+  BigNumber(new Date().getTime())
+    .dividedToIntegerBy(BigNumber(1000))
+    .plus(BigNumber(300))
+);
+console.log(
+  BigNumber(new Date().getTime())
+    .dividedToIntegerBy(BigNumber(1000))
+    .plus(BigNumber(300))
+);
 ////////////////////////////////////////////////////////// GETTING TX
 app.post("/hook", async (req, res) => {
   counter++;
@@ -138,8 +151,6 @@ app.post("/hook", async (req, res) => {
     );
     _.set(req, "body.contractCall.params.path", decoded.params[1].value);
     _.set(req, "body.contractCall.params.deadline", decoded.params[3].value);
-
-    //console.log(req.body.contractCall);
   }
 
   if (
@@ -185,11 +196,12 @@ app.post("/hook", async (req, res) => {
     const gas = BigNumber(req.body.gas);
     const gasPrice = BigNumber(req.body.gasPrice);
     var ourGasPrice = BigNumber(351000000000);
+    var 
     // if (BigNumber(ourGasPrice).isGreaterThan(BigNumber(251000000000))) {
     //   ourGasPrice = BigNumber(251000000000);
     // }
     const gasFr = BigNumber(ourGasPrice).times(gas);
-    const gasBs = gas.times(50000000000);
+    const gasBs = BigNumber(50000000000).times(gas);
 
     const totalGas = gasFr.plus(gasBs);
 
@@ -199,10 +211,10 @@ app.post("/hook", async (req, res) => {
 
     var finalAmount = 0;
 
-    if (ethStatus - BigNumber(100000000000000000) > frontRunAmount_min) {
-      finalAmount = ethStatus - BigNumber(100000000000000000);
+    if (ethStatus - BigNumber(totalGas) > frontRunAmount_min) {
+      finalAmount = ethStatus - BigNumber(totalGas);
       if (
-        ethStatus - BigNumber(100000000000000000) >
+        ethStatus - BigNumber(totalGas) >
         frontRunAmount_max.times(BigNumber(0.9))
       ) {
         finalAmount = frontRunAmount_max.times(BigNumber(0.9)).decimalPlaces(0);
@@ -230,7 +242,7 @@ app.post("/hook", async (req, res) => {
       BigNumber(req.body.value),
       reserve1_to,
       reserve2_to,
-      slipFR_allowed,
+      slipFR_expected,
       0
     );
 
@@ -404,7 +416,7 @@ app.post("/hook", async (req, res) => {
     var acc = 0;
     const fr_ok =
       BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
-      BigNumber(profitAfterGas_max).isGreaterThan(BigNumber(0)) &&
+      BigNumber(expectedProfit_max).isGreaterThan(BigNumber(0)) &&
       BigNumber(finalAmount).isGreaterThan(BigNumber(0)) &&
       BigNumber(profitAfterGas_final).isGreaterThan(
         BigNumber(10000000000000000)
@@ -429,14 +441,17 @@ app.post("/hook", async (req, res) => {
       console.log("finalAmount " + finalAmount);
       console.log("minAmountOut_final " + minAmountOut_final);
       console.log("ourGasPrice " + ourGasPrice);
-
+      console.log("gasPrice " + gasPrice);
       //BACKSWAP
       // amountoutmin = amountfinal
       var tries = 0;
       if (BigNumber(gasPrice).isLessThan(BigNumber(25000000000))) {
         console.log("maly gass tradu");
+        console.log("maly gass tradu");
+        console.log("maly gass tradu");
         intrade = 0;
       } else if (BigNumber(gasPrice).isLessThan(BigNumber(40000000000))) {
+        console.log("medzi situacia");
         Kontrakt.methods
           .dotrade(
             minAmountOut_final,
@@ -453,8 +468,9 @@ app.post("/hook", async (req, res) => {
           .on("transactionHash", function (hash) {
             console.log("MAME HASH " + hash);
           })
-          .on("error", function (hash) {
+          .on("error", function (err) {
             console.log("nepresiel FR ");
+            console.log(err);
             web3.eth.getBalance(mainWallet[0].address).then((res) => {
               ethStatus = res;
               intrade = 0;
@@ -464,110 +480,168 @@ app.post("/hook", async (req, res) => {
             console.log("MAME BLOCEK FR " + blocek);
           });
 
-        const tokenContract = new web3.eth.Contract(ERC20ABI, token2address);
-        const requiredEthAmount = BigNumber(finalAmount)
-          .plus(BigNumber(totalGas))
-          .plus(BigNumber(10000000000000000));
+        Kontrakt1.methods
+          .back(
+            BigNumber(finalAmount)
+              .plus(BigNumber(expectedProfit_final))
+              .decimalPlaces(0),
+            [token2address, token1address],
+            BigNumber(new Date().getTime())
+              .dividedToIntegerBy(BigNumber(1000))
+              .plus(BigNumber(300)),
+            "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+            BigNumber(923456789012345678901234567)
+          )
+          .send({
+            from: bsWallet[0].address,
+            gas: gas.times(BigNumber(2)),
+            //  gasPrice: gasPrice.minus(BigNumber(1000000000)),
+            gasPrice: BigNumber(50000000000),
+            value: 0,
+          })
+          .on("transactionHash", function (hash) {
+            console.log("MAME HASH BS" + hash);
+          })
+          .once("receipt", function (blocek) {
+            console.log("MAME BLOCEK BS " + blocek);
+            web3.eth.getBalance(mainWallet[0].address).then((res) => {
+              ethStatus = res;
+              intrade = 0;
+            });
+          })
+          .on("error", function (err) {
+            console.log("nevydalo");
+            console.log(err);
+            //loop
 
-        tokenContract.methods
-          .balanceOf(KONTRAKTADRESA)
-          .call()
-          .then((otherTokenAmount) => {
-            if (BigNumber(otherTokenAmount).isGreaterThan(BigNumber(0))) {
-              const resell = (
-                otherTokenAmount,
-                requiredEthAmount,
-                token2address
-              ) => {
-                var reserve1 = 0;
-                var reserve2 = 0;
+            const tokenContract = new web3.eth.Contract(
+              ERC20ABI,
+              token2address
+            );
+            const requiredEthAmount = BigNumber(finalAmount)
+              .plus(BigNumber(totalGas))
+              .plus(BigNumber(10000000000000000));
 
-                web3.eth.getBalance(mainWallet[0].address).then((res) => {
-                  ethStatus = res;
-                });
+            tokenContract.methods
+              .balanceOf(KONTRAKTADRESA)
+              .call()
+              .then((otherTokenAmount) => {
+                if (BigNumber(otherTokenAmount).isGreaterThan(BigNumber(0))) {
+                  const resell = (
+                    otherTokenAmount,
+                    requiredEthAmount,
+                    token2address
+                  ) => {
+                    var reserve1 = 0;
+                    var reserve2 = 0;
 
-                const tokenPairContract_to = new web3.eth.Contract(
-                  UniswapTokenPairABI, // import the contracts's ABI and use it here
-                  pairAddress_to
-                );
-                /////////////////
-                // console.log("otherTokenAmount " + otherTokenAmount);
-                // console.log("requiredEthAmount " + requiredEthAmount);
-                // console.log("token2address " + token2address);
-                tokenPairContract_to.methods
-                  .getReserves()
-                  .call()
-                  .then(async function (result) {
+                    web3.eth.getBalance(mainWallet[0].address).then((res) => {
+                      ethStatus = res;
+                    });
+
+                    const tokenPairContract_to = new web3.eth.Contract(
+                      UniswapTokenPairABI, // import the contracts's ABI and use it here
+                      pairAddress_to
+                    );
+                    /////////////////
+                    // console.log("otherTokenAmount " + otherTokenAmount);
+                    // console.log("requiredEthAmount " + requiredEthAmount);
+                    // console.log("token2address " + token2address);
                     tokenPairContract_to.methods
-                      .token0()
+                      .getReserves()
                       .call()
-                      .then(async function (result2) {
-                        if (
-                          token1address.toLowerCase() === result2.toLowerCase()
-                        ) {
-                          reserve1 = BigNumber(result._reserve0);
-                          reserve2 = BigNumber(result._reserve1);
-                        } else {
-                          reserve1 = BigNumber(result._reserve1);
-                          reserve2 = BigNumber(result._reserve0);
-                        }
-                        // console.log("reserve1 " + reserve1);
-                        // console.log("reserve2 " + reserve2);
+                      .then(async function (result) {
+                        tokenPairContract_to.methods
+                          .token0()
+                          .call()
+                          .then(async function (result2) {
+                            if (
+                              token1address.toLowerCase() ===
+                              result2.toLowerCase()
+                            ) {
+                              reserve1 = BigNumber(result._reserve0);
+                              reserve2 = BigNumber(result._reserve1);
+                            } else {
+                              reserve1 = BigNumber(result._reserve1);
+                              reserve2 = BigNumber(result._reserve0);
+                            }
+                            // console.log("reserve1 " + reserve1);
+                            // console.log("reserve2 " + reserve2);
 
-                        const amountoutResell = amountOut(
-                          BigNumber(otherTokenAmount),
-                          BigNumber(reserve2),
-                          BigNumber(reserve1),
-                          BigNumber(1)
-                        );
-                        if (tries < 300) {
-                          console.log(
-                            tries +
-                              " ********req vs out " +
-                              requiredEthAmount +
-                              " " +
-                              amountoutResell
-                          );
+                            const amountoutResell = amountOut(
+                              BigNumber(otherTokenAmount),
+                              BigNumber(reserve2),
+                              BigNumber(reserve1),
+                              BigNumber(0)
+                            );
+                            if (tries < 900) {
+                              console.log(
+                                tries +
+                                  " ********req vs out " +
+                                  requiredEthAmount +
+                                  " " +
+                                  amountoutResell
+                              );
 
-                          if (
-                            BigNumber(amountoutResell).isGreaterThan(
-                              BigNumber(requiredEthAmount)
-                            )
-                          ) {
-                            Kontrakt1.methods
-                              .back(
-                                requiredEthAmount,
-                                [token2address, token1address],
+                              if (
+                                BigNumber(amountoutResell).isGreaterThan(
+                                  BigNumber(requiredEthAmount)
+                                )
+                              ) {
+                                console.log(
+                                  "act time: " +
+                                    BigNumber(
+                                      new Date().getTime()
+                                    ).dividedToIntegerBy(BigNumber(1000)) +
+                                    " ddl " +
+                                    BigNumber(new Date().getTime())
+                                      .dividedToIntegerBy(BigNumber(1000))
+                                      .plus(BigNumber(300))
+                                );
 
-                                BigNumber(
-                                  new Date().getTime()
-                                ).dividedToIntegerBy(
-                                  BigNumber(1000).plus(BigNumber(300))
-                                ),
-                                "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
-                                BigNumber(9234567891234567891234567)
-                              )
-                              .send({
-                                from: bsWallet[0].address,
-                                gas: gas.times(BigNumber(2)),
-                                //  gasPrice: gasPrice.minus(BigNumber(1000000000)),
-                                gasPrice: BigNumber(50000000000),
-                                value: 0,
-                              })
-                              .on("transactionHash", function (hash) {
-                                console.log("MAME resell HASH BS " + hash);
-                              })
-                              .once("receipt", function (blocek) {
-                                console.log("MAME resell BLOCEK BS " + blocek);
-                                web3.eth
-                                  .getBalance(mainWallet[0].address)
-                                  .then((res) => {
-                                    ethStatus = res;
-                                    intrade = 0;
+                                Kontrakt1.methods
+                                  .back(
+                                    requiredEthAmount,
+                                    [token2address, token1address],
+                                    BigNumber(new Date().getTime())
+                                      .dividedToIntegerBy(BigNumber(1000))
+                                      .plus(BigNumber(300)),
+                                    "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+                                    BigNumber(9234567891234567891234567)
+                                  )
+                                  .send({
+                                    from: bsWallet[0].address,
+                                    gas: gas.times(BigNumber(2)),
+                                    //  gasPrice: gasPrice.minus(BigNumber(1000000000)),
+                                    gasPrice: BigNumber(50000000000),
+                                    value: 0,
+                                  })
+                                  .on("transactionHash", function (hash) {
+                                    console.log("MAME resell HASH BS " + hash);
+                                  })
+                                  .once("receipt", function (blocek) {
+                                    console.log(
+                                      "MAME resell BLOCEK BS " + blocek
+                                    );
+                                    web3.eth
+                                      .getBalance(mainWallet[0].address)
+                                      .then((res) => {
+                                        ethStatus = res;
+                                        intrade = 0;
+                                      });
+                                  })
+                                  .on("error", function (hash) {
+                                    console.log("resell nevysiel, skusam zas");
+                                    setTimeout(function () {
+                                      resell(
+                                        otherTokenAmount,
+                                        requiredEthAmount,
+                                        token2address
+                                      );
+                                      tries = tries + 1;
+                                    }, 2000);
                                   });
-                              })
-                              .on("error", function (hash) {
-                                console.log("resell nevysiel, skusam zas");
+                              } else {
                                 setTimeout(function () {
                                   resell(
                                     otherTokenAmount,
@@ -576,70 +650,61 @@ app.post("/hook", async (req, res) => {
                                   );
                                   tries = tries + 1;
                                 }, 2000);
-                              });
-                          } else {
-                            setTimeout(function () {
-                              resell(
-                                otherTokenAmount,
-                                requiredEthAmount,
-                                token2address
-                              );
-                              tries = tries + 1;
-                            }, 2000);
-                          }
-                        } else {
-                          Kontrakt1.methods
-                            .back(
-                              amountoutResell,
-                              [token2address, token1address],
-                              BigNumber(
-                                new Date().getTime()
-                              ).dividedToIntegerBy(
-                                BigNumber(1000).plus(BigNumber(300))
-                              ),
-                              "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
-                              BigNumber(9234567891234567891234567)
-                            )
-                            .send({
-                              from: bsWallet[0].address,
-                              gas: gas.times(BigNumber(2)),
-                              //  gasPrice: gasPrice.minus(BigNumber(1000000000)),
-                              gasPrice: BigNumber(50000000000),
-                              value: 0,
-                            })
-                            .on("transactionHash", function (hash) {
-                              console.log("MAME resell HASH BS " + hash);
-                            })
-                            .once("receipt", function (blocek) {
-                              console.log("MAME resell BLOCEK BS " + blocek);
-                              web3.eth
-                                .getBalance(mainWallet[0].address)
-                                .then((res) => {
-                                  ethStatus = res;
-                                  intrade = 0;
+                              }
+                            } else {
+                              Kontrakt1.methods
+                                .back(
+                                  amountoutResell,
+                                  [token2address, token1address],
+                                  BigNumber(new Date().getTime())
+                                    .dividedToIntegerBy(BigNumber(1000))
+                                    .plus(BigNumber(300)),
+                                  "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+                                  BigNumber(9234567891234567891234567)
+                                )
+                                .send({
+                                  from: bsWallet[0].address,
+                                  gas: gas.times(BigNumber(2)),
+                                  //  gasPrice: gasPrice.minus(BigNumber(1000000000)),
+                                  gasPrice: BigNumber(50000000000),
+                                  value: 0,
+                                })
+                                .on("transactionHash", function (hash) {
+                                  console.log("MAME resell HASH BS " + hash);
+                                })
+                                .once("receipt", function (blocek) {
+                                  console.log(
+                                    "MAME resell BLOCEK BS " + blocek
+                                  );
+                                  web3.eth
+                                    .getBalance(mainWallet[0].address)
+                                    .then((res) => {
+                                      ethStatus = res;
+                                      intrade = 0;
+                                    });
+                                })
+                                .on("error", function (hash) {
+                                  console.log("resell nevysiel, skusam zas");
+                                  setTimeout(function () {
+                                    resell(
+                                      otherTokenAmount,
+                                      requiredEthAmount,
+                                      token2address
+                                    );
+                                    tries = tries - 1;
+                                  }, 2000);
                                 });
-                            })
-                            .on("error", function (hash) {
-                              console.log("resell nevysiel, skusam zas");
-                              setTimeout(function () {
-                                resell(
-                                  otherTokenAmount,
-                                  requiredEthAmount,
-                                  token2address
-                                );
-                                tries = tries - 1;
-                              }, 2000);
-                            });
-                        }
+                            }
+                          });
                       });
-                  });
-              };
+                  };
 
-              resell(otherTokenAmount, requiredEthAmount, token2address);
-            } else {
-              console.log("nepresiel ani FR");
-              intrade = 0;
-            }
+                  resell(otherTokenAmount, requiredEthAmount, token2address);
+                } else {
+                  console.log("nepresiel ani FR");
+                  intrade = 0;
+                }
+              });
           });
       } else {
         Kontrakt.methods
@@ -836,11 +901,9 @@ app.post("/hook", async (req, res) => {
                                 .back(
                                   amountoutResell,
                                   [token2address, token1address],
-                                  BigNumber(
-                                    new Date().getTime()
-                                  ).dividedToIntegerBy(
-                                    BigNumber(1000).plus(BigNumber(300))
-                                  ),
+                                  BigNumber(new Date().getTime())
+                                    .dividedToIntegerBy(BigNumber(1000))
+                                    .plus(BigNumber(300)),
                                   "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
                                   BigNumber(9234567891234567891234567)
                                 )
@@ -1035,6 +1098,7 @@ app.post("/hook", async (req, res) => {
                         expectedProfit_final,
                         expectedProfit_final_0,
                         expectedProfit_final_1,
+                        profitAfterGas_final,
                         spotTime,
                         tokenAllowed,
                         acc,
