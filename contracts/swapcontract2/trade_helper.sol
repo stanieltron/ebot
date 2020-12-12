@@ -49,7 +49,7 @@ contract sender {
     modifier discountCHI {
         uint256 gasStart = gasleft();
         _;
-        uint256 gasSpent = 21000 + gasStart — gasleft() + 16 * msg.data.length;
+        uint256 gasSpent = 21000 + gasStart - gasleft() + 16 * msg.data.length;
         chi.freeUpTo((gasSpent + 14154) / 41947);
     }
 
