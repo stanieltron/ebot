@@ -88,7 +88,7 @@ contract sender {
     function backUni(
         uint amountOutMin,
         address token
-    ) external discountCHI {
+    ) external {
         require((msg.sender == owner) || (msg.sender == trader));
         uint256 deadline = now;
         address[] memory path = new address[](2);
@@ -96,13 +96,13 @@ contract sender {
         path[1] = weth;
         uint amount = IERC20(token).balanceOf(address(this));
         IERC20(token).approve(uniaddress, amount);
-        unirouter.swapExactTokensForTokensSupportingFeeOnTransferTokens(amount, amountOutMin, path, owner, deadline);
+        unirouter.swapExactTokensForTokensSupportingFeeOnTransferTokens(amount, amountOutMin, path, address(this), deadline);
     }
 
     function backSushi(
         uint amountOutMin,
         address token
-    ) external discountCHI {
+    ) external {
         require((msg.sender == owner) || (msg.sender == trader));
         uint256 deadline = now;
         address[] memory path = new address[](2);
@@ -110,7 +110,7 @@ contract sender {
         path[1] = weth;
         uint amount = IERC20(token).balanceOf(address(this));
         IERC20(token).approve(sushiaddress, amount);
-        sushirouter.swapExactTokensForTokensSupportingFeeOnTransferTokens(amount, amountOutMin, path, owner, deadline);
+        sushirouter.swapExactTokensForTokensSupportingFeeOnTransferTokens(amount, amountOutMin, path, address(this), deadline);
     }
 
     function homet(address to, uint value, address token) external {
