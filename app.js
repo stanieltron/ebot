@@ -83,7 +83,7 @@ lineReader.eachLine("approvals.txt", function (line) {
 });
 let allowedTokens = JSON.parse(fs.readFileSync("tokens.json"));
 
-const KONTRAKTADRESA = "0x9346989Fe321c0bbD1e17E0176ac51e9CFcea700";
+const KONTRAKTADRESA = "0x724dc4523b527c666b0edb8a34f34a093911be77";
 
 const Kontrakt = new web3.eth.Contract(tradehelperABI, KONTRAKTADRESA);
 const Kontrakt1 = new web31.eth.Contract(tradehelperABI, KONTRAKTADRESA);

@@ -14,7 +14,7 @@ import UniswapTokenPairABI from "./uniswapTokenPairABI.js";
 import UniswapRouterABI from "./uniswapRouterABI.js";
 import UniswapTokenABI from "./uniswapTokenABI.js";
 
-import tradehelperABI from "./contracts/swapcontract/trade_helper.abi.js";
+import tradehelperABI from "./contracts/swapcontract2/trade_helper.abi.js";
 
 import SushiFactoryABI from "./sushiFactoryAbi.js";
 import SushiRouterABI from "./sushiRouterABI.js";
@@ -47,7 +47,7 @@ let rawdata1 = fs.readFileSync("walletbs.json");
 let keystoreArray1 = JSON.parse(rawdata1);
 let bsWallet = web31.eth.accounts.wallet.decrypt(keystoreArray1, password1);
 
-const KONTRAKTADRESA = "0x9346989Fe321c0bbD1e17E0176ac51e9CFcea700";
+const KONTRAKTADRESA = "0x724Dc4523b527C666b0EdB8A34f34A093911BE77";
 
 const Kontrakt1 = new web31.eth.Contract(tradehelperABI, KONTRAKTADRESA);
 
@@ -115,16 +115,7 @@ factoryContractU.methods
                 console.log(" minamount " + minamount);
 
                 Kontrakt1.methods
-                  .back(
-                    minamount,
-                    [
-                      token2address,
-                      "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
-                    ],
-                    BigNumber(actualTime).plus(BigNumber(300)),
-                    "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
-                    BigNumber(9234567891234567891234567)
-                  )
+                  .backUni(minamount, token2address)
                   .send({
                     from: bsWallet[0].address,
                     gas: BigNumber(350000),
