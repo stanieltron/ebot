@@ -2,8 +2,9 @@ import fs from "fs";
 
 const logAll = (
   req,
-  token1symbol,
-  token2symbol,
+  token1,
+  token2,
+  pairAddress_to,
   reserve1_from_pending,
   reserve2_from_pending,
   reserve1_to_pending,
@@ -23,7 +24,7 @@ const logAll = (
   profitAfterGas_final,
   spotTime,
   tokenAllowed,
-  acceptable,
+  acc,
   prices
 ) => {
   const status = req.body.status ? req.body.status : "";
@@ -112,9 +113,11 @@ const logAll = (
           "," +
           "" +
           "," +
-          "token1symbol" +
+          "token1" +
           "," +
-          "token2symbol" +
+          "token2" +
+          "," +
+          "pairAddress_to" +
           "," +
           "reserve1_from_pending" +
           "," +
@@ -154,7 +157,9 @@ const logAll = (
           "," +
           "tokenAllowed" +
           "," +
-          "acceptable" +
+          "acc" +
+          "," +
+          "prices" +
           "," +
           "\r\n",
 
@@ -211,9 +216,11 @@ const logAll = (
       deadline +
       "," +
       "" +
-      token1symbol +
+      token1 +
       "," +
-      token2symbol +
+      token2 +
+      "," +
+      pairAddress_to +
       "," +
       reserve1_from_pending +
       "," +
@@ -253,7 +260,7 @@ const logAll = (
       "," +
       tokenAllowed +
       "," +
-      acceptable +
+      acc +
       "," +
       prices[0] +
       "," +
