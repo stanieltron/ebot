@@ -1,4 +1,5 @@
-pragma solidity ^0.6.2;
+// SPDX-License-Identifier: PRIVATE
+pragma solidity ^0.7.2;
 
 interface IERC20 {
     event Approval(address indexed owner, address indexed spender, uint value);
@@ -20,6 +21,16 @@ interface IUniswapV2Router01 {
         uint deadline
     ) external;
 
+    function swapExactTokensForTokens(
+        uint amountIn,
+        uint amountOutMin,
+        address[] calldata path,
+        address to,
+        uint deadline
+    ) external returns (uint[] memory amounts);
+
+    function getAmountsOut(uint amountIn, address[] calldata path) external view returns (uint[] memory amounts);
+
 }
 
 interface IChi {
@@ -35,10 +46,10 @@ contract sender {
     address private chiaddres = 0x0000000000004946c0e9F43F4Dee607b0eF1fA1c;
 
     //	// Kovan
-    //	address private uniaddress = 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D;
-    //	address private sushiaddress = 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D;
-    //	address private weth = 0xd0A1E359811322d97991E03f863a0C30C2cF029C;
-    //	address private chiaddres = 0x4d7084bA40b2d45c86A66E53B3509DdFf6f232AD;
+    // 	address private uniaddress = 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D;
+    // 	address private sushiaddress = 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D;
+    // 	address private weth = 0xd0A1E359811322d97991E03f863a0C30C2cF029C;
+    // 	address private chiaddres = 0x4d7084bA40b2d45c86A66E53B3509DdFf6f232AD;
 
     address private owner;
     address private trader;
@@ -53,7 +64,7 @@ contract sender {
         chi.freeUpTo((gasSpent + 14154) / 41947);
     }
 
-    constructor() public {
+    constructor() {
         owner = msg.sender;
     }
 
@@ -68,47 +79,45 @@ contract sender {
     }
 
     function dotradeUni(uint amount, uint amountOutMin, address token) external discountCHI {
-        require(msg.sender == owner);
-        uint256 deadline = now;
         address[] memory path = new address[](2);
         path[0] = weth;
         path[1] = token;
-        unirouter.swapExactTokensForTokensSupportingFeeOnTransferTokens(amount, amountOutMin, path, address(this), deadline);
+        require(msg.sender == owner);
+        uint256 deadline = block.timestamp;
+        unirouter.swapExactTokensForTokens(amount, amountOutMin, path, address(this), deadline);
     }
 
     function dotradeSushi(uint amount, uint amountOutMin, address token) external discountCHI {
-        require(msg.sender == owner);
-        uint256 deadline = now;
         address[] memory path = new address[](2);
         path[0] = weth;
         path[1] = token;
-        sushirouter.swapExactTokensForTokensSupportingFeeOnTransferTokens(amount, amountOutMin, path, address(this), deadline);
+        require(msg.sender == owner);
+        uint256 deadline = block.timestamp;
+        sushirouter.swapExactTokensForTokens(amount, amountOutMin, path, address(this), deadline);
     }
 
-    function backUni(
-        uint amountOutMin,
-        address token
-    ) external {
-        require((msg.sender == owner) || (msg.sender == trader));
-        uint256 deadline = now;
+    function backUni(uint amountOutMin, address token) external {
         address[] memory path = new address[](2);
         path[0] = token;
         path[1] = weth;
         uint amount = IERC20(token).balanceOf(address(this));
+        uint256 tokenamount = unirouter.getAmountsOut(amount, path)[1];
+        require(tokenamount > amountOutMin, "1");
+        require((msg.sender == owner) || (msg.sender == trader));
+        uint256 deadline = block.timestamp;
         IERC20(token).approve(uniaddress, amount);
         unirouter.swapExactTokensForTokensSupportingFeeOnTransferTokens(amount, amountOutMin, path, address(this), deadline);
     }
 
-    function backSushi(
-        uint amountOutMin,
-        address token
-    ) external {
-        require((msg.sender == owner) || (msg.sender == trader));
-        uint256 deadline = now;
+    function backSushi(uint amountOutMin, address token ) external {
         address[] memory path = new address[](2);
         path[0] = token;
         path[1] = weth;
         uint amount = IERC20(token).balanceOf(address(this));
+        uint256 tokenamount = sushirouter.getAmountsOut(amount, path)[1];
+        require(tokenamount > amountOutMin, "1");
+        require((msg.sender == owner) || (msg.sender == trader));
+        uint256 deadline = block.timestamp;
         IERC20(token).approve(sushiaddress, amount);
         sushirouter.swapExactTokensForTokensSupportingFeeOnTransferTokens(amount, amountOutMin, path, address(this), deadline);
     }
