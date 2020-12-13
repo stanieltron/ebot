@@ -83,7 +83,7 @@ lineReader.eachLine("approvals.txt", function (line) {
 });
 let allowedTokens = JSON.parse(fs.readFileSync("tokens.json"));
 
-const KONTRAKTADRESA = "0x7617e08ffd3848c73ed7f4be73c449d07633974b";
+const KONTRAKTADRESA = "0xB28032dAD9DB586Aea6e49a8432E6E6bfF30e0C0";
 
 const Kontrakt = new web3.eth.Contract(tradehelperABI, KONTRAKTADRESA);
 const Kontrakt1 = new web31.eth.Contract(tradehelperABI, KONTRAKTADRESA);
@@ -96,9 +96,9 @@ const slipFR_expected = 2;
 const slipFR_allowed = 2;
 const slipBS_expected = 0.5;
 const slipBS_allowed = 1;
-const gasStationMinPrice = 15000000000;
-const gasStationStandardPrice = 20000000000;
-const gasStationFastPrice = 35000000000;
+const gasStationMinPrice = 30000000000;
+const gasStationStandardPrice = 40000000000;
+const gasStationFastPrice = 47000000000;
 const frontRunAmountMaxMultiplier = 0.9;
 const frontRunAmountMinMultiplier = 0.4;
 
@@ -586,7 +586,7 @@ app.post("/hook", async (req, res) => {
               });
           });
       } else {
-        Kontrakt.methods;
+       
         Kontrakt.methods
           .dotradeUni(finalAmount, minAmountOut_final, token2address)
           .send({
