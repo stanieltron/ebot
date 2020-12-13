@@ -22,6 +22,7 @@ import SushiRouterABI from "./sushiRouterABI.js";
 
 import ERC20ABI from "./ERC20ABI.js";
 import BigNumber from "bignumber.js";
+import request  from "request";
 
 import {
   getReserves,
@@ -929,3 +930,21 @@ console.log("letsgo");
 console.log("");
 // Start express on the defined port
 app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
+
+const getPrices = async () => {
+  request('https://ethgasstation.info/api/ethgasAPI.json?api-key=84b98250bfde474aa13a4b54faf73d21352c33d8885980b66b29f16f1f0f', (err, res, body) => {
+    if (err) { return console.log(err); }
+    let bodyJson = JSON.parse(body);
+    console.log("============= New gas has arrived! =============");
+    console.log("Man grade " + bodyJson.fastest + " Gwei");
+    console.log("Regular " + bodyJson.fast + " Gwei");
+    const lowest = (bodyJson.safeLow + bodyJson.average) / 2
+    console.log("Pussy grade " + lowest + " Gwei");
+    console.log("========== Continue trading for bagger =========");
+  });
+  setTimeout(() => {
+    getPrices()
+  }, 60000)
+}
+
+getPrices()
