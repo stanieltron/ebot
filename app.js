@@ -97,10 +97,10 @@ const slipFR_expected = 2;
 const slipFR_allowed = 2;
 const slipBS_expected = 0.5;
 const slipBS_allowed = 1;
-const gasStationStandardPrice = BigNumber(35000000000); 
-const gasStationFastPrice = BigNumber(52000000000);
-const gasStationTraderPrice = BigNumber(60000000000);
-const maxGasPrice = BigNumber(501000000000);
+var gasStationStandardPrice = BigNumber(35000000000);
+var gasStationFastPrice = BigNumber(52000000000);
+var gasStationTraderPrice = BigNumber(60000000000);
+var maxGasPrice = BigNumber(501000000000);
 const frontRunAmountMaxMultiplier = 0.9;
 const frontRunAmountMinMultiplier = 0.4;
 
@@ -940,11 +940,19 @@ const getPrices = async () => {
   request('https://ethgasstation.info/api/ethgasAPI.json?api-key=84b98250bfde474aa13a4b54faf73d21352c33d8885980b66b29f16f1f0f', (err, res, body) => {
     if (err) { return console.log(err); }
     let bodyJson = JSON.parse(body);
+    const fastest = bodyJson.fastest / 10;
+    const fast = bodyJson.fast / 10;
+    const lowest = (bodyJson.safeLow + bodyJson.average) / 20;
+    const max = fast * 8;
     console.log("============= New gas has arrived! =============");
-    console.log("Man grade " + bodyJson.fastest + " Gwei");
-    console.log("Regular " + bodyJson.fast + " Gwei");
-    const lowest = (bodyJson.safeLow + bodyJson.average) / 2
+    console.log("Man grade " + fastest + " Gwei");
+    console.log("Regular grade " + fast + " Gwei");
     console.log("Pussy grade " + lowest + " Gwei");
+    console.log("Max for frontrun " + max + " Gwei");
+    gasStationStandardPrice = BigNumber(lowest);
+    gasStationFastPrice = BigNumber(fast);
+    gasStationTraderPrice = BigNumber(fastest);
+    maxGasPrice = BigNumber(max);
     console.log("========== Continue trading for bagger =========");
   });
   setTimeout(() => {
