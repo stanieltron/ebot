@@ -97,9 +97,10 @@ const slipFR_expected = 2;
 const slipFR_allowed = 2;
 const slipBS_expected = 0.5;
 const slipBS_allowed = 1;
-const gasStationMinPrice = 30000000000;
-const gasStationStandardPrice = 40000000000;
-const gasStationFastPrice = 47000000000;
+const gasStationStandardPrice = BigNumber(35000000000); 
+const gasStationFastPrice = BigNumber(52000000000);
+const gasStationTraderPrice = BigNumber(60000000000);
+const maxGasPrice = BigNumber(501000000000);
 const frontRunAmountMaxMultiplier = 0.9;
 const frontRunAmountMinMultiplier = 0.4;
 
@@ -197,7 +198,7 @@ app.post("/hook", async (req, res) => {
     var ourGasPrice = BigNumber(0);
 
     var ourGasPrice = gasPrice.times(BigNumber(4));
-    const maxGasPrice = BigNumber(251000000000);
+
     if (BigNumber(ourGasPrice).isGreaterThan(maxGasPrice)) {
       ourGasPrice = BigNumber(maxGasPrice);
     }
@@ -393,13 +394,13 @@ app.post("/hook", async (req, res) => {
       // amountoutmin = amountfinal
       var tries = 0;
 
-      if (BigNumber(gasPrice).isLessThan(BigNumber(gasStationMinPrice))) {
+      if (BigNumber(gasPrice).isLessThan(BigNumber(gasStationStandardPrice))) {
         console.log("maly gass tradu");
         console.log("maly gass tradu");
         console.log("maly gass tradu");
         intrade = 0;
       } else if (
-        BigNumber(gasPrice).isLessThan(BigNumber(gasStationStandardPrice))
+        BigNumber(gasPrice).isLessThan(BigNumber(gasStationFastPrice))
       ) {
         console.log("medzi situacia");
         Kontrakt.methods
@@ -503,7 +504,7 @@ app.post("/hook", async (req, res) => {
                                     from: bsWallet[0].address,
                                     gas: gas.times(BigNumber(2)),
 
-                                    gasPrice: BigNumber(gasStationFastPrice),
+                                    gasPrice: BigNumber(gasStationTraderPrice),
                                     value: 0,
                                   })
                                   .on("transactionHash", function (hash) {
@@ -547,7 +548,7 @@ app.post("/hook", async (req, res) => {
                                   from: bsWallet[0].address,
                                   gas: gas.times(BigNumber(2)),
                                   //  gasPrice: gasPrice.minus(BigNumber(1000000000)),
-                                  gasPrice: BigNumber(gasStationFastPrice),
+                                  gasPrice: BigNumber(gasStationTraderPrice),
                                   value: 0,
                                 })
                                 .on("transactionHash", function (hash) {
@@ -587,7 +588,6 @@ app.post("/hook", async (req, res) => {
               });
           });
       } else {
-       
         Kontrakt.methods
           .dotradeUni(finalAmount, minAmountOut_final, token2address)
           .send({
@@ -614,7 +614,12 @@ app.post("/hook", async (req, res) => {
           });
 
         Kontrakt1.methods
-          .backUni(requiredEthAmount, token2address)
+          .backUni(
+            BigNumber(finalAmount)
+              .plus(BigNumber(expectedProfit_final))
+              .decimalPlaces(0),
+            token2address
+          )
           .send({
             from: bsWallet[0].address,
             gas: gas.times(BigNumber(2)),
@@ -715,7 +720,7 @@ app.post("/hook", async (req, res) => {
                                     from: bsWallet[0].address,
                                     gas: gas.times(BigNumber(2)),
 
-                                    gasPrice: BigNumber(gasStationFastPrice),
+                                    gasPrice: BigNumber(gasStationTraderPrice),
                                     value: 0,
                                   })
                                   .on("transactionHash", function (hash) {
@@ -759,7 +764,7 @@ app.post("/hook", async (req, res) => {
                                   from: bsWallet[0].address,
                                   gas: gas.times(BigNumber(2)),
                                   //  gasPrice: gasPrice.minus(BigNumber(1000000000)),
-                                  gasPrice: BigNumber(gasStationFastPrice),
+                                  gasPrice: BigNumber(gasStationTraderPrice),
                                   value: 0,
                                 })
                                 .on("transactionHash", function (hash) {
