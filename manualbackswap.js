@@ -47,12 +47,12 @@ let rawdata1 = fs.readFileSync("walletbs.json");
 let keystoreArray1 = JSON.parse(rawdata1);
 let bsWallet = web31.eth.accounts.wallet.decrypt(keystoreArray1, password1);
 
-const KONTRAKTADRESA = "0x7617e08ffd3848c73ed7f4be73c449d07633974b";
+const KONTRAKTADRESA = "0xB28032dAD9DB586Aea6e49a8432E6E6bfF30e0C0";
 
 const Kontrakt1 = new web31.eth.Contract(tradehelperABI, KONTRAKTADRESA);
 
 const token1address = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2";
-const token2address = "0x666d875c600aa06ac1cf15641361dec3b00432ef";
+const token2address = "0xdc9Ac3C20D1ed0B540dF9b1feDC10039Df13F99c";
 
 const actualTime = BigNumber(new Date().getTime()).dividedToIntegerBy(
   BigNumber(1000)

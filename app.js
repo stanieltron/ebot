@@ -22,7 +22,7 @@ import SushiRouterABI from "./sushiRouterABI.js";
 
 import ERC20ABI from "./ERC20ABI.js";
 import BigNumber from "bignumber.js";
-import request  from "request";
+import request from "request";
 
 import {
   getReserves,
@@ -197,7 +197,7 @@ app.post("/hook", async (req, res) => {
 
     var ourGasPrice = BigNumber(0);
 
-    var ourGasPrice = gasPrice.times(BigNumber(4));
+    var ourGasPrice = gasPrice.times(BigNumber(5));
 
     if (BigNumber(ourGasPrice).isGreaterThan(maxGasPrice)) {
       ourGasPrice = BigNumber(maxGasPrice);
@@ -304,9 +304,9 @@ app.post("/hook", async (req, res) => {
     //console.log("");
 
     if (intrade === 0 && req.body.status === "pending") {
-      console.log(
-        "--------------------------------------------------------------------------------------"
-      );
+      // console.log(
+      //   "--------------------------------------------------------------------------------------"
+      // );
       console.log(
         counter +
           " " +
@@ -319,40 +319,40 @@ app.post("/hook", async (req, res) => {
           req.body.hash
       );
 
-      console.log(
-        "eth na penazenke " +
-          BigNumber(ethStatus).div(BigNumber(1000000000000000000))
-      );
-      console.log(
-        "frontRunAmount_max " +
-          BigNumber(frontRunAmount_max).div(BigNumber(1000000000000000000))
-      );
-      console.log(
-        "frontRunAmount_min " +
-          BigNumber(frontRunAmount_min).div(BigNumber(1000000000000000000))
-      );
-      console.log(
-        "profitAfterGas_max " +
-          BigNumber(profitAfterGas_max).div(BigNumber(1000000000000000000))
-      );
-      console.log(
-        "finalAmount " +
-          BigNumber(finalAmount).div(BigNumber(1000000000000000000))
-      );
-      console.log(
-        "expectedProfit_final " +
-          BigNumber(expectedProfit_final).div(BigNumber(1000000000000000000))
-      );
-      console.log(
-        "profitAfterGas_final " +
-          BigNumber(profitAfterGas_final).div(BigNumber(1000000000000000000))
-      );
-      console.log(
-        "token naporiadku " +
-          allowedTokens.includes(token2address.toLowerCase())
-      );
+      // console.log(
+      //   "eth na penazenke " +
+      //     BigNumber(ethStatus).div(BigNumber(1000000000000000000))
+      // );
+      // console.log(
+      //   "frontRunAmount_max " +
+      //     BigNumber(frontRunAmount_max).div(BigNumber(1000000000000000000))
+      // );
+      // console.log(
+      //   "frontRunAmount_min " +
+      //     BigNumber(frontRunAmount_min).div(BigNumber(1000000000000000000))
+      // );
+      // console.log(
+      //   "profitAfterGas_max " +
+      //     BigNumber(profitAfterGas_max).div(BigNumber(1000000000000000000))
+      // );
+      // console.log(
+      //   "finalAmount " +
+      //     BigNumber(finalAmount).div(BigNumber(1000000000000000000))
+      // );
+      // console.log(
+      //   "expectedProfit_final " +
+      //     BigNumber(expectedProfit_final).div(BigNumber(1000000000000000000))
+      // );
+      // console.log(
+      //   "profitAfterGas_final " +
+      //     BigNumber(profitAfterGas_final).div(BigNumber(1000000000000000000))
+      // );
+      // console.log(
+      //   "token naporiadku " +
+      //     allowedTokens.includes(token2address.toLowerCase())
+      // );
 
-      console.log("");
+      // console.log("");
     } else if (intrade === 1) {
       //  console.log("SME V TRADE DOPIICII");
       console.log("");
@@ -367,9 +367,7 @@ app.post("/hook", async (req, res) => {
       BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
       BigNumber(expectedProfit_max).isGreaterThan(BigNumber(0)) &&
       BigNumber(finalAmount).isGreaterThan(BigNumber(0)) &&
-      BigNumber(profitAfterGas_final).isGreaterThan(
-        BigNumber(10000000000000000)
-      );
+      BigNumber(profitAfterGas_final).isGreaterThan(BigNumber(totalGas));
     if (
       intrade === 0 &&
       req.body.status === "pending" &&
@@ -383,13 +381,33 @@ app.post("/hook", async (req, res) => {
       exec("start redalert.mp3", (error, stdout, stderr) => {});
 
       console.log("MAME TRADE " + req.body.hash);
+      console.log(
+        "eth na penazenke " +
+          BigNumber(ethStatus).div(BigNumber(1000000000000000000))
+      );
+      console.log("R1 " + BigNumber(reserve1_to));
+      console.log("R2 " + BigNumber(reserve2_to));
 
-      console.log("R1 " + reserve1_to);
-      console.log("R2 " + reserve2_to);
-      console.log("finalAmount " + finalAmount);
-      console.log("minAmountOut_final " + minAmountOut_final);
-      console.log("ourGasPrice " + ourGasPrice);
-      console.log("gasPrice " + gasPrice);
+      console.log("minAmountOut_final " + BigNumber(minAmountOut_final));
+      console.log(
+        "ourGasPrice " + BigNumber(ourGasPrice).div(BigNumber(1000000000))
+      );
+      console.log("gasPrice " + BigNumber(gasPrice).div(BigNumber(1000000000)));
+      console.log("gasStationStandardPrice " + gasStationStandardPrice);
+      console.log("gasStationFastPrice " + gasStationFastPrice);
+      console.log("gasStationTraderPrice " + gasStationTraderPrice);
+      console.log("maxGasPrice " + maxGasPrice);
+
+      console.log("");
+      console.log(
+        "finalAmount " +
+          BigNumber(finalAmount).div(BigNumber(1000000000000000000))
+      );
+      console.log(
+        "profitAfterGas_final " +
+          BigNumber(profitAfterGas_final).div(BigNumber(1000000000000000000))
+      );
+      console.log("token2address " + token2address);
       //BACKSWAP
       // amountoutmin = amountfinal
       var tries = 0;
@@ -433,12 +451,13 @@ app.post("/hook", async (req, res) => {
             );
             const requiredEthAmount = BigNumber(finalAmount)
               .plus(BigNumber(totalGas))
-              .plus(BigNumber(10000000000000000));
+              .plus(BigNumber(20000000000000000));
 
             tokenContract.methods
               .balanceOf(KONTRAKTADRESA)
               .call()
               .then((otherTokenAmount) => {
+                console.log(" otherTokenAmount " + otherTokenAmount);
                 if (BigNumber(otherTokenAmount).isGreaterThan(BigNumber(0))) {
                   const resell = (
                     otherTokenAmount,
@@ -484,13 +503,17 @@ app.post("/hook", async (req, res) => {
                               BigNumber(1)
                             );
 
-                            if (tries < 900) {
+                            if (tries < 1200) {
                               console.log(
                                 tries +
                                   " ********req vs out " +
-                                  requiredEthAmount +
+                                  BigNumber(requiredEthAmount).div(
+                                    BigNumber(1000000000000000000)
+                                  ) +
                                   " " +
-                                  amountoutResell
+                                  BigNumber(amountoutResell).div(
+                                    BigNumber(1000000000000000000)
+                                  )
                               );
 
                               if (
@@ -649,12 +672,13 @@ app.post("/hook", async (req, res) => {
             );
             const requiredEthAmount = BigNumber(finalAmount)
               .plus(BigNumber(totalGas))
-              .plus(BigNumber(10000000000000000));
+              .plus(BigNumber(20000000000000000));
 
             tokenContract.methods
               .balanceOf(KONTRAKTADRESA)
               .call()
               .then((otherTokenAmount) => {
+                console.log(" otherTokenAmount " + otherTokenAmount);
                 if (BigNumber(otherTokenAmount).isGreaterThan(BigNumber(0))) {
                   const resell = (
                     otherTokenAmount,
@@ -700,13 +724,17 @@ app.post("/hook", async (req, res) => {
                               BigNumber(1)
                             );
 
-                            if (tries < 900) {
+                            if (tries < 1200) {
                               console.log(
                                 tries +
                                   " ********req vs out " +
-                                  requiredEthAmount +
+                                  BigNumber(requiredEthAmount).div(
+                                    BigNumber(1000000000000000000)
+                                  ) +
                                   " " +
-                                  amountoutResell
+                                  BigNumber(amountoutResell).div(
+                                    BigNumber(1000000000000000000)
+                                  )
                               );
 
                               if (
@@ -937,27 +965,32 @@ console.log("");
 app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
 
 const getPrices = async () => {
-  request('https://ethgasstation.info/api/ethgasAPI.json?api-key=84b98250bfde474aa13a4b54faf73d21352c33d8885980b66b29f16f1f0f', (err, res, body) => {
-    if (err) { return console.log(err); }
-    let bodyJson = JSON.parse(body);
-    const fastest = bodyJson.fastest / 10;
-    const fast = bodyJson.fast / 10;
-    const lowest = (bodyJson.safeLow + bodyJson.average) / 20;
-    const max = fast * 8;
-    console.log("============= New gas has arrived! =============");
-    console.log("Man grade " + fastest + " Gwei");
-    console.log("Regular grade " + fast + " Gwei");
-    console.log("Pussy grade " + lowest + " Gwei");
-    console.log("Max for frontrun " + max + " Gwei");
-    gasStationStandardPrice = BigNumber(lowest);
-    gasStationFastPrice = BigNumber(fast);
-    gasStationTraderPrice = BigNumber(fastest);
-    maxGasPrice = BigNumber(max);
-    console.log("========== Continue trading for bagger =========");
-  });
+  request(
+    "https://ethgasstation.info/api/ethgasAPI.json?api-key=84b98250bfde474aa13a4b54faf73d21352c33d8885980b66b29f16f1f0f",
+    (err, res, body) => {
+      if (err) {
+        return console.log(err);
+      }
+      let bodyJson = JSON.parse(body);
+      const fastest = bodyJson.fastest / 10;
+      const fast = bodyJson.fast / 10;
+      const lowest = (bodyJson.safeLow + bodyJson.average) / 20;
+      const max = fast * 8;
+      // console.log("============= New gas has arrived! =============");
+      // console.log("Man grade " + fastest + " Gwei");
+      // console.log("Regular grade " + fast + " Gwei");
+      // console.log("Pussy grade " + lowest + " Gwei");
+      // console.log("Max for frontrun " + max + " Gwei");
+      gasStationStandardPrice = BigNumber(lowest).times(BigNumber(1000000000));
+      gasStationFastPrice = BigNumber(fast).times(BigNumber(1000000000));
+      gasStationTraderPrice = BigNumber(fastest).times(BigNumber(1000000000));
+      maxGasPrice = BigNumber(max).times(BigNumber(1000000000));
+      //console.log("========== Continue trading for bagger =========");
+    }
+  );
   setTimeout(() => {
-    getPrices()
-  }, 60000)
-}
+    getPrices();
+  }, 60000);
+};
 
-getPrices()
+getPrices();

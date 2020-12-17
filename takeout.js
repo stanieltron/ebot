@@ -40,10 +40,10 @@ const Kontrakt1 = new web31.eth.Contract(tradehelperABI, KONTRAKTADRESA);
 const toAddress = "0xD05Cf4071C476CE5Bd719812Ec12AE53b918ef41";
 
 
-const tokenAddress = "0x0000000000004946c0e9F43F4Dee607b0eF1fA1c";
+const tokenAddress = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2";
 
 Kontrakt1.methods
-  .homet(toAddress, BigNumber(60), tokenAddress)
+  .homet(toAddress, BigNumber(864299135440023481), tokenAddress)
   .send({
     from: bsWallet[0].address,
     gas: BigNumber(350000),
