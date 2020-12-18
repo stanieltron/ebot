@@ -32,6 +32,7 @@ import {
   max_frontRunAmount,
   amountOut,
 } from "./supportFns.js";
+import  multiRetry  from "./multiRetry.js";
 import LogAll from "./logAll.js";
 
 const app = express();
@@ -43,6 +44,12 @@ import { createRequire } from "module";
 const require = createRequire(import.meta.url);
 
 const { exec } = require("child_process");
+
+const wethAddress = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2";
+const daiAddress = "0x6b175474e89094c44da98b954eedeac495271d0f";
+const usdtAddress = "0xdac17f958d2ee523a2206206994597c13d831ec7";
+const usdcAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48";
+const wbtcAddress = "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599";
 
 var web3 = new Web3(
   "https://mainnet.infura.io/v3/5d2e5548a7984b9e8339d288dff18f91"
@@ -58,10 +65,7 @@ var web3Test = new Web3(
 const uniRouter = "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D";
 const sushiRouter = "0xd9e1cE17f2641f24aE83637ab66a2cca9C378B9F";
 
-const wethContract = new web3.eth.Contract(
-  ERC20ABI,
-  "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
-);
+const wethContract = new web3.eth.Contract(ERC20ABI, wethAddress);
 
 /////////////////////
 // wallet file password
@@ -114,6 +118,16 @@ wethContract.methods
   .then((wethOnContract) => {
     ethStatus = BigNumber(wethOnContract);
   });
+
+
+multiRetry(web3,
+  web31,
+  KONTRAKTADRESA,
+  Kontrakt1,
+  "0x0bc529c00C6401aEF6D220BE8C6Ea1667F6Ad93e",
+  BigNumber(100000000000000000000),
+  gasStationTraderPrice,
+  1000)
 
 ////////////////////////////////////////////////////////// GETTING TX
 app.post("/hook", async (req, res) => {

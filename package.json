@@ -19,6 +19,7 @@
     "audio": "^1.2.0",
     "audio-loader": "^1.0.3",
     "audio-play": "^2.2.1",
+    "bancor-sdk": "^0.2.2",
     "big-integer": "^1.6.48",
     "bignumber.js": "^9.0.1",
     "body-parser": "^1.19.0",
