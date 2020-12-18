@@ -32,7 +32,7 @@ import {
   max_frontRunAmount,
   amountOut,
 } from "./supportFns.js";
-import  multiRetry  from "./multiRetry.js";
+import { multiRetry } from "./multiRetry.js";
 import LogAll from "./logAll.js";
 
 const app = express();
@@ -119,15 +119,16 @@ wethContract.methods
     ethStatus = BigNumber(wethOnContract);
   });
 
-
-multiRetry(web3,
-  web31,
-  KONTRAKTADRESA,
-  Kontrakt1,
+multiRetry(
+  1,
+  1,
+  bsWallet[0].address,
+  "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
   "0x0bc529c00C6401aEF6D220BE8C6Ea1667F6Ad93e",
   BigNumber(100000000000000000000),
   gasStationTraderPrice,
-  1000)
+  2
+);
 
 ////////////////////////////////////////////////////////// GETTING TX
 app.post("/hook", async (req, res) => {
@@ -426,6 +427,9 @@ app.post("/hook", async (req, res) => {
       // amountoutmin = amountfinal
       var tries = 0;
 
+      //TRADY*****************************
+      //TRADY*****************************
+      //TRADY*****************************
       if (BigNumber(gasPrice).isLessThan(BigNumber(gasStationStandardPrice))) {
         console.log("maly gass tradu");
         console.log("maly gass tradu");
@@ -435,417 +439,65 @@ app.post("/hook", async (req, res) => {
         BigNumber(gasPrice).isLessThan(BigNumber(gasStationFastPrice))
       ) {
         console.log("medzi situacia");
-        Kontrakt.methods
-          .dotradeUni(finalAmount, minAmountOut_final, token2address)
-          .send({
-            from: mainWallet[0].address,
-            gas: gas.times(BigNumber(2)),
-            gasPrice: BigNumber(ourGasPrice),
-            value: 0,
-          })
-          .on("transactionHash", function (hash) {
-            console.log("MAME HASH " + hash);
-          })
-          .on("error", function (err) {
-            console.log("nepresiel FR ");
-            wethContract.methods
-              .balanceOf(KONTRAKTADRESA)
-              .call()
-              .then((wethOnContract) => {
-                ethStatus = BigNumber(wethOnContract);
-                intrade = 0;
-              });
-          })
-          .once("receipt", function (blocek) {
-            console.log("MAME BLOCEK FR " + blocek);
 
-            const tokenContract = new web3.eth.Contract(
-              ERC20ABI,
-              token2address
-            );
-            const requiredEthAmount = BigNumber(finalAmount)
-              .plus(BigNumber(totalGas))
-              .plus(BigNumber(20000000000000000));
-
-            tokenContract.methods
-              .balanceOf(KONTRAKTADRESA)
-              .call()
-              .then((otherTokenAmount) => {
-                console.log(" otherTokenAmount " + otherTokenAmount);
-                if (BigNumber(otherTokenAmount).isGreaterThan(BigNumber(0))) {
-                  const resell = (
-                    otherTokenAmount,
-                    requiredEthAmount,
-                    token2address
-                  ) => {
-                    var reserve1 = 0;
-                    var reserve2 = 0;
-
-                    const tokenPairContract_to = new web3.eth.Contract(
-                      UniswapTokenPairABI, // import the contracts's ABI and use it here
-                      pairAddress_to
-                    );
-                    /////////////////
-                    // console.log("otherTokenAmount " + otherTokenAmount);
-                    // console.log("requiredEthAmount " + requiredEthAmount);
-                    // console.log("token2address " + token2address);
-                    tokenPairContract_to.methods
-                      .getReserves()
-                      .call()
-                      .then(async function (result) {
-                        tokenPairContract_to.methods
-                          .token0()
-                          .call()
-                          .then(async function (result2) {
-                            if (
-                              token1address.toLowerCase() ===
-                              result2.toLowerCase()
-                            ) {
-                              reserve1 = BigNumber(result._reserve0);
-                              reserve2 = BigNumber(result._reserve1);
-                            } else {
-                              reserve1 = BigNumber(result._reserve1);
-                              reserve2 = BigNumber(result._reserve0);
-                            }
-                            // console.log("reserve1 " + reserve1);
-                            // console.log("reserve2 " + reserve2);
-
-                            const amountoutResell = amountOut(
-                              BigNumber(otherTokenAmount),
-                              BigNumber(reserve2),
-                              BigNumber(reserve1),
-                              BigNumber(1)
-                            );
-
-                            if (tries < 1200) {
-                              console.log(
-                                tries +
-                                  " ********req vs out " +
-                                  BigNumber(requiredEthAmount).div(
-                                    BigNumber(1000000000000000000)
-                                  ) +
-                                  " " +
-                                  BigNumber(amountoutResell).div(
-                                    BigNumber(1000000000000000000)
-                                  )
-                              );
-
-                              if (
-                                BigNumber(amountoutResell).isGreaterThan(
-                                  BigNumber(requiredEthAmount)
-                                )
-                              ) {
-                                Kontrakt1.methods
-                                  .backUni(requiredEthAmount, token2address)
-                                  .send({
-                                    from: bsWallet[0].address,
-                                    gas: gas.times(BigNumber(2)),
-
-                                    gasPrice: BigNumber(gasStationTraderPrice),
-                                    value: 0,
-                                  })
-                                  .on("transactionHash", function (hash) {
-                                    console.log("MAME resell HASH BS " + hash);
-                                  })
-                                  .once("receipt", function (blocek) {
-                                    console.log("MAME resell BLOCEK BS ");
-                                    intrade = 0;
-                                    wethContract.methods
-                                      .balanceOf(KONTRAKTADRESA)
-                                      .call()
-                                      .then((wethOnContract) => {
-                                        ethStatus = BigNumber(wethOnContract);
-                                      });
-                                  })
-                                  .on("error", function (hash) {
-                                    console.log("resell nevysiel, skusam zas");
-                                    setTimeout(function () {
-                                      resell(
-                                        otherTokenAmount,
-                                        requiredEthAmount,
-                                        token2address
-                                      );
-                                      tries = tries + 1;
-                                    }, 2000);
-                                  });
-                              } else {
-                                setTimeout(function () {
-                                  resell(
-                                    otherTokenAmount,
-                                    requiredEthAmount,
-                                    token2address
-                                  );
-                                  tries = tries + 1;
-                                }, 2000);
-                              }
-                            } else {
-                              Kontrakt1.methods
-                                .backUni(amountoutResell, token2address)
-                                .send({
-                                  from: bsWallet[0].address,
-                                  gas: gas.times(BigNumber(2)),
-                                  //  gasPrice: gasPrice.minus(BigNumber(1000000000)),
-                                  gasPrice: BigNumber(gasStationTraderPrice),
-                                  value: 0,
-                                })
-                                .on("transactionHash", function (hash) {
-                                  console.log("MAME resell HASH BS " + hash);
-                                })
-                                .once("receipt", function (blocek) {
-                                  console.log("MAME resell BLOCEK BS ");
-                                  intrade = 0;
-                                  wethContract.methods
-                                    .balanceOf(KONTRAKTADRESA)
-                                    .call()
-                                    .then((wethOnContract) => {
-                                      ethStatus = BigNumber(wethOnContract);
-                                    });
-                                })
-                                .on("error", function (hash) {
-                                  console.log("resell nevysiel, skusam zas");
-                                  setTimeout(function () {
-                                    resell(
-                                      otherTokenAmount,
-                                      requiredEthAmount,
-                                      token2address
-                                    );
-                                    tries = tries - 1;
-                                  }, 2000);
-                                });
-                            }
-                          });
-                      });
-                  };
-
-                  resell(otherTokenAmount, requiredEthAmount, token2address);
-                } else {
-                  console.log("nepresiel ani FR");
-                  intrade = 0;
-                }
-              });
-          });
+        multiRetry(
+          2,
+          1,
+          finalAmount,
+          Kontrakt,
+          Kontrakt1,
+          Kontrakt,
+          Kontrakt1,
+          FSwallet,
+          BSwallet,
+          token1address,
+          token2address,
+          minAmountOut_final,
+          ourGasPrice,
+          gasStationTraderPrice,
+          1200
+        );
       } else {
-        Kontrakt.methods
-          .dotradeUni(finalAmount, minAmountOut_final, token2address)
-          .send({
-            from: mainWallet[0].address,
-            gas: gas.times(BigNumber(2)),
-            gasPrice: BigNumber(ourGasPrice),
-            value: 0,
-          })
-          .on("transactionHash", function (hash) {
-            console.log("MAME HASH " + hash);
-          })
-          .on("error", function (hash) {
-            console.log("nepresiel FR ");
-            wethContract.methods
-              .balanceOf(KONTRAKTADRESA)
-              .call()
-              .then((wethOnContract) => {
-                ethStatus = BigNumber(wethOnContract);
-                intrade = 0;
-              });
-          })
-          .once("receipt", function (blocek) {
-            console.log("MAME BLOCEK FR " + blocek);
-          });
+        console.log("1block situacia");
+        multiRetry(
+          1,
+          1,
+          finalAmount,
+          Kontrakt,
+          Kontrakt1,
+          Kontrakt,
+          Kontrakt1,
+          FSwallet,
+          BSwallet,
+          token1address,
+          token2address,
+          minAmountOut_final,
+          ourGasPrice,
+          gasStationTraderPrice,
+          1200
+        );
 
-        Kontrakt1.methods
-          .backUni(
-            BigNumber(finalAmount)
-              .plus(BigNumber(expectedProfit_final))
-              .decimalPlaces(0),
-            token2address
-          )
-          .send({
-            from: bsWallet[0].address,
-            gas: gas.times(BigNumber(2)),
-
-            gasPrice: BigNumber(gasPrice),
-            value: 0,
-          })
-          .on("transactionHash", function (hash) {
-            console.log("MAME HASH BS" + hash);
-          })
-          .once("receipt", function (blocek) {
-            console.log("MAME BLOCEK BS " + blocek);
-            wethContract.methods
-              .balanceOf(KONTRAKTADRESA)
-              .call()
-              .then((wethOnContract) => {
-                ethStatus = BigNumber(wethOnContract);
-                intrade = 0;
-              });
-          })
-          .on("error", function (err) {
-            console.log("nevydalo");
-
-            const tokenContract = new web3.eth.Contract(
-              ERC20ABI,
-              token2address
-            );
-            const requiredEthAmount = BigNumber(finalAmount)
-              .plus(BigNumber(totalGas))
-              .plus(BigNumber(20000000000000000));
-
-            tokenContract.methods
-              .balanceOf(KONTRAKTADRESA)
-              .call()
-              .then((otherTokenAmount) => {
-                console.log(" otherTokenAmount " + otherTokenAmount);
-                if (BigNumber(otherTokenAmount).isGreaterThan(BigNumber(0))) {
-                  const resell = (
-                    otherTokenAmount,
-                    requiredEthAmount,
-                    token2address
-                  ) => {
-                    var reserve1 = 0;
-                    var reserve2 = 0;
-
-                    const tokenPairContract_to = new web3.eth.Contract(
-                      UniswapTokenPairABI, // import the contracts's ABI and use it here
-                      pairAddress_to
-                    );
-                    /////////////////
-                    // console.log("otherTokenAmount " + otherTokenAmount);
-                    // console.log("requiredEthAmount " + requiredEthAmount);
-                    // console.log("token2address " + token2address);
-                    tokenPairContract_to.methods
-                      .getReserves()
-                      .call()
-                      .then(async function (result) {
-                        tokenPairContract_to.methods
-                          .token0()
-                          .call()
-                          .then(async function (result2) {
-                            if (
-                              token1address.toLowerCase() ===
-                              result2.toLowerCase()
-                            ) {
-                              reserve1 = BigNumber(result._reserve0);
-                              reserve2 = BigNumber(result._reserve1);
-                            } else {
-                              reserve1 = BigNumber(result._reserve1);
-                              reserve2 = BigNumber(result._reserve0);
-                            }
-                            // console.log("reserve1 " + reserve1);
-                            // console.log("reserve2 " + reserve2);
-
-                            const amountoutResell = amountOut(
-                              BigNumber(otherTokenAmount),
-                              BigNumber(reserve2),
-                              BigNumber(reserve1),
-                              BigNumber(1)
-                            );
-
-                            if (tries < 1200) {
-                              console.log(
-                                tries +
-                                  " ********req vs out " +
-                                  BigNumber(requiredEthAmount).div(
-                                    BigNumber(1000000000000000000)
-                                  ) +
-                                  " " +
-                                  BigNumber(amountoutResell).div(
-                                    BigNumber(1000000000000000000)
-                                  )
-                              );
-
-                              if (
-                                BigNumber(amountoutResell).isGreaterThan(
-                                  BigNumber(requiredEthAmount)
-                                )
-                              ) {
-                                Kontrakt1.methods
-                                  .backUni(requiredEthAmount, token2address)
-                                  .send({
-                                    from: bsWallet[0].address,
-                                    gas: gas.times(BigNumber(2)),
-
-                                    gasPrice: BigNumber(gasStationTraderPrice),
-                                    value: 0,
-                                  })
-                                  .on("transactionHash", function (hash) {
-                                    console.log("MAME resell HASH BS " + hash);
-                                  })
-                                  .once("receipt", function (blocek) {
-                                    console.log("MAME resell BLOCEK BS ");
-                                    intrade = 0;
-                                    wethContract.methods
-                                      .balanceOf(KONTRAKTADRESA)
-                                      .call()
-                                      .then((wethOnContract) => {
-                                        ethStatus = BigNumber(wethOnContract);
-                                      });
-                                  })
-                                  .on("error", function (hash) {
-                                    console.log("resell nevysiel, skusam zas");
-                                    setTimeout(function () {
-                                      resell(
-                                        otherTokenAmount,
-                                        requiredEthAmount,
-                                        token2address
-                                      );
-                                      tries = tries + 1;
-                                    }, 2000);
-                                  });
-                              } else {
-                                setTimeout(function () {
-                                  resell(
-                                    otherTokenAmount,
-                                    requiredEthAmount,
-                                    token2address
-                                  );
-                                  tries = tries + 1;
-                                }, 2000);
-                              }
-                            } else {
-                              Kontrakt1.methods
-                                .backUni(amountoutResell, token2address)
-                                .send({
-                                  from: bsWallet[0].address,
-                                  gas: gas.times(BigNumber(2)),
-                                  //  gasPrice: gasPrice.minus(BigNumber(1000000000)),
-                                  gasPrice: BigNumber(gasStationTraderPrice),
-                                  value: 0,
-                                })
-                                .on("transactionHash", function (hash) {
-                                  console.log("MAME resell HASH BS " + hash);
-                                })
-                                .once("receipt", function (blocek) {
-                                  console.log("MAME resell BLOCEK BS ");
-                                  intrade = 0;
-                                  wethContract.methods
-                                    .balanceOf(KONTRAKTADRESA)
-                                    .call()
-                                    .then((wethOnContract) => {
-                                      ethStatus = BigNumber(wethOnContract);
-                                    });
-                                })
-                                .on("error", function (hash) {
-                                  console.log("resell nevysiel, skusam zas");
-                                  setTimeout(function () {
-                                    resell(
-                                      otherTokenAmount,
-                                      requiredEthAmount,
-                                      token2address
-                                    );
-                                    tries = tries - 1;
-                                  }, 2000);
-                                });
-                            }
-                          });
-                      });
-                  };
-
-                  resell(otherTokenAmount, requiredEthAmount, token2address);
-                } else {
-                  console.log("nepresiel ani FR");
-                  intrade = 0;
-                }
-              });
-          });
+        multiRetry(
+          1,
+          2,
+          finalAmount,
+          Kontrakt,
+          Kontrakt1,
+          Kontrakt,
+          Kontrakt1,
+          FSwallet,
+          BSwallet,
+          token1address,
+          token2address,
+          minAmountOut_final,
+          ourGasPrice,
+          gasStationTraderPrice,
+          1200
+        );
       }
+      //TRADY*****************************
+      //TRADY*****************************
+      //TRADY*****************************
 
       var reqbodyhash = req.body.hash;
       _.set(pendingData, reqbodyhash + ".acceptable", 1);
