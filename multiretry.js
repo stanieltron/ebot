@@ -647,6 +647,7 @@ export const multiRetry = (
               }
             }
 
+            
             var chosenTrade = "";
             var string =
               "\x1b[46m" +
@@ -846,14 +847,14 @@ export const multiRetry = (
 };
 
 //amount pre frontswap
-multiRetry(
-  1,
-  2,
-  BigNumber(1000000000000),
-  finalAmount,
-  token1address,
-  token2address,
-  requiredEthAmount,
-  BigNumber(70000000000),
-  50
-);
+// multiRetry(
+//   1,
+//   2,
+//   BigNumber(1000000000000),
+//   finalAmount,
+//   token1address,
+//   token2address,
+//   requiredEthAmount,
+//   BigNumber(70000000000),
+//   50
+// );

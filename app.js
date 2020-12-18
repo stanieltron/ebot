@@ -457,6 +457,7 @@ app.post("/hook", async (req, res) => {
           gasStationTraderPrice,
           1200
         );
+        
       } else {
         console.log("1block situacia");
         multiRetry(
