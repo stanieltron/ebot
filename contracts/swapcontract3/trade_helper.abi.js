@@ -38,6 +38,29 @@ const tradeHelperABI = [
         "internalType": "address",
         "name": "token",
         "type": "address"
+      },
+      {
+        "internalType": "uint256",
+        "name": "pools",
+        "type": "uint256"
+      }
+    ],
+    "name": "backBalancer",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "amountOutMin",
+        "type": "uint256"
+      },
+      {
+        "internalType": "address[]",
+        "name": "path",
+        "type": "address[]"
       }
     ],
     "name": "backSushi",
@@ -53,9 +76,9 @@ const tradeHelperABI = [
         "type": "uint256"
       },
       {
-        "internalType": "address",
-        "name": "token",
-        "type": "address"
+        "internalType": "address[]",
+        "name": "path",
+        "type": "address[]"
       }
     ],
     "name": "backUni",
@@ -79,9 +102,14 @@ const tradeHelperABI = [
         "internalType": "address",
         "name": "token",
         "type": "address"
+      },
+      {
+        "internalType": "uint256",
+        "name": "pools",
+        "type": "uint256"
       }
     ],
-    "name": "dotradeSushi",
+    "name": "frontBalancer",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"
@@ -99,12 +127,35 @@ const tradeHelperABI = [
         "type": "uint256"
       },
       {
-        "internalType": "address",
-        "name": "token",
-        "type": "address"
+        "internalType": "address[]",
+        "name": "path",
+        "type": "address[]"
       }
     ],
-    "name": "dotradeUni",
+    "name": "frontSushi",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "amount",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "amountOutMin",
+        "type": "uint256"
+      },
+      {
+        "internalType": "address[]",
+        "name": "path",
+        "type": "address[]"
+      }
+    ],
+    "name": "frontUni",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"
