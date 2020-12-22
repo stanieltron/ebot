@@ -441,6 +441,7 @@ app.post("/hook", async (req, res) => {
         console.log("medzi situacia");
 
         multiRetry(
+          "uni",
           2,
           1,
           finalAmount,
@@ -455,12 +456,14 @@ app.post("/hook", async (req, res) => {
           minAmountOut_final,
           ourGasPrice,
           gasStationTraderPrice,
-          1200
+          finalAmount.plus(totalGas),
+          0
         );
         
       } else {
         console.log("1block situacia");
         multiRetry(
+          "uni",
           1,
           1,
           finalAmount,
@@ -475,10 +478,13 @@ app.post("/hook", async (req, res) => {
           minAmountOut_final,
           ourGasPrice,
           gasStationTraderPrice,
-          1200
+          finalAmount.plus(totalGas),
+          0
         );
 
+        // pri BS su tokenadresy opacne ! 
         multiRetry(
+          "uni",
           1,
           2,
           finalAmount,
@@ -488,12 +494,13 @@ app.post("/hook", async (req, res) => {
           Kontrakt1,
           FSwallet,
           BSwallet,
-          token1address,
           token2address,
-          minAmountOut_final,
+          token1address,
+          BigNumber(expectedProfit_final).plus(finalAmount),
           ourGasPrice,
           gasStationTraderPrice,
-          1200
+          finalAmount.plus(totalGas),
+          0
         );
       }
       //TRADY*****************************
