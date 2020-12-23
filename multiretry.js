@@ -193,7 +193,7 @@ export const multiRetry = (
     }
   };
 
-  const balancer3Trade = (mode, path) => {
+  const balancer3Trade = () => {
     console.log("execute balancer3Trade");
     if (mode === 1) {
       return Kontrakt.methods
@@ -216,7 +216,7 @@ export const multiRetry = (
     }
   };
 
-  const balancer4Trade = (mode, path) => {
+  const balancer4Trade = () => {
     console.log("execute balancer4Trade");
     if (mode === 1) {
       return Kontrakt.methods
@@ -239,7 +239,7 @@ export const multiRetry = (
     }
   };
 
-  const balancer5Trade = (mode, path) => {
+  const balancer5Trade = () => {
     console.log("execute balancer5Trade");
     if (mode === 1) {
       return Kontrakt.methods
@@ -262,7 +262,7 @@ export const multiRetry = (
     }
   };
 
-  const uniDAITrade = (mode) => {
+  const uniDAITrade = () => {
     console.log("execute uniDAITrade");
     if (mode === 1) {
       return Kontrakt.methods
@@ -293,7 +293,7 @@ export const multiRetry = (
     }
   };
 
-  const uniUSDCTrade = (mode) => {
+  const uniUSDCTrade = () => {
     console.log("execute uniUSDCTrade");
     if (mode === 1) {
       return Kontrakt.methods
@@ -324,7 +324,7 @@ export const multiRetry = (
     }
   };
 
-  const uniUSDTTrade = (mode) => {
+  const uniUSDTTrade = () => {
     console.log("execute uniUSDTTrade");
     if (mode === 1) {
       return Kontrakt.methods
@@ -355,7 +355,7 @@ export const multiRetry = (
     }
   };
 
-  const uniWBTCTrade = (mode) => {
+  const uniWBTCTrade = () => {
     console.log("execute uniDAITrade");
     if (mode === 1) {
       return Kontrakt.methods
@@ -386,7 +386,7 @@ export const multiRetry = (
     }
   };
 
-  const sushiDAITrade = (mode) => {
+  const sushiDAITrade = () => {
     console.log("execute uniDAITrade");
     if (mode === 1) {
       return Kontrakt.methods
@@ -417,7 +417,7 @@ export const multiRetry = (
     }
   };
 
-  const sushiUSDCTrade = (mode) => {
+  const sushiUSDCTrade = () => {
     console.log("execute sushiUSDCTrade");
     if (mode === 1) {
       return Kontrakt.methods
@@ -448,7 +448,7 @@ export const multiRetry = (
     }
   };
 
-  const sushiUSDTTrade = (mode) => {
+  const sushiUSDTTrade = () => {
     console.log("execute sushiUSDtTrade");
     if (mode === 1) {
       return Kontrakt.methods
@@ -479,7 +479,7 @@ export const multiRetry = (
     }
   };
 
-  const sushiWBTCTrade = (mode) => {
+  const sushiWBTCTrade = () => {
     console.log("execute uniWBTCTrade");
     if (mode === 1) {
       return Kontrakt.methods
