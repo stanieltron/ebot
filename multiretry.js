@@ -59,7 +59,7 @@ let keystoreArray1 = JSON.parse(rawdata1);
 let mainWallet = web3.eth.accounts.wallet.decrypt(keystoreArray, password);
 let bsWallet = web31.eth.accounts.wallet.decrypt(keystoreArray1, password1);
 
-const KONTRAKTADRESA = "0xB28032dAD9DB586Aea6e49a8432E6E6bfF30e0C0";
+const KONTRAKTADRESA = "0x8F7cd86e399194972783f5b022FF25AAA4899780";
 
 const Kontrakt1 = new web31.eth.Contract(tradehelperABI, KONTRAKTADRESA);
 const Kontrakt = new web3.eth.Contract(tradehelperABI, KONTRAKTADRESA);

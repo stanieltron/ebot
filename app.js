@@ -89,7 +89,7 @@ lineReader.eachLine("approvals.txt", function (line) {
 });
 let allowedTokens = JSON.parse(fs.readFileSync("tokens.json"));
 
-const KONTRAKTADRESA = "0xB28032dAD9DB586Aea6e49a8432E6E6bfF30e0C0";
+const KONTRAKTADRESA = "0x8F7cd86e399194972783f5b022FF25AAA4899780";
 
 const Kontrakt = new web3.eth.Contract(tradehelperABI, KONTRAKTADRESA);
 const Kontrakt1 = new web31.eth.Contract(tradehelperABI, KONTRAKTADRESA);
@@ -119,16 +119,7 @@ wethContract.methods
     setEthStatus(BigNumber(wethOnContract));
   });
 
-multiRetry(
-  1,
-  1,
-  bsWallet[0].address,
-  "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
-  "0x0bc529c00C6401aEF6D220BE8C6Ea1667F6Ad93e",
-  BigNumber(100000000000000000000),
-  gasStationTraderPrice,
-  2
-);
+
 
 ////////////////////////////////////////////////////////// GETTING TX
 app.post("/hook", async (req, res) => {
