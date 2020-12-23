@@ -77,7 +77,7 @@ const finalAmount = BigNumber(240499655954201575400);
 const pairAddress_to = "0xC0Fc2E4CbAF48b36948971C4AFD487a90272Ddfe";
 /////////////////////////////////////////
 
-const requiredEthAmount = BigNumber(1.61).times(1000000000000000000);
+const requiredEthAmount = BigNumber(1.61).times(100000000000000000000);
 
 import { createRequire } from "module";
 
@@ -517,7 +517,7 @@ export const multiRetry = (
     .balanceOf(KONTRAKTADRESA)
     .call()
     .then((otherTokenAmount) => {
-      otherTokenAmount = BigNumber(1000000000000000000);
+      
       console.log(" Chcem zmenit " + otherTokenAmount + " na ETH s5 ");
       if (mode === 1) {
         otherTokenAmount = amount;
@@ -975,20 +975,20 @@ export const multiRetry = (
 };
 
 //amount pre frontswap
- multiRetry(
-  "uni",
-  1,
-  2,
-  BigNumber(1),
-  Kontrakt,
-  Kontrakt1,
-  "FSwallet",
-  "BSwallet",
-  token1address,
-  token2address,
-  BigNumber(10000000000000000),
-  BigNumber(100000000000),
-  BigNumber(100000000000),
-  BigNumber(10000000000000000),
-  3
- );
+//  multiRetry(
+//   "uni",
+//   1,
+//   2,
+//   BigNumber(1),
+//   Kontrakt,
+//   Kontrakt1,
+//   "FSwallet",
+//   "BSwallet",
+//   token1address,
+//   token2address,
+//   BigNumber(1000000000000000000),
+//   BigNumber(100000000000),
+//   BigNumber(100000000000),
+//   BigNumber(10000000000000000),
+//   3
+//  );
