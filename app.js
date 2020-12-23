@@ -134,7 +134,7 @@ multiRetry(
 app.post("/hook", async (req, res) => {
   counter++;
   var mode = "";
-  var buymode = "";
+  
 
   const spotDate = new Date();
   const spotTime =
@@ -482,7 +482,7 @@ app.post("/hook", async (req, res) => {
           0
         );
 
-        // pri BS su tokenadresy opacne ! 
+        
         multiRetry(
           "uni",
           1,
@@ -498,7 +498,7 @@ app.post("/hook", async (req, res) => {
           token2address,
           BigNumber(expectedProfit_final).plus(finalAmount),
           ourGasPrice,
-          gasStationTraderPrice,
+          gasPrice,
           finalAmount.plus(totalGas),
           0
         );
