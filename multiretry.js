@@ -108,7 +108,7 @@ export const multiRetry = (
   maxTries
 ) => {
   var tries = 0;
-  var intrade = 1;
+  intrade = 1;
   const tokenContract = new web3.eth.Contract(ERC20ABI, token2address);
 
   const uniContract = new web3.eth.Contract(
@@ -174,22 +174,19 @@ export const multiRetry = (
     console.log("execute balancer2Trade");
     if (mode === 1) {
       return Kontrakt.methods
-        .frontBalancer2(amount, requiredEthAmount, [
-          token1address,
-          token2address,
-        ])
+        .frontBalancer2(amount, requiredEthAmount, token2address, BigNumber(2))
         .send({
           from: FSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(400000),
           gasPrice: FSgasPrice,
           value: 0,
         });
     } else {
       return Kontrakt1.methods
-        .backBalancer2(requiredEthAmount, [token2address, token1address])
+        .backBalancer2(requiredEthAmount, token2address, BigNumber(2))
         .send({
           from: BSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(400000),
           gasPrice: BSgasPrice,
           value: 0,
         });
@@ -200,22 +197,19 @@ export const multiRetry = (
     console.log("execute balancer3Trade");
     if (mode === 1) {
       return Kontrakt.methods
-        .frontBalancer3(amount, requiredEthAmount, [
-          token1address,
-          token2address,
-        ])
+        .frontBalancer3(amount, requiredEthAmount, token2address, BigNumber(3))
         .send({
           from: FSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(500000),
           gasPrice: FSgasPrice,
           value: 0,
         });
     } else {
       return Kontrakt1.methods
-        .backBalancer3(requiredEthAmount, [token2address, token1address])
+        .backBalancer3(requiredEthAmount, token2address, BigNumber(3))
         .send({
           from: BSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(500000),
           gasPrice: BSgasPrice,
           value: 0,
         });
@@ -226,22 +220,19 @@ export const multiRetry = (
     console.log("execute balancer4Trade");
     if (mode === 1) {
       return Kontrakt.methods
-        .frontBalancer4(amount, requiredEthAmount, [
-          token1address,
-          token2address,
-        ])
+        .frontBalancer4(amount, requiredEthAmount, token2address, BigNumber(4))
         .send({
           from: FSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(600000),
           gasPrice: FSgasPrice,
           value: 0,
         });
     } else {
       return Kontrakt1.methods
-        .backBalancer4(requiredEthAmount, [token2address, token1address])
+        .backBalancer4(requiredEthAmount, token2address, BigNumber(4))
         .send({
           from: BSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(600000),
           gasPrice: BSgasPrice,
           value: 0,
         });
@@ -252,22 +243,19 @@ export const multiRetry = (
     console.log("execute balancer5Trade");
     if (mode === 1) {
       return Kontrakt.methods
-        .frontBalancer5(amount, requiredEthAmount, [
-          token1address,
-          token2address,
-        ])
+        .frontBalancer5(amount, requiredEthAmount, token2address, BigNumber(5))
         .send({
           from: FSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(700000),
           gasPrice: FSgasPrice,
           value: 0,
         });
     } else {
       return Kontrakt1.methods
-        .backBalancer5(requiredEthAmount, [token2address, token1address])
+        .backBalancer5(requiredEthAmount, token2address, BigNumber(5))
         .send({
           from: BSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(700000),
           gasPrice: BSgasPrice,
           value: 0,
         });
@@ -285,7 +273,7 @@ export const multiRetry = (
         ])
         .send({
           from: FSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(300000),
           gasPrice: FSgasPrice,
           value: 0,
         });
@@ -298,7 +286,7 @@ export const multiRetry = (
         ])
         .send({
           from: BSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(300000),
           gasPrice: BSgasPrice,
           value: 0,
         });
@@ -316,7 +304,7 @@ export const multiRetry = (
         ])
         .send({
           from: FSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(300000),
           gasPrice: FSgasPrice,
           value: 0,
         });
@@ -329,7 +317,7 @@ export const multiRetry = (
         ])
         .send({
           from: BSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(300000),
           gasPrice: BSgasPrice,
           value: 0,
         });
@@ -347,7 +335,7 @@ export const multiRetry = (
         ])
         .send({
           from: FSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(300000),
           gasPrice: FSgasPrice,
           value: 0,
         });
@@ -360,7 +348,7 @@ export const multiRetry = (
         ])
         .send({
           from: BSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(300000),
           gasPrice: BSgasPrice,
           value: 0,
         });
@@ -378,7 +366,7 @@ export const multiRetry = (
         ])
         .send({
           from: FSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(300000),
           gasPrice: FSgasPrice,
           value: 0,
         });
@@ -391,7 +379,7 @@ export const multiRetry = (
         ])
         .send({
           from: BSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(300000),
           gasPrice: BSgasPrice,
           value: 0,
         });
@@ -409,7 +397,7 @@ export const multiRetry = (
         ])
         .send({
           from: FSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(300000),
           gasPrice: FSgasPrice,
           value: 0,
         });
@@ -422,7 +410,7 @@ export const multiRetry = (
         ])
         .send({
           from: BSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(300000),
           gasPrice: BSgasPrice,
           value: 0,
         });
@@ -440,7 +428,7 @@ export const multiRetry = (
         ])
         .send({
           from: BSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(300000),
           gasPrice: FSgasPrice,
           value: 0,
         });
@@ -453,7 +441,7 @@ export const multiRetry = (
         ])
         .send({
           from: FSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(300000),
           gasPrice: BSgasPrice,
           value: 0,
         });
@@ -471,7 +459,7 @@ export const multiRetry = (
         ])
         .send({
           from: BSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(300000),
           gasPrice: FSgasPrice,
           value: 0,
         });
@@ -484,7 +472,7 @@ export const multiRetry = (
         ])
         .send({
           from: FSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(300000),
           gasPrice: BSgasPrice,
           value: 0,
         });
@@ -502,7 +490,7 @@ export const multiRetry = (
         ])
         .send({
           from: BSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(300000),
           gasPrice: FSgasPrice,
           value: 0,
         });
@@ -515,7 +503,7 @@ export const multiRetry = (
         ])
         .send({
           from: FSwallet[0].address,
-          gas: BigNumber(200000),
+          gas: BigNumber(300000),
           gasPrice: BSgasPrice,
           value: 0,
         });
@@ -699,17 +687,17 @@ export const multiRetry = (
             //PRICE MODIFIER TO  preffer FR on other then DEX where trader is, -2% penalty to price from the same DEX
             if (mode === 1) {
               if (tradeInFrom === "uni") {
-                returnValues[0] = returnValues[0].times(BigNumber(0.98));
-                returnValues[6] = returnValues[6].times(BigNumber(0.98));
-                returnValues[7] = returnValues[7].times(BigNumber(0.98));
-                returnValues[8] = returnValues[8].times(BigNumber(0.98));
-                returnValues[9] = returnValues[9].times(BigNumber(0.98));
+                returnValues[0] = returnValues[0].times(BigNumber(0.98)).decimalPlaces(0);
+                returnValues[6] = returnValues[6].times(BigNumber(0.98)).decimalPlaces(0);
+                returnValues[7] = returnValues[7].times(BigNumber(0.98)).decimalPlaces(0);
+                returnValues[8] = returnValues[8].times(BigNumber(0.98)).decimalPlaces(0);
+                returnValues[9] = returnValues[9].times(BigNumber(0.98)).decimalPlaces(0);
               }
               if (tradeInFrom === "sushi") {
-                returnValues[2] = returnValues[2].times(BigNumber(0.98));
-                returnValues[10] = returnValues[10].times(BigNumber(0.98));
-                returnValues[11] = returnValues[11].times(BigNumber(0.98));
-                returnValues[12] = returnValues[12].times(BigNumber(0.98));
+                returnValues[2] = returnValues[2].times(BigNumber(0.98)).decimalPlaces(0);
+                returnValues[10] = returnValues[10].times(BigNumber(0.98)).decimalPlaces(0);
+                returnValues[11] = returnValues[11].times(BigNumber(0.98)).decimalPlaces(0);
+                returnValues[12] = returnValues[12].times(BigNumber(0.98)).decimalPlaces(0);
               }
             }
 
@@ -830,7 +818,7 @@ export const multiRetry = (
               default:
             }
 
-            if (returnValues[largestIndex].isGreaterThan(requiredEthAmount)) {
+            if (returnValues[largestIndex].isGreaterThan(requiredEthAmount) && (maxTries > 0)) {
               console.log(
                 "odpredavam za " + returnValues[largestIndex] + "bo dobra cena"
               );
@@ -848,7 +836,6 @@ export const multiRetry = (
                     .then((wethOnContract) => {
                       ethStatus = BigNumber(wethOnContract);
                     });
-                  return intrade;
                 })
                 .on("error", function (hash) {
                   console.log("resell nevysiel, skusam zas");
@@ -890,6 +877,7 @@ export const multiRetry = (
                       );
 
                       multiRetry(
+                        tradeInFrom,
                         1,
                         2,
                         amount,
@@ -902,6 +890,7 @@ export const multiRetry = (
                         minBack,
                         ourGasPrice,
                         gasStationTraderPrice,
+                        ethUsed,
                         1200
                       );
                     } else {
@@ -917,7 +906,6 @@ export const multiRetry = (
                           .then((wethOnContract) => {
                             ethStatus = BigNumber(wethOnContract);
                           });
-                        return intrade;
                       } else {
                         console.log("mame blocek FR !!!!!!!!!");
                       }
@@ -926,14 +914,13 @@ export const multiRetry = (
 
                   .on("error", function (hash) {
                     // 1- mame error z FS - koncime, cakame dalsiu prilezitost
-                    // 2- mame error z BS v block1 situacii - ideme do
+                    // 2- mame error z BS v block1 situacii - ideme do resell
                     // 3- mame error v last sell po retries, treba skusit este raz cely resell
 
                     if (mode === 1) {
                       // 1- mame error z FS - koncime, cakame dalsiu prilezitost
                       console.log("FR nevysiel, cakame na dalsiu prilezitost");
                       intrade = 0;
-                      return intrade;
                     } else {
                       // mode here is 2 - takze ide o BS
                       // 2- mame error z BS v block1 situacii, nepodarilo sa  - ideme do resell cyklu, hladame pomaly BS
@@ -942,6 +929,7 @@ export const multiRetry = (
                       if (maxTries === 0) {
                         // 2- mame error z BS v block1 situacii - ideme do resell cyklu
                         multiRetry(
+                          tradeInFrom,
                           1,
                           2,
                           amount,
@@ -954,6 +942,7 @@ export const multiRetry = (
                           requiredEthAmount,
                           ourGasPrice,
                           gasStationTraderPrice,
+                          ethUsed,
                           1200
                         );
                       } else {
