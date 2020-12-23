@@ -25,6 +25,7 @@ import SushiRouterABI from "./sushiRouterABI.js";
 import ERC20ABI from "./ERC20ABI.js";
 import BigNumber from "bignumber.js";
 import {intrade, setIntrade} from "./src/intrade.js"
+import {ethStatus, setEthStatus} from "./src/ethStatus.js"
 import request from "request";
 
 import {
