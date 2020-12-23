@@ -108,10 +108,9 @@ var maxGasPrice = BigNumber(501000000000);
 const frontRunAmountMaxMultiplier = 0.9;
 const frontRunAmountMinMultiplier = 0.4;
 
-var intrade = 0;
+intrade = 0;
 var counter = 0;
 
-var ethStatus = BigNumber(0);
 wethContract.methods
   .balanceOf(KONTRAKTADRESA)
   .call()
@@ -447,8 +446,6 @@ app.post("/hook", async (req, res) => {
           finalAmount,
           Kontrakt,
           Kontrakt1,
-          Kontrakt,
-          Kontrakt1,
           FSwallet,
           BSwallet,
           token1address,
@@ -469,8 +466,6 @@ app.post("/hook", async (req, res) => {
           finalAmount,
           Kontrakt,
           Kontrakt1,
-          Kontrakt,
-          Kontrakt1,
           FSwallet,
           BSwallet,
           token1address,
@@ -488,8 +483,6 @@ app.post("/hook", async (req, res) => {
           1,
           2,
           finalAmount,
-          Kontrakt,
-          Kontrakt1,
           Kontrakt,
           Kontrakt1,
           FSwallet,
