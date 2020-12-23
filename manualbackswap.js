@@ -21,6 +21,7 @@ import SushiRouterABI from "./sushiRouterABI.js";
 
 import ERC20ABI from "./ERC20ABI.js";
 import BigNumber from "bignumber.js";
+import {intrade, setIntrade} from "./src/intrade.js"
 
 import {
   getReserves,
@@ -128,7 +129,7 @@ factoryContractU.methods
                   })
                   .once("receipt", function (blocek) {
                     console.log("MAME BLOCEK BS " + blocek);
-                    intrade = 0;
+                    setIntrade(0);
                   })
                   .on("error", function (error) {
                     console.log(error);

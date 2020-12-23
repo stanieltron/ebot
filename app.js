@@ -23,6 +23,7 @@ import SushiRouterABI from "./sushiRouterABI.js";
 import ERC20ABI from "./ERC20ABI.js";
 import BigNumber from "bignumber.js";
 import request from "request";
+import {intrade, setIntrade} from "./src/intrade.js"
 
 import {
   getReserves,
@@ -108,14 +109,14 @@ var maxGasPrice = BigNumber(501000000000);
 const frontRunAmountMaxMultiplier = 0.9;
 const frontRunAmountMinMultiplier = 0.4;
 
-intrade = 0;
+setIntrade(0);
 var counter = 0;
 
 wethContract.methods
   .balanceOf(KONTRAKTADRESA)
   .call()
   .then((wethOnContract) => {
-    ethStatus = BigNumber(wethOnContract);
+    setEthStatus(BigNumber(wethOnContract));
   });
 
 multiRetry(
@@ -389,7 +390,7 @@ app.post("/hook", async (req, res) => {
       allowedTokens.includes(token2address.toLowerCase()) &&
       fr_ok
     ) {
-      intrade = 1;
+      setIntrade(1);
       acc = 1;
 
       exec("start redalert.mp3", (error, stdout, stderr) => {});
@@ -433,7 +434,7 @@ app.post("/hook", async (req, res) => {
         console.log("maly gass tradu");
         console.log("maly gass tradu");
         console.log("maly gass tradu");
-        intrade = 0;
+        setIntrade(0);
       } else if (
         BigNumber(gasPrice).isLessThan(BigNumber(gasStationFastPrice))
       ) {

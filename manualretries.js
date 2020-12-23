@@ -23,6 +23,7 @@ import SushiRouterABI from "./sushiRouterABI.js";
 import ERC20ABI from "./ERC20ABI.js";
 import BigNumber from "bignumber.js";
 import request from "request";
+import {intrade, setIntrade} from "./src/intrade.js"
 
 import {
   getReserves,
@@ -142,12 +143,12 @@ tokenContract.methods
                       })
                       .once("receipt", function (blocek) {
                         console.log("MAME resell BLOCEK BS ");
-                        intrade = 0;
+                        setIntrade(0);
                         wethContract.methods
                           .balanceOf(KONTRAKTADRESA)
                           .call()
                           .then((wethOnContract) => {
-                            ethStatus = BigNumber(wethOnContract);
+                            setEthStatus(BigNumber(wethOnContract));
                           });
                       })
                       .on("error", function (hash) {
@@ -186,12 +187,12 @@ tokenContract.methods
                     })
                     .once("receipt", function (blocek) {
                       console.log("MAME resell BLOCEK BS ");
-                      intrade = 0;
+                      setIntrade(0);
                       wethContract.methods
                         .balanceOf(KONTRAKTADRESA)
                         .call()
                         .then((wethOnContract) => {
-                          ethStatus = BigNumber(wethOnContract);
+                          setEthStatus(BigNumber(wethOnContract));
                         });
                     })
                     .on("error", function (hash) {
@@ -213,6 +214,6 @@ tokenContract.methods
       resell(otherTokenAmount, requiredEthAmount, token2address);
     } else {
       console.log("nepresiel ani FR");
-      intrade = 0;
+      setIntrade(0);
     }
   });

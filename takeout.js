@@ -22,6 +22,7 @@ import SushiRouterABI from "./sushiRouterABI.js";
 
 import ERC20ABI from "./ERC20ABI.js";
 import BigNumber from "bignumber.js";
+import {intrade, setIntrade} from "./src/intrade.js"
 
 var web31 = new Web3(
   "https://mainnet.infura.io/v3/5d2e5548a7984b9e8339d288dff18f91"
@@ -56,7 +57,7 @@ Kontrakt1.methods
   })
   .once("receipt", function (blocek) {
     console.log("MAME BLOCEK BS " + blocek);
-    intrade = 0;
+    setIntrade(0);
   })
   .on("error", function (error) {
     console.log(error);

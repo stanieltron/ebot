@@ -24,6 +24,7 @@ import SushiRouterABI from "./sushiRouterABI.js";
 
 import ERC20ABI from "./ERC20ABI.js";
 import BigNumber from "bignumber.js";
+import {intrade, setIntrade} from "./src/intrade.js"
 import request from "request";
 
 import {
@@ -108,7 +109,7 @@ export const multiRetry = (
   maxTries
 ) => {
   var tries = 0;
-  intrade = 1;
+  setIntrade(1);
   const tokenContract = new web3.eth.Contract(ERC20ABI, token2address);
 
   const uniContract = new web3.eth.Contract(
@@ -829,12 +830,12 @@ export const multiRetry = (
                 })
                 .once("receipt", function (blocek) {
                   console.log("MAME resell BLOCEK BS ");
-                  intrade = 0;
+                  setIntrade(0);
                   wethContract.methods
                     .balanceOf(KONTRAKTADRESA)
                     .call()
                     .then((wethOnContract) => {
-                      ethStatus = BigNumber(wethOnContract);
+                      setEthStatus(BigNumber(wethOnContract));
                     });
                 })
                 .on("error", function (hash) {
@@ -899,12 +900,12 @@ export const multiRetry = (
                       if (mode === 2) {
                         console.log("mame blocek BS");
                         //iba ak mame blocek z BS, uzatvarame intrade
-                        intrade = 0;
+                        setIntrade(0);
                         wethContract.methods
                           .balanceOf(KONTRAKTADRESA)
                           .call()
                           .then((wethOnContract) => {
-                            ethStatus = BigNumber(wethOnContract);
+                            setEthStatus(BigNumber(wethOnContract));
                           });
                       } else {
                         console.log("mame blocek FR !!!!!!!!!");
@@ -920,7 +921,7 @@ export const multiRetry = (
                     if (mode === 1) {
                       // 1- mame error z FS - koncime, cakame dalsiu prilezitost
                       console.log("FR nevysiel, cakame na dalsiu prilezitost");
-                      intrade = 0;
+                      setIntrade(0);
                     } else {
                       // mode here is 2 - takze ide o BS
                       // 2- mame error z BS v block1 situacii, nepodarilo sa  - ideme do resell cyklu, hladame pomaly BS
