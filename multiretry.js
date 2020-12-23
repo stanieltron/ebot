@@ -129,7 +129,7 @@ export const multiRetry = (
   const uniTrade = (mode) => {
     if (mode === 1) {
       return Kontrakt.methods
-        .frontUni(amount, requiredEthAmount, token2address)
+        .frontUni(amount, requiredEthAmount, [token1address,token2address])
         .send({
           from: FSwallet[0].address,
           gas: BigNumber(200000),
@@ -137,7 +137,7 @@ export const multiRetry = (
           value: 0,
         });
     } else {
-      return Kontrakt1.methods.backUni(requiredEthAmount, token2address).send({
+      return Kontrakt1.methods.backUni(requiredEthAmount, [token2address,token1address]).send({
         from: BSwallet[0].address,
         gas: BigNumber(200000),
         gasPrice: BSgasPrice,
@@ -149,7 +149,7 @@ export const multiRetry = (
   const sushiTrade = () => {
     if (mode === 1) {
       return Kontrakt.methods
-        .frontSushi(amount, requiredEthAmount, token2address)
+        .frontSushi(amount, requiredEthAmount, [token1address,token2address])
         .send({
           from: FSwallet[0].address,
           gas: BigNumber(200000),
@@ -158,7 +158,7 @@ export const multiRetry = (
         });
     } else {
       return Kontrakt1.methods
-        .backSushi(requiredEthAmount, token2address)
+        .backSushi(requiredEthAmount, [token2address,token1address])
         .send({
           from: BSwallet[0].address,
           gas: BigNumber(200000),
@@ -168,11 +168,11 @@ export const multiRetry = (
     }
   };
 
-  const balancer2Trade = (mode, path) => {
+  const balancer2Trade = () => {
     console.log("execute balancer2Trade");
     if (mode === 1) {
       return Kontrakt.methods
-        .frontBalancer2(amount, requiredEthAmount, token2address, path)
+        .frontBalancer2(amount, requiredEthAmount, [token1address,token2address])
         .send({
           from: FSwallet[0].address,
           gas: BigNumber(200000),
@@ -181,7 +181,7 @@ export const multiRetry = (
         });
     } else {
       return Kontrakt1.methods
-        .backBalancer2(requiredEthAmount, token2address)
+        .backBalancer2(requiredEthAmount, [token2address,token1address])
         .send({
           from: BSwallet[0].address,
           gas: BigNumber(200000),
@@ -195,7 +195,7 @@ export const multiRetry = (
     console.log("execute balancer3Trade");
     if (mode === 1) {
       return Kontrakt.methods
-        .frontBalancer3(amount, requiredEthAmount, token2address, path)
+        .frontBalancer3(amount, requiredEthAmount, [token1address,token2address])
         .send({
           from: FSwallet[0].address,
           gas: BigNumber(200000),
@@ -204,7 +204,7 @@ export const multiRetry = (
         });
     } else {
       return Kontrakt1.methods
-        .backBalancer3(requiredEthAmount, token2address)
+        .backBalancer3(requiredEthAmount, [token2address,token1address])
         .send({
           from: BSwallet[0].address,
           gas: BigNumber(200000),
@@ -218,7 +218,7 @@ export const multiRetry = (
     console.log("execute balancer4Trade");
     if (mode === 1) {
       return Kontrakt.methods
-        .frontBalancer4(amount, requiredEthAmount, token2address, path)
+        .frontBalancer4(amount, requiredEthAmount, [token1address,token2address])
         .send({
           from: FSwallet[0].address,
           gas: BigNumber(200000),
@@ -227,7 +227,7 @@ export const multiRetry = (
         });
     } else {
       return Kontrakt1.methods
-        .backBalancer4(requiredEthAmount, token2address)
+        .backBalancer4(requiredEthAmount, [token2address,token1address])
         .send({
           from: BSwallet[0].address,
           gas: BigNumber(200000),
@@ -241,7 +241,7 @@ export const multiRetry = (
     console.log("execute balancer5Trade");
     if (mode === 1) {
       return Kontrakt.methods
-        .frontBalancer5(amount, requiredEthAmount, token2address, path)
+        .frontBalancer5(amount, requiredEthAmount, [token1address,token2address])
         .send({
           from: FSwallet[0].address,
           gas: BigNumber(200000),
@@ -250,7 +250,7 @@ export const multiRetry = (
         });
     } else {
       return Kontrakt1.methods
-        .backBalancer5(requiredEthAmount, token2address)
+        .backBalancer5(requiredEthAmount, [token2address,token1address])
         .send({
           from: BSwallet[0].address,
           gas: BigNumber(200000),
@@ -264,7 +264,7 @@ export const multiRetry = (
     console.log("execute uniDAITrade");
     if (mode === 1) {
       return Kontrakt.methods
-        .frontUniDAI(amount, requiredEthAmount, token2address)
+        .frontUniDAI(amount, requiredEthAmount, [token1address,daiAddress,token2address])
         .send({
           from: FSwallet[0].address,
           gas: BigNumber(200000),
@@ -273,7 +273,7 @@ export const multiRetry = (
         });
     } else {
       return Kontrakt1.methods
-        .backUniDAI(requiredEthAmount, token2address)
+        .backUniDAI(requiredEthAmount, [token2address,daiAddress,token1address])
         .send({
           from: BSwallet[0].address,
           gas: BigNumber(200000),
@@ -287,7 +287,7 @@ export const multiRetry = (
     console.log("execute uniUSDCTrade");
     if (mode === 1) {
       return Kontrakt.methods
-        .frontUniUSDC(amount, requiredEthAmount, token2address)
+        .frontUniUSDC(amount, requiredEthAmount, [token1address,usdcAddress,token2address])
         .send({
           from: FSwallet[0].address,
           gas: BigNumber(200000),
@@ -296,7 +296,7 @@ export const multiRetry = (
         });
     } else {
       return Kontrakt1.methods
-        .backUniUSDC(requiredEthAmount, token2address)
+        .backUniUSDC(requiredEthAmount, [token2address,usdcAddress,token1address])
         .send({
           from: BSwallet[0].address,
           gas: BigNumber(200000),
@@ -310,7 +310,7 @@ export const multiRetry = (
     console.log("execute uniUSDTTrade");
     if (mode === 1) {
       return Kontrakt.methods
-        .frontUniUSDT(amount, requiredEthAmount, token2address)
+        .frontUniUSDT(amount, requiredEthAmount, [token1address,usdtAddress,token2address])
         .send({
           from: FSwallet[0].address,
           gas: BigNumber(200000),
@@ -319,7 +319,7 @@ export const multiRetry = (
         });
     } else {
       return Kontrakt1.methods
-        .backUniUSDT(requiredEthAmount, token2address)
+        .backUniUSDT(requiredEthAmount, [token2address,usdtAddress,token1address])
         .send({
           from: BSwallet[0].address,
           gas: BigNumber(200000),
@@ -333,7 +333,7 @@ export const multiRetry = (
     console.log("execute uniDAITrade");
     if (mode === 1) {
       return Kontrakt.methods
-        .frontUniWBTC(amount, requiredEthAmount, token2address)
+        .frontUniWBTC(amount, requiredEthAmount, [token1address,wbtcAddress,token2address])
         .send({
           from: FSwallet[0].address,
           gas: BigNumber(200000),
@@ -342,7 +342,7 @@ export const multiRetry = (
         });
     } else {
       return Kontrakt1.methods
-        .backUniWBTC(requiredEthAmount, token2address)
+        .backUniWBTC(requiredEthAmount, [token2address,wbtcAddress,token1address])
         .send({
           from: BSwallet[0].address,
           gas: BigNumber(200000),
@@ -356,7 +356,7 @@ export const multiRetry = (
     console.log("execute uniDAITrade");
     if (mode === 1) {
       return Kontrakt.methods
-        .frontSushiDAI(amount, requiredEthAmount, token2address)
+        .frontSushiDAI(amount, requiredEthAmount, [token1address,daiAddress,token2address])
         .send({
           from: FSwallet[0].address,
           gas: BigNumber(200000),
@@ -365,7 +365,7 @@ export const multiRetry = (
         });
     } else {
       return Kontrakt1.methods
-        .backSushiDAI(requiredEthAmount, token2address)
+        .backSushiDAI(requiredEthAmount, [token2address,daiAddress,token1address])
         .send({
           from: BSwallet[0].address,
           gas: BigNumber(200000),
@@ -379,7 +379,7 @@ export const multiRetry = (
     console.log("execute sushiUSDCTrade");
     if (mode === 1) {
       return Kontrakt.methods
-        .frontSushiUSDC(amount, requiredEthAmount, token2address)
+        .frontSushiUSDC(amount, requiredEthAmount, [token1address,usdcAddress,token2address])
         .send({
           from: BSwallet[0].address,
           gas: BigNumber(200000),
@@ -388,7 +388,7 @@ export const multiRetry = (
         });
     } else {
       return Kontrakt1.methods
-        .backSushiUSDC(requiredEthAmount, token2address)
+        .backSushiUSDC(requiredEthAmount, [token2address,usdcAddress,token1address])
         .send({
           from: FSwallet[0].address,
           gas: BigNumber(200000),
@@ -402,7 +402,7 @@ export const multiRetry = (
     console.log("execute sushiUSDtTrade");
     if (mode === 1) {
       return Kontrakt.methods
-        .frontSushiUSDT(amount, requiredEthAmount, token2address)
+        .frontSushiUSDT(amount, requiredEthAmount, [token1address,usdtAddress,token2address])
         .send({
           from: BSwallet[0].address,
           gas: BigNumber(200000),
@@ -411,7 +411,7 @@ export const multiRetry = (
         });
     } else {
       return Kontrakt1.methods
-        .backSushiUSDT(requiredEthAmount, token2address)
+        .backSushiUSDT(requiredEthAmount, [token2address,usdtAddress,token1address])
         .send({
           from: FSwallet[0].address,
           gas: BigNumber(200000),
@@ -425,7 +425,7 @@ export const multiRetry = (
     console.log("execute uniWBTCTrade");
     if (mode === 1) {
       return Kontrakt.methods
-        .frontSushiWBTC(amount, requiredEthAmount, token2address)
+        .frontSushiWBTC(amount, requiredEthAmount, [token1address,wbtcAddress,token2address])
         .send({
           from: BSwallet[0].address,
           gas: BigNumber(200000),
@@ -434,7 +434,7 @@ export const multiRetry = (
         });
     } else {
       return Kontrakt1.methods
-        .backSushiWBTC(requiredEthAmount, token2address)
+        .backSushiWBTC(requiredEthAmount, [token2address,wbtcAddress,token1address])
         .send({
           from: FSwallet[0].address,
           gas: BigNumber(200000),
