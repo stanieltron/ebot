@@ -1084,20 +1084,20 @@ export const multiRetry = (
 //   3
 //  );
 
-multiRetry(
-  "uni",
-  1,
-  2,
-  BigNumber(100000000000000000),
-  Kontrakt,
-  Kontrakt1,
-  mainWallet,
-  bsWallet,
-  token1address,
-  token2address,
-  BigNumber(2352789625493007400),
-  BigNumber(80000000000),
-  BigNumber(80000000000),
-  BigNumber(2352789625493007400),
-  1
-);
+// multiRetry(
+//   "uni",
+//   1,
+//   2,
+//   BigNumber(100000000000000000),
+//   Kontrakt,
+//   Kontrakt1,
+//   mainWallet,
+//   bsWallet,
+//   token1address,
+//   token2address,
+//   BigNumber(2352789625493007400),
+//   BigNumber(80000000000),
+//   BigNumber(80000000000),
+//   BigNumber(2352789625493007400),
+//   1
+// );
