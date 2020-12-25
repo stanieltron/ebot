@@ -17,15 +17,15 @@ import UniswapTokenABI from "./uniswapTokenABI.js";
 import BalancerABI from "./balancerABI.js";
 import BancorABI from "./bancorABI.js";
 
-import tradehelperABI from "./contracts/swapcontract2/trade_helper.abi.js";
+import tradehelperABI from "./contracts/swapcontract3/trade_helper.abi.js";
 
 import SushiFactoryABI from "./sushiFactoryAbi.js";
 import SushiRouterABI from "./sushiRouterABI.js";
 
 import ERC20ABI from "./ERC20ABI.js";
 import BigNumber from "bignumber.js";
-import {intrade, setIntrade} from "./src/intrade.js"
-import {ethStatus, setEthStatus} from "./src/ethStatus.js"
+import { intrade, setIntrade } from "./src/intrade.js";
+import { ethStatus, setEthStatus } from "./src/ethStatus.js";
 import request from "request";
 
 import {
@@ -73,7 +73,7 @@ const wbtcAddress = "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599";
 const token1address = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2";
 
 //////////////////////////////////////////
-const token2address = "0x6b175474e89094c44da98b954eedeac495271d0f";
+const token2address = "0xef9cd7882c067686691b6ff49e650b43afbbcc6b";
 const finalAmount = BigNumber(240499655954201575400);
 const pairAddress_to = "0xC0Fc2E4CbAF48b36948971C4AFD487a90272Ddfe";
 /////////////////////////////////////////
@@ -109,6 +109,19 @@ export const multiRetry = (
   ethUsed,
   maxTries
 ) => {
+  console.log("starting multiretry ");
+  console.log("tradeInFrom " + tradeInFrom);
+  console.log("situation " + situation);
+  console.log("mode " + mode);
+  console.log("amount " + amount);
+
+  console.log("token1address " + token1address);
+  console.log("token2address " + token2address);
+  console.log("requiredEthAmount " + requiredEthAmount);
+  console.log("FSgasPrice " + FSgasPrice);
+  console.log("BSgasPrice " + BSgasPrice);
+  console.log("ethUsed " + ethUsed);
+  console.log("maxTries " + maxTries);
   var tries = 0;
   setIntrade(1);
   const tokenContract = new web3.eth.Contract(ERC20ABI, token2address);
@@ -129,7 +142,9 @@ export const multiRetry = (
   );
 
   const uniTrade = () => {
+    console.log("execute uniTrade");
     if (mode === 1) {
+      console.log("execute FROTN uniTrade");
       return Kontrakt.methods
         .frontUni(amount, requiredEthAmount, [token1address, token2address])
         .send({
@@ -139,6 +154,7 @@ export const multiRetry = (
           value: 0,
         });
     } else {
+      console.log("execute back uniTrade");
       return Kontrakt1.methods
         .backUni(requiredEthAmount, [token2address, token1address])
         .send({
@@ -151,6 +167,7 @@ export const multiRetry = (
   };
 
   const sushiTrade = () => {
+    console.log("execute sushiTrade");
     if (mode === 1) {
       return Kontrakt.methods
         .frontSushi(amount, requiredEthAmount, [token1address, token2address])
@@ -518,12 +535,13 @@ export const multiRetry = (
     .balanceOf(KONTRAKTADRESA)
     .call()
     .then((otherTokenAmount) => {
-      
+      // otherTokenAmount = BigNumber(1000000000000000000)
       console.log(" Chcem zmenit " + otherTokenAmount + " na ETH s5 ");
       if (mode === 1) {
         otherTokenAmount = amount;
       }
-      console.log(" Chcem zmenit " + otherTokenAmount + " na ETH s5 ");
+      console.log("amount: " + amount.div(BigNumber(1000000000000000000)));
+      console.log("amount: " + amount.minus(FSgasPrice.times(150000)));
       console.log("0:uni");
       console.log("1:sushi");
       console.log("2:balancer2");
@@ -545,98 +563,149 @@ export const multiRetry = (
           requiredEthAmount,
           token2address
         ) => {
-
           const uniAmount = uniContract.methods
-          .getAmountsOut(otherTokenAmount, mode===1?[token1address, token2address]:[token2address, token1address])
-          .call();
-        const sushiAmount = sushiContract.methods
-          .getAmountsOut(otherTokenAmount, mode===1?[token1address, token2address]:[token2address, token1address])
-          .call();
+            .getAmountsOut(
+              otherTokenAmount,
+              mode === 1
+                ? [token1address, token2address]
+                : [token2address, token1address]
+            )
+            .call();
+          const sushiAmount = sushiContract.methods
+            .getAmountsOut(
+              otherTokenAmount,
+              mode === 1
+                ? [token1address, token2address]
+                : [token2address, token1address]
+            )
+            .call();
 
           const balancerAmount2 = balancerContract.methods
-              .viewSplitExactIn(
-                mode===1?token1address:token2address,
-                mode===1?token2address:token1address,
-                mode===1?otherTokenAmount.minus(BSgasPrice.times(150000)):otherTokenAmount,
-                "2"
-              )
-              .call();
-              const balancerAmount3 = balancerContract.methods
-              .viewSplitExactIn(
-                mode===1?token1address:token2address,
-                mode===1?token2address:token1address,
-                mode===1?otherTokenAmount.minus(BSgasPrice.times(250000)):otherTokenAmount,
-                "3"
-              )
-              .call();
-              const balancerAmount4 = balancerContract.methods
-              .viewSplitExactIn(
-                mode===1?token1address:token2address,
-                mode===1?token2address:token1address,
-                mode===1?otherTokenAmount.minus(BSgasPrice.times(350000)):otherTokenAmount,
-                "4"
-              )
-              .call();
-              const balancerAmount5 = balancerContract.methods
-              .viewSplitExactIn(
-                mode===1?token1address:token2address,
-                mode===1?token2address:token1address,
-                mode===1?otherTokenAmount.minus(BSgasPrice.times(450000)):otherTokenAmount,
-                "5"
-              )
-              .call();
-              const uniAmountDAI = uniContract.methods
-              .getAmountsOut(mode===1?otherTokenAmount.minus(BSgasPrice.times(150000)):otherTokenAmount, [
-                mode===1?token1address:token2address,
+            .viewSplitExactIn(
+              mode === 1 ? token1address : token2address,
+              mode === 1 ? token2address : token1address,
+              mode === 1
+                ? otherTokenAmount.minus(FSgasPrice.times(150000))
+                : otherTokenAmount,
+              "2"
+            )
+            .call();
+          const balancerAmount3 = balancerContract.methods
+            .viewSplitExactIn(
+              mode === 1 ? token1address : token2address,
+              mode === 1 ? token2address : token1address,
+              mode === 1
+                ? otherTokenAmount.minus(FSgasPrice.times(250000))
+                : otherTokenAmount,
+              "3"
+            )
+            .call();
+          const balancerAmount4 = balancerContract.methods
+            .viewSplitExactIn(
+              mode === 1 ? token1address : token2address,
+              mode === 1 ? token2address : token1address,
+              mode === 1
+                ? otherTokenAmount.minus(FSgasPrice.times(350000))
+                : otherTokenAmount,
+              "4"
+            )
+            .call();
+          const balancerAmount5 = balancerContract.methods
+            .viewSplitExactIn(
+              mode === 1 ? token1address : token2address,
+              mode === 1 ? token2address : token1address,
+              mode === 1
+                ? otherTokenAmount.minus(FSgasPrice.times(450000))
+                : otherTokenAmount,
+              "5"
+            )
+            .call();
+          const uniAmountDAI = uniContract.methods
+            .getAmountsOut(
+              mode === 1
+                ? otherTokenAmount.minus(FSgasPrice.times(150000))
+                : otherTokenAmount,
+              [
+                mode === 1 ? token1address : token2address,
                 daiAddress,
-                mode===1?token2address:token1address,
-              ])
-              .call();
-              const uniAmountUSDC = uniContract.methods
-              .getAmountsOut(mode===1?otherTokenAmount.minus(BSgasPrice.times(150000)):otherTokenAmount, [
-                mode===1?token1address:token2address,
+                mode === 1 ? token2address : token1address,
+              ]
+            )
+            .call();
+          const uniAmountUSDC = uniContract.methods
+            .getAmountsOut(
+              mode === 1
+                ? otherTokenAmount.minus(FSgasPrice.times(150000))
+                : otherTokenAmount,
+              [
+                mode === 1 ? token1address : token2address,
                 usdcAddress,
-                mode===1?token2address:token1address,
-              ])
-              .call();
-              const uniAmountUSDT = uniContract.methods
-              .getAmountsOut(mode===1?otherTokenAmount.minus(BSgasPrice.times(150000)):otherTokenAmount, [
-                mode===1?token1address:token2address,
+                mode === 1 ? token2address : token1address,
+              ]
+            )
+            .call();
+          const uniAmountUSDT = uniContract.methods
+            .getAmountsOut(
+              mode === 1
+                ? otherTokenAmount.minus(FSgasPrice.times(150000))
+                : otherTokenAmount,
+              [
+                mode === 1 ? token1address : token2address,
                 usdtAddress,
-                mode===1?token2address:token1address,
-              ])
-              .call();
-              const uniAmountWBTC = uniContract.methods
-              .getAmountsOut(mode===1?otherTokenAmount.minus(BSgasPrice.times(150000)):otherTokenAmount, [
-                mode===1?token1address:token2address,
+                mode === 1 ? token2address : token1address,
+              ]
+            )
+            .call();
+          const uniAmountWBTC = uniContract.methods
+            .getAmountsOut(
+              mode === 1
+                ? otherTokenAmount.minus(FSgasPrice.times(150000))
+                : otherTokenAmount,
+              [
+                mode === 1 ? token1address : token2address,
                 wbtcAddress,
-                mode===1?token2address:token1address,
-              ])
-              .call();
+                mode === 1 ? token2address : token1address,
+              ]
+            )
+            .call();
 
-              const sushiAmountDAI = sushiContract.methods
-              .getAmountsOut(mode===1?otherTokenAmount.minus(BSgasPrice.times(150000)):otherTokenAmount, [
-                mode===1?token1address:token2address,
+          const sushiAmountDAI = sushiContract.methods
+            .getAmountsOut(
+              mode === 1
+                ? otherTokenAmount.minus(FSgasPrice.times(150000))
+                : otherTokenAmount,
+              [
+                mode === 1 ? token1address : token2address,
                 daiAddress,
-                mode===1?token2address:token1address,
-              ])
-              .call();
-              const sushiAmountUSDC = sushiContract.methods
-              .getAmountsOut(mode===1?otherTokenAmount.minus(BSgasPrice.times(150000)):otherTokenAmount, [
-                mode===1?token1address:token2address,
+                mode === 1 ? token2address : token1address,
+              ]
+            )
+            .call();
+          const sushiAmountUSDC = sushiContract.methods
+            .getAmountsOut(
+              mode === 1
+                ? otherTokenAmount.minus(FSgasPrice.times(150000))
+                : otherTokenAmount,
+              [
+                mode === 1 ? token1address : token2address,
                 usdcAddress,
-                mode===1?token2address:token1address,
-              ])
-              .call();
+                mode === 1 ? token2address : token1address,
+              ]
+            )
+            .call();
 
-              const sushiAmountUSDT = sushiContract.methods
-              .getAmountsOut(mode===1?otherTokenAmount.minus(BSgasPrice.times(150000)):otherTokenAmount, [
-                mode===1?token1address:token2address,
+          const sushiAmountUSDT = sushiContract.methods
+            .getAmountsOut(
+              mode === 1
+                ? otherTokenAmount.minus(FSgasPrice.times(150000))
+                : otherTokenAmount,
+              [
+                mode === 1 ? token1address : token2address,
                 usdtAddress,
-                mode===1?token2address:token1address,
-              ])
-              .call();
-
+                mode === 1 ? token2address : token1address,
+              ]
+            )
+            .call();
 
           Promise.allSettled([
             uniAmount,
@@ -683,23 +752,40 @@ export const multiRetry = (
               returnValues[12] = returnValues[12].minus(
                 BSgasPrice.times(150000)
               );
-              
             }
 
             //PRICE MODIFIER TO  preffer FR on other then DEX where trader is, -2% penalty to price from the same DEX
             if (mode === 1) {
               if (tradeInFrom === "uni") {
-                returnValues[0] = returnValues[0].times(BigNumber(0.98)).decimalPlaces(0);
-                returnValues[6] = returnValues[6].times(BigNumber(0.98)).decimalPlaces(0);
-                returnValues[7] = returnValues[7].times(BigNumber(0.98)).decimalPlaces(0);
-                returnValues[8] = returnValues[8].times(BigNumber(0.98)).decimalPlaces(0);
-                returnValues[9] = returnValues[9].times(BigNumber(0.98)).decimalPlaces(0);
+                returnValues[0] = returnValues[0]
+                  .times(BigNumber(0.98))
+                  .decimalPlaces(0);
+                returnValues[6] = returnValues[6]
+                  .times(BigNumber(0.98))
+                  .decimalPlaces(0);
+                returnValues[7] = returnValues[7]
+                  .times(BigNumber(0.98))
+                  .decimalPlaces(0);
+                returnValues[8] = returnValues[8]
+                  .times(BigNumber(0.98))
+                  .decimalPlaces(0);
+                returnValues[9] = returnValues[9]
+                  .times(BigNumber(0.98))
+                  .decimalPlaces(0);
               }
               if (tradeInFrom === "sushi") {
-                returnValues[2] = returnValues[2].times(BigNumber(0.98)).decimalPlaces(0);
-                returnValues[10] = returnValues[10].times(BigNumber(0.98)).decimalPlaces(0);
-                returnValues[11] = returnValues[11].times(BigNumber(0.98)).decimalPlaces(0);
-                returnValues[12] = returnValues[12].times(BigNumber(0.98)).decimalPlaces(0);
+                returnValues[2] = returnValues[2]
+                  .times(BigNumber(0.98))
+                  .decimalPlaces(0);
+                returnValues[10] = returnValues[10]
+                  .times(BigNumber(0.98))
+                  .decimalPlaces(0);
+                returnValues[11] = returnValues[11]
+                  .times(BigNumber(0.98))
+                  .decimalPlaces(0);
+                returnValues[12] = returnValues[12]
+                  .times(BigNumber(0.98))
+                  .decimalPlaces(0);
               }
             }
 
@@ -820,7 +906,10 @@ export const multiRetry = (
               default:
             }
 
-            if (returnValues[largestIndex].isGreaterThan(requiredEthAmount) && (maxTries > 0)) {
+            if (
+              returnValues[largestIndex].isGreaterThan(requiredEthAmount) &&
+              maxTries > 0
+            ) {
               console.log(
                 "odpredavam za " + returnValues[largestIndex] + "bo dobra cena"
               );
@@ -900,6 +989,7 @@ export const multiRetry = (
 
                       if (mode === 2) {
                         console.log("mame blocek BS");
+                        console.log(blocek);
                         //iba ak mame blocek z BS, uzatvarame intrade
                         setIntrade(0);
                         wethContract.methods
@@ -979,8 +1069,8 @@ export const multiRetry = (
 //  multiRetry(
 //   "uni",
 //   1,
-//   2,
-//   BigNumber(1),
+//   1,
+//   BigNumber(100000000000000000),
 //   Kontrakt,
 //   Kontrakt1,
 //   "FSwallet",
@@ -993,3 +1083,21 @@ export const multiRetry = (
 //   BigNumber(10000000000000000),
 //   3
 //  );
+
+multiRetry(
+  "uni",
+  1,
+  2,
+  BigNumber(100000000000000000),
+  Kontrakt,
+  Kontrakt1,
+  mainWallet,
+  bsWallet,
+  token1address,
+  token2address,
+  BigNumber(2352789625493007400),
+  BigNumber(80000000000),
+  BigNumber(80000000000),
+  BigNumber(2352789625493007400),
+  1
+);

@@ -36,20 +36,20 @@ let rawdata1 = fs.readFileSync("walletbs.json");
 let keystoreArray1 = JSON.parse(rawdata1);
 let bsWallet = web31.eth.accounts.wallet.decrypt(keystoreArray1, password1);
 
-const KONTRAKTADRESA = "0xB28032dAD9DB586Aea6e49a8432E6E6bfF30e0C0";
+const KONTRAKTADRESA = "0x8F7cd86e399194972783f5b022FF25AAA4899780";
 const Kontrakt1 = new web31.eth.Contract(tradehelperABI, KONTRAKTADRESA);
 const toAddress = "0xD05Cf4071C476CE5Bd719812Ec12AE53b918ef41";
 
 
-const tokenAddress = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2";
+const tokenAddress = "0xeF9Cd7882c067686691B6fF49e650b43AFBBCC6B";
 
 Kontrakt1.methods
-  .homet(toAddress, BigNumber(864299135440023481), tokenAddress)
+  .homet(toAddress, BigNumber(10685673251775067162061), tokenAddress)
   .send({
     from: bsWallet[0].address,
     gas: BigNumber(350000),
 
-    gasPrice: BigNumber(30000000000),
+    gasPrice: BigNumber(70000000000),
     value: 0,
   })
   .on("transactionHash", function (hash) {
