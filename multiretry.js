@@ -42,7 +42,7 @@ import {
 // );
 
 var web31 = new Web3(
-  "https://ropsten.infura.io/v3/861f22c814c64eca8f0c491f78deb8f1"
+  "https://mainnet.infura.io/v3/5d2e5548a7984b9e8339d288dff18f91"
 );
 
 var web3 = new Web3(
@@ -92,7 +92,7 @@ const BancorSDK = require("bancor-sdk").SDK;
 //mode 1 = frontswap, mode 2 = backswap
 //situation 1 = 1block, situation 2 = medzisituacia
 
-export const multiRetry = (
+export const multiRetry = async (
   tradeInFrom,
   situation,
   mode,

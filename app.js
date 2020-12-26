@@ -53,9 +53,7 @@ const usdtAddress = "0xdac17f958d2ee523a2206206994597c13d831ec7";
 const usdcAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48";
 const wbtcAddress = "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599";
 
-var weblocal = new Web3(
-  "127.0.0.1:8545"
-);
+var weblocal = new Web3(new Web3.providers.HttpProvider('http://localhost:8545'))
 
 var web3 = new Web3(
   "https://mainnet.infura.io/v3/5d2e5548a7984b9e8339d288dff18f91"
@@ -72,7 +70,7 @@ const uniRouter = "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D";
 const sushiRouter = "0xd9e1cE17f2641f24aE83637ab66a2cca9C378B9F";
 
 const wethContract = new web3.eth.Contract(ERC20ABI, wethAddress);
-const wethContracttest = new web3Test.eth.Contract(ERC20ABI, wethAddress);
+const wethContracttest = new weblocal.eth.Contract(ERC20ABI, wethAddress);
 
 /////////////////////
 // wallet file password
@@ -125,11 +123,9 @@ wethContract.methods
     setEthStatus(BigNumber(wethOnContract));
   });
 
-  wethContracttest.methods
-  .balanceOf(KONTRAKTADRESA)
-  .call()
-  .then((wethOnContract) => {
-    console.log(wethOnContract)
+  weblocal.eth.getPendingTransactions().then(pendings => {
+console.log("vidim tolko pending transactions na mainnete od mojej local nethermind nody: " + pendings.length)
+
   });
 
 ////////////////////////////////////////////////////////// GETTING TX
@@ -384,7 +380,7 @@ app.post("/hook", async (req, res) => {
       BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
       BigNumber(expectedProfit_max).isGreaterThan(BigNumber(0)) &&
       BigNumber(finalAmount).isGreaterThan(BigNumber(0)) &&
-      BigNumber(profitAfterGas_final).isGreaterThan(BigNumber(totalGas));
+      BigNumber(profitAfterGas_final).isGreaterThan(BigNumber(0));
     if (
       intrade === 0 &&
       req.body.status === "pending" &&
