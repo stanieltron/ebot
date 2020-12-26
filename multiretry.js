@@ -531,7 +531,7 @@ export const multiRetry = async (
 
   var tries = 0;
 
-  tokenContract.methods
+  await tokenContract.methods
     .balanceOf(KONTRAKTADRESA)
     .call()
     .then((otherTokenAmount) => {
