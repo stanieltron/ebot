@@ -957,7 +957,7 @@ export const multiRetry = async (
                       "MAME  HASH FR / posledny aftertries resell " + hash
                     );
                   })
-                  .once("receipt", function (blocek) {
+                  .once("receipt", async function (blocek) {
                     if (situation === 2) {
                       //situacia 2, znamena ze sme v medzi situacii, tj chceme aby sa riesili retries a hladala dobra backswap cena, puste sa cela funkcia s mode 2 = backswap
                       console.log("FS prebehol, hladame pomaly BS");
@@ -967,7 +967,7 @@ export const multiRetry = async (
                         BigNumber(10000000000000000)
                       );
 
-                      multiRetry(
+                      await multiRetry(
                         tradeInFrom,
                         1,
                         2,
@@ -1004,7 +1004,7 @@ export const multiRetry = async (
                     }
                   })
 
-                  .on("error", function (hash) {
+                  .on("error", async function (hash) {
                     // 1- mame error z FS - koncime, cakame dalsiu prilezitost
                     // 2- mame error z BS v block1 situacii - ideme do resell
                     // 3- mame error v last sell po retries, treba skusit este raz cely resell
@@ -1020,7 +1020,7 @@ export const multiRetry = async (
 
                       if (maxTries === 0) {
                         // 2- mame error z BS v block1 situacii - ideme do resell cyklu
-                        multiRetry(
+                        await multiRetry(
                           tradeInFrom,
                           1,
                           2,
