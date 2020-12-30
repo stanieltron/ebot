@@ -1,9 +1,9 @@
 /// https://tokenlists.org/token-list?url=tokens.1inch.eth
 const inchtokens = {
   "name": "1inch",
-  "timestamp": "2020-12-09T15:20:10+00:00",
+  "timestamp": "2020-12-22T20:32:27+00:00",
   "version": {
-    "major": 21,
+    "major": 31,
     "minor": 0,
     "patch": 0
   },
@@ -2921,7 +2921,7 @@ const inchtokens = {
       "address": "0x2baEcDf43734F22FD5c152DB08E3C27233F0c7d2",
       "chainId": 1,
       "name": "OMToken",
-      "symbol": "OM",
+      "symbol": "OMv1",
       "decimals": 18,
       "logoURI": "https://tokens.1inch.exchange/0x2baecdf43734f22fd5c152db08e3c27233f0c7d2.png"
     },
@@ -3988,6 +3988,318 @@ const inchtokens = {
       "symbol": "PIPT",
       "decimals": 18,
       "logoURI": "https://tokens.1inch.exchange/0x26607ac599266b21d13c7acf7942c7701a8b699c.png"
+    },
+    {
+      "address": "0x3218A02F8F8B5c3894ce30EB255F10Bcba13E654",
+      "chainId": 1,
+      "name": "MegaCryptoPolisMEGATokenMEGA",
+      "symbol": "MEGA",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x3218a02f8f8b5c3894ce30eb255f10bcba13e654.png"
+    },
+    {
+      "address": "0x07150e919B4De5fD6a63DE1F9384828396f25fDC",
+      "chainId": 1,
+      "name": "BaseProtocol",
+      "symbol": "BASE",
+      "decimals": 9,
+      "logoURI": "https://tokens.1inch.exchange/0x07150e919b4de5fd6a63de1f9384828396f25fdc.png"
+    },
+    {
+      "address": "0xD2dDa223b2617cB616c1580db421e4cFAe6a8a85",
+      "chainId": 1,
+      "name": "BondlyToken",
+      "symbol": "BONDLY",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0xd2dda223b2617cb616c1580db421e4cfae6a8a85.png"
+    },
+    {
+      "address": "0x9D79d5B61De59D882ce90125b18F74af650acB93",
+      "chainId": 1,
+      "name": "NeutrinoSystemBaseToken",
+      "symbol": "NSBT",
+      "decimals": 6,
+      "logoURI": "https://tokens.1inch.exchange/0x9d79d5b61de59d882ce90125b18f74af650acb93.png"
+    },
+    {
+      "address": "0xB62132e35a6c13ee1EE0f84dC5d40bad8d815206",
+      "chainId": 1,
+      "name": "Nexo",
+      "symbol": "NEXO",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0xb62132e35a6c13ee1ee0f84dc5d40bad8d815206.png"
+    },
+    {
+      "address": "0xFFC97d72E13E01096502Cb8Eb52dEe56f74DAD7B",
+      "chainId": 1,
+      "name": "AaveinterestbearingAAVE",
+      "symbol": "aAAVE",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0xffc97d72e13e01096502cb8eb52dee56f74dad7b.png"
+    },
+    {
+      "address": "0x05Ec93c0365baAeAbF7AefFb0972ea7ECdD39CF1",
+      "chainId": 1,
+      "name": "AaveinterestbearingBAT",
+      "symbol": "aBAT",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x05ec93c0365baaeabf7aeffb0972ea7ecdd39cf1.png"
+    },
+    {
+      "address": "0xA361718326c15715591c299427c62086F69923D9",
+      "chainId": 1,
+      "name": "AaveinterestbearingBUSD",
+      "symbol": "aBUSD",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0xa361718326c15715591c299427c62086f69923d9.png"
+    },
+    {
+      "address": "0x028171bCA77440897B824Ca71D1c56caC55b68A3",
+      "chainId": 1,
+      "name": "AaveinterestbearingDAI",
+      "symbol": "aDAI",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x028171bca77440897b824ca71d1c56cac55b68a3.png"
+    },
+    {
+      "address": "0xaC6Df26a590F08dcC95D5a4705ae8abbc88509Ef",
+      "chainId": 1,
+      "name": "AaveinterestbearingENJ",
+      "symbol": "aENJ",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0xac6df26a590f08dcc95d5a4705ae8abbc88509ef.png"
+    },
+    {
+      "address": "0x39C6b3e42d6A679d7D776778Fe880BC9487C2EDA",
+      "chainId": 1,
+      "name": "AaveinterestbearingKNC",
+      "symbol": "aKNC",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x39c6b3e42d6a679d7d776778fe880bc9487c2eda.png"
+    },
+    {
+      "address": "0xa06bC25B5805d5F8d82847D191Cb4Af5A3e873E0",
+      "chainId": 1,
+      "name": "AaveinterestbearingLINK",
+      "symbol": "aLINK",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0xa06bc25b5805d5f8d82847d191cb4af5a3e873e0.png"
+    },
+    {
+      "address": "0xa685a61171bb30d4072B338c80Cb7b2c865c873E",
+      "chainId": 1,
+      "name": "AaveinterestbearingMANA",
+      "symbol": "aMANA",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0xa685a61171bb30d4072b338c80cb7b2c865c873e.png"
+    },
+    {
+      "address": "0xc713e5E149D5D0715DcD1c156a020976e7E56B88",
+      "chainId": 1,
+      "name": "AaveinterestbearingMKR",
+      "symbol": "aMKR",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0xc713e5e149d5d0715dcd1c156a020976e7e56b88.png"
+    },
+    {
+      "address": "0xCC12AbE4ff81c9378D670De1b57F8e0Dd228D77a",
+      "chainId": 1,
+      "name": "AaveInterestbearingREN",
+      "symbol": "aREN",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0xcc12abe4ff81c9378d670de1b57f8e0dd228d77a.png"
+    },
+    {
+      "address": "0x35f6B052C598d933D69A4EEC4D04c73A191fE6c2",
+      "chainId": 1,
+      "name": "AaveinterestbearingSNX",
+      "symbol": "aSNX",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x35f6b052c598d933d69a4eec4d04c73a191fe6c2.png"
+    },
+    {
+      "address": "0x6C5024Cd4F8A59110119C56f8933403A539555EB",
+      "chainId": 1,
+      "name": "AaveinterestbearingSUSD",
+      "symbol": "aSUSD",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x6c5024cd4f8a59110119c56f8933403a539555eb.png"
+    },
+    {
+      "address": "0x101cc05f4A51C0319f570d5E146a8C625198e636",
+      "chainId": 1,
+      "name": "AaveinterestbearingTUSD",
+      "symbol": "aTUSD",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x101cc05f4a51c0319f570d5e146a8c625198e636.png"
+    },
+    {
+      "address": "0xB9D7CB55f463405CDfBe4E90a6D2Df01C2B92BF1",
+      "chainId": 1,
+      "name": "AaveinterestbearingUNI",
+      "symbol": "aUNI",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0xb9d7cb55f463405cdfbe4e90a6d2df01c2b92bf1.png"
+    },
+    {
+      "address": "0xBcca60bB61934080951369a648Fb03DF4F96263C",
+      "chainId": 1,
+      "name": "AaveinterestbearingUSDC",
+      "symbol": "aUSDC",
+      "decimals": 6,
+      "logoURI": "https://tokens.1inch.exchange/0xbcca60bb61934080951369a648fb03df4f96263c.png"
+    },
+    {
+      "address": "0x3Ed3B47Dd13EC9a98b44e6204A523E766B225811",
+      "chainId": 1,
+      "name": "AaveinterestbearingUSDT",
+      "symbol": "aUSDT",
+      "decimals": 6,
+      "logoURI": "https://tokens.1inch.exchange/0x3ed3b47dd13ec9a98b44e6204a523e766b225811.png"
+    },
+    {
+      "address": "0x9ff58f4fFB29fA2266Ab25e75e2A8b3503311656",
+      "chainId": 1,
+      "name": "AaveinterestbearingWBTC",
+      "symbol": "aWBTC",
+      "decimals": 8,
+      "logoURI": "https://tokens.1inch.exchange/0x9ff58f4ffb29fa2266ab25e75e2a8b3503311656.png"
+    },
+    {
+      "address": "0x030bA81f1c18d280636F32af80b9AAd02Cf0854e",
+      "chainId": 1,
+      "name": "AaveinterestbearingWETH",
+      "symbol": "aWETH",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x030ba81f1c18d280636f32af80b9aad02cf0854e.png"
+    },
+    {
+      "address": "0x5165d24277cD063F5ac44Efd447B27025e888f37",
+      "chainId": 1,
+      "name": "AaveinterestbearingYFI",
+      "symbol": "aYFI",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x5165d24277cd063f5ac44efd447b27025e888f37.png"
+    },
+    {
+      "address": "0xDf7FF54aAcAcbFf42dfe29DD6144A69b629f8C9e",
+      "chainId": 1,
+      "name": "AaveinterestbearingZRX",
+      "symbol": "aZRX",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0xdf7ff54aacacbff42dfe29dd6144a69b629f8c9e.png"
+    },
+    {
+      "address": "0xf644d4477cd8Db7791ceA3013CB053b3Fec4bEB3",
+      "chainId": 1,
+      "name": "CryptoenterLIONtoken",
+      "symbol": "LION",
+      "decimals": 8,
+      "logoURI": "https://tokens.1inch.exchange/0xf644d4477cd8db7791cea3013cb053b3fec4beb3.png"
+    },
+    {
+      "address": "0xA8e7AD77C60eE6f30BaC54E2E7c0617Bd7B5A03E",
+      "chainId": 1,
+      "name": "zLOT",
+      "symbol": "zLOT",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0xa8e7ad77c60ee6f30bac54e2e7c0617bd7b5a03e.png"
+    },
+    {
+      "address": "0x191557728e4d8CAa4Ac94f86af842148c0FA8F7E",
+      "chainId": 1,
+      "name": "ECOTOKEN",
+      "symbol": "ECO",
+      "decimals": 8,
+      "logoURI": "https://tokens.1inch.exchange/0x191557728e4d8caa4ac94f86af842148c0fa8f7e.png"
+    },
+    {
+      "address": "0xdc9Ac3C20D1ed0B540dF9b1feDC10039Df13F99c",
+      "chainId": 1,
+      "name": "UtrustToken",
+      "symbol": "UTK",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0xdc9ac3c20d1ed0b540df9b1fedc10039df13f99c.png"
+    },
+    {
+      "address": "0x3472A5A71965499acd81997a54BBA8D852C6E53d",
+      "chainId": 1,
+      "name": "Badger",
+      "symbol": "BADGER",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x3472a5a71965499acd81997a54bba8d852c6e53d.png"
+    },
+    {
+      "address": "0xc944E90C64B2c07662A292be6244BDf05Cda44a7",
+      "chainId": 1,
+      "name": "GraphToken",
+      "symbol": "GRT",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0xc944e90c64b2c07662a292be6244bdf05cda44a7.png"
+    },
+    {
+      "address": "0x5A98FcBEA516Cf06857215779Fd812CA3beF1B32",
+      "chainId": 1,
+      "name": "LidoDAOToken",
+      "symbol": "LDO",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x5a98fcbea516cf06857215779fd812ca3bef1b32.png"
+    },
+    {
+      "address": "0x77777FeDdddFfC19Ff86DB637967013e6C6A116C",
+      "chainId": 1,
+      "name": "TornadoCash",
+      "symbol": "TORN",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x77777feddddffc19ff86db637967013e6c6a116c.png"
+    },
+    {
+      "address": "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84",
+      "chainId": 1,
+      "name": "stETH",
+      "symbol": "stETH",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0xae7ab96520de3a18e5e111b5eaab095312d7fe84.png"
+    },
+    {
+      "address": "0xB4d930279552397bbA2ee473229f89Ec245bc365",
+      "chainId": 1,
+      "name": "MahaDAO",
+      "symbol": "MAHA",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0xb4d930279552397bba2ee473229f89ec245bc365.png"
+    },
+    {
+      "address": "0x57B946008913B82E4dF85f501cbAeD910e58D26C",
+      "chainId": 1,
+      "name": "MarlinPOND",
+      "symbol": "POND",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x57b946008913b82e4df85f501cbaed910e58d26c.png"
+    },
+    {
+      "address": "0x3593D125a4f7849a1B059E64F4517A86Dd60c95d",
+      "chainId": 1,
+      "name": "MANTRADAO",
+      "symbol": "OMv2",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x3593d125a4f7849a1b059e64f4517a86dd60c95d.png"
+    },
+    {
+      "address": "0x3432B6A60D23Ca0dFCa7761B7ab56459D9C964D0",
+      "chainId": 1,
+      "name": "FraxShare",
+      "symbol": "FXS",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x3432b6a60d23ca0dfca7761b7ab56459d9c964d0.png"
+    },
+    {
+      "address": "0x1fDaB294EDA5112B7d066ED8F2E4E562D5bCc664",
+      "chainId": 1,
+      "name": "Spice",
+      "symbol": "SPICE",
+      "decimals": 18,
+      "logoURI": "https://tokens.1inch.exchange/0x1fdab294eda5112b7d066ed8f2e4e562d5bcc664.png"
     }
   ],
   "logoURI": "https://1inch.exchange/assets/images/logo.png"
