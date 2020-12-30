@@ -125,9 +125,23 @@ wethContract.methods
 
   weblocal.eth.getPendingTransactions().then(pendings => {
 console.log("vidim tolko pending transactions na mainnete od mojej local nethermind nody: " + pendings.length)
-
   });
 
+  weblocal.eth.subscribe('pendingTransactions', function(error, result){
+    if (!error)
+        console.log(result);
+})
+.on("data", function(transaction){
+    console.log(transaction);
+});
+
+weblocal.eth.filter("pending").watch(
+  function(error,result){
+      if (!error) {
+          console.log(result);
+      }
+  }
+)
 ////////////////////////////////////////////////////////// GETTING TX
 app.post("/hook", async (req, res) => {
   counter++;
@@ -452,7 +466,7 @@ app.post("/hook", async (req, res) => {
           minAmountOut_final,
           ourGasPrice,
           gasStationTraderPrice,
-          finalAmount.plus(totalGas),
+          BigNumber(expectedProfit_final).plus(finalAmount),
           0
         );
         
@@ -474,9 +488,7 @@ app.post("/hook", async (req, res) => {
           gasStationTraderPrice,
           finalAmount.plus(totalGas),
           0
-        );
-
-        
+        );       
         multiRetry(
           "uni",
           1,
@@ -491,7 +503,7 @@ app.post("/hook", async (req, res) => {
           BigNumber(expectedProfit_final).plus(finalAmount),
           ourGasPrice,
           gasPrice,
-          finalAmount.plus(totalGas),
+          BigNumber(totalGas).plus(finalAmount),
           0
         );
       }
