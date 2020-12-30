@@ -987,7 +987,8 @@ export const multiRetry = async (
                     console.log("MAME HASH FAST BS " + hash);
                   })
                   .once("receipt", async function (blocek) {
-                    console.log("MAME Blocek FAST BS ");
+                    console.log("MAME Blocek FAST BS ");+
+                    setIntrade(0)
                   })
                   .once("error", async function (error) {
                     console.log("Nepresiel FAST BS");
@@ -1021,14 +1022,22 @@ export const multiRetry = async (
                             FSgasPrice,
                             BSgasPrice,
                             ethUsed,
-                            1200
+                            10
                           );
                         } else {
                           console.log("FS nezbehol, nejdeme pomaly BS");
+                          setIntrade(0)
                         }
                       });
                   });
               }
+
+
+
+
+
+
+              
             } else {
               //pomaly BS
               console.log("POMALY BS");
@@ -1284,17 +1293,17 @@ export const multiRetry = async (
 //   "uni",
 //   1,
 //   2,
-//   BigNumber(50000000000000000), //nepodstatne nepouziva sa pri pomalom BS
+//   BigNumber(100000000000000000), //nepodstatne nepouziva sa pri pomalom BS
 //   Kontrakt,
 //   Kontrakt1,
 //   mainWallet,
 //   bsWallet,
 //   token1address,
 //   token2address,
-//   BigNumber(50000000000000000), //kolko ETH chceme s5 z pomaleho BS
+//   BigNumber(100000000000000000), //kolko ETH chceme s5 z pomaleho BS
 //   BigNumber(80000000000),
 //   BigNumber(80000000000),
-//   BigNumber(60000000000000000), ////nepodstatne nepouziva sa pri pomalom BS
+//   BigNumber(100000000000000000), ////nepodstatne nepouziva sa pri pomalom BS
 //   10
 // );
 
@@ -1302,33 +1311,33 @@ export const multiRetry = async (
 //   "uni",
 //   1,
 //   1,
-//   BigNumber(50000000000000000),
+//   BigNumber(100000000000000000),
 //   Kontrakt,
 //   Kontrakt1,
 //   mainWallet,
 //   bsWallet,
 //   token1address,
 //   token2address,
-//   BigNumber(300000000000000000),
-//   BigNumber(140000000000),
+//   BigNumber(600000000000000000),
+//   BigNumber(120000000000),
 //   BigNumber(80000000000),
-//   BigNumber(60000000000000000),
+//   BigNumber(110000000000000000),
 //   0
 // );
 // multiRetry(
 //   "uni",
 //   1,
 //   2,
-//   BigNumber(50000000000000000),
+//   BigNumber(100000000000000000),
 //   Kontrakt,
 //   Kontrakt1,
 //   mainWallet,
 //   bsWallet,
 //   token1address,
 //   token2address,
-//   BigNumber(60000000000000000), //kolko ETH chceme s5 z pomaleho BS
+//   BigNumber(110000000000000000), 
 //   BigNumber(80000000000),
-//   BigNumber(110000000000),
-//   BigNumber(80000000000000000), ////nepodstatne nepouziva sa pri pomalom BS
+//   BigNumber(80000000000),
+//   BigNumber(100000000000000000), ////nepodstatne nepouziva sa pri pomalom BS
 //   0
 // );

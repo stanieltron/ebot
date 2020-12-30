@@ -23,8 +23,8 @@ import SushiRouterABI from "./sushiRouterABI.js";
 import ERC20ABI from "./ERC20ABI.js";
 import BigNumber from "bignumber.js";
 import request from "request";
-import {intrade, setIntrade} from "./src/intrade.js"
-import {ethStatus, setEthStatus} from "./src/ethStatus.js"
+import { intrade, setIntrade } from "./src/intrade.js";
+import { ethStatus, setEthStatus } from "./src/ethStatus.js";
 
 import {
   getReserves,
@@ -53,7 +53,9 @@ const usdtAddress = "0xdac17f958d2ee523a2206206994597c13d831ec7";
 const usdcAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48";
 const wbtcAddress = "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599";
 
-var weblocal = new Web3(new Web3.providers.HttpProvider('http://localhost:8545'))
+var weblocal = new Web3(
+  new Web3.providers.HttpProvider("http://localhost:8545")
+);
 
 var web3 = new Web3(
   "https://mainnet.infura.io/v3/5d2e5548a7984b9e8339d288dff18f91"
@@ -123,30 +125,30 @@ wethContract.methods
     setEthStatus(BigNumber(wethOnContract));
   });
 
-  weblocal.eth.getPendingTransactions().then(pendings => {
-console.log("vidim tolko pending transactions na mainnete od mojej local nethermind nody: " + pendings.length)
-  });
+// weblocal.eth.getPendingTransactions().then((pendings) => {
+//   console.log(
+//     "vidim tolko pending transactions na mainnete od mojej local nethermind nody: " +
+//       pendings.length
+//   );
+// });
 
-  weblocal.eth.subscribe('pendingTransactions', function(error, result){
-    if (!error)
-        console.log(result);
-})
-.on("data", function(transaction){
-    console.log(transaction);
-});
+// weblocal.eth
+//   .subscribe("pendingTransactions", function (error, result) {
+//     if (!error) console.log(result);
+//   })
+//   .on("data", function (transaction) {
+//     console.log(transaction);
+//   });
 
-weblocal.eth.filter("pending").watch(
-  function(error,result){
-      if (!error) {
-          console.log(result);
-      }
-  }
-)
+// weblocal.eth.filter("pending").watch(function (error, result) {
+//   if (!error) {
+//     console.log(result);
+//   }
+// });
 ////////////////////////////////////////////////////////// GETTING TX
 app.post("/hook", async (req, res) => {
   counter++;
   var mode = "";
-  
 
   const spotDate = new Date();
   const spotTime =
@@ -394,7 +396,7 @@ app.post("/hook", async (req, res) => {
       BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
       BigNumber(expectedProfit_max).isGreaterThan(BigNumber(0)) &&
       BigNumber(finalAmount).isGreaterThan(BigNumber(0)) &&
-      BigNumber(profitAfterGas_final).isGreaterThan(BigNumber(0));
+      BigNumber(profitAfterGas_final).isGreaterThan(BigNumber(totalGas));
     if (
       intrade === 0 &&
       req.body.status === "pending" &&
@@ -469,7 +471,6 @@ app.post("/hook", async (req, res) => {
           BigNumber(expectedProfit_final).plus(finalAmount),
           0
         );
-        
       } else {
         console.log("1block situacia");
         multiRetry(
@@ -488,7 +489,7 @@ app.post("/hook", async (req, res) => {
           gasStationTraderPrice,
           finalAmount.plus(totalGas),
           0
-        );       
+        );
         multiRetry(
           "uni",
           1,
