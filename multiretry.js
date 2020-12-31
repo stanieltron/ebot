@@ -73,7 +73,7 @@ const wbtcAddress = "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599";
 const token1address = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2";
 
 //////////////////////////////////////////
-const token2address = "0x514910771af9ca656af840dff83e8264ecf986ca";
+const token2address = "0xd2dda223b2617cb616c1580db421e4cfae6a8a85";
 
 const pairAddress_to = "0xC0Fc2E4CbAF48b36948971C4AFD487a90272Ddfe";
 /////////////////////////////////////////
@@ -975,6 +975,7 @@ export const multiRetry = async (
                   })
                   .on("error", async function (error) {
                     console.log("Nepresiel FS, nejdeme ani pomaly BS");
+                    setIntrade(0)
                     console.log(error);
                   });
               } else {
@@ -1040,8 +1041,8 @@ export const multiRetry = async (
               
             } else {
               //pomaly BS
-              console.log("POMALY BS");
-              console.log("CHCEME DOSTAT " + requiredEthAmount + " ETH s5");
+              // console.log("POMALY BS");
+              // console.log("CHCEME DOSTAT " + requiredEthAmount + " ETH s5");
               if (returnValues[largestIndex].isGreaterThan(requiredEthAmount)) {
                 console.log(
                   "odpredavam za " +
@@ -1302,9 +1303,9 @@ export const multiRetry = async (
 //   token2address,
 //   BigNumber(100000000000000000), //kolko ETH chceme s5 z pomaleho BS
 //   BigNumber(80000000000),
-//   BigNumber(80000000000),
+//   BigNumber(130000000000),
 //   BigNumber(100000000000000000), ////nepodstatne nepouziva sa pri pomalom BS
-//   10
+//   5
 // );
 
 // multiRetry(

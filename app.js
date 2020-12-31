@@ -160,10 +160,13 @@ app.post("/hook", async (req, res) => {
     ":" +
     spotDate.getMilliseconds();
 
+  var tradeFrom = "";
   if (req.body.to === uniRouter) {
+    tradeFrom = "uni";
     mode = 1;
     // console.log("mode " + mode);
   } else if (req.body.to === sushiRouter) {
+    tradeFrom = "sushi";
     mode = 2;
     //  console.log("mode " + mode);
     const hexData = req.body.input;
@@ -341,11 +344,27 @@ app.post("/hook", async (req, res) => {
           " " +
           spotTime +
           " E: " +
-          BigNumber(req.body.value).div(BigNumber(1000000000000000000)) +
+          BigNumber(req.body.value)
+            .div(BigNumber(1000000000000000000))
+            .decimalPlaces(4) +
+          "           " +
+          BigNumber(frontRunAmount_max)
+            .div(BigNumber(1000000000000000000))
+            .decimalPlaces(4) +
           " " +
-          req.body.status +
+          BigNumber(finalAmount)
+            .div(BigNumber(1000000000000000000))
+            .decimalPlaces(4) +
+          "           " +
+          BigNumber(profitAfterGas_max)
+            .div(BigNumber(1000000000000000000))
+            .decimalPlaces(4) +
           " " +
-          req.body.hash
+          BigNumber(profitAfterGas_final)
+            .div(BigNumber(1000000000000000000))
+            .decimalPlaces(4) +
+          " " +
+          from
       );
 
       // console.log(
@@ -396,7 +415,9 @@ app.post("/hook", async (req, res) => {
       BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
       BigNumber(expectedProfit_max).isGreaterThan(BigNumber(0)) &&
       BigNumber(finalAmount).isGreaterThan(BigNumber(0)) &&
-      BigNumber(profitAfterGas_final).isGreaterThan(BigNumber(totalGas));
+      BigNumber(profitAfterGas_final).isGreaterThan(
+        BigNumber(20000000000000000)
+      );
     if (
       intrade === 0 &&
       req.body.status === "pending" &&
@@ -455,7 +476,7 @@ app.post("/hook", async (req, res) => {
         console.log("medzi situacia");
 
         multiRetry(
-          "uni",
+          tradeFrom,
           2,
           1,
           finalAmount,
@@ -474,7 +495,7 @@ app.post("/hook", async (req, res) => {
       } else {
         console.log("1block situacia");
         multiRetry(
-          "uni",
+          tradeFrom,
           1,
           1,
           finalAmount,
@@ -491,7 +512,7 @@ app.post("/hook", async (req, res) => {
           0
         );
         multiRetry(
-          "uni",
+          tradeFrom,
           1,
           2,
           finalAmount,
