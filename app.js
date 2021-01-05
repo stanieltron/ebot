@@ -303,6 +303,9 @@ app.post("/hook", async (req, res) => {
       0
     );
 
+var minAcceptableProfit =    BigNumber(4000000000000000000) 
+var maxAffordableGas = BigNumber(expectedProfit_final).minus(minAcceptableProfit).minus(gasBs).div(BigNumber(1000000000))
+
     var profitAfterGas_final = BigNumber(expectedProfit_final).minus(totalGas);
     if (finalAmount === 0) {
       expectedProfit_final = 0;
