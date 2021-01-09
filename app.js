@@ -56,9 +56,13 @@ const wbtcAddress = "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599";
 var weblocal = new Web3(
   new Web3.providers.HttpProvider("http://localhost:8545")
 );
+const webSocketProvider = new Web3.providers.WebsocketProvider(
+  "ws://localhost:8545"
+);
+const web3Ws = new Web3(webSocketProvider);
 
 var web3 = new Web3(
-  "https://mainnet.infura.io/v3/5d2e5548a7984b9e8339d288dff18f91"
+  "https://mainnet.infura.io/v3/84d06ccef46c42d9be3806b3c5eeed70"
 );
 
 var web31 = new Web3(
@@ -125,26 +129,173 @@ wethContract.methods
     setEthStatus(BigNumber(wethOnContract));
   });
 
-// weblocal.eth.getPendingTransactions().then((pendings) => {
+weblocal.eth.extend({
+  property: "txpool",
+  methods: [
+    {
+      name: "content",
+      call: "txpool_content",
+    },
+    {
+      name: "inspect",
+      call: "txpool_inspect",
+    },
+    {
+      name: "status",
+      call: "txpool_status",
+    },
+  ],
+});
+
+//weblocal.eth.txpool.inspect().then(console.log).catch(console.error);
+
+// web3Ws.eth.getPendingTransactions().then((pendings) => {
 //   console.log(
 //     "vidim tolko pending transactions na mainnete od mojej local nethermind nody: " +
 //       pendings.length
 //   );
 // });
 
-// weblocal.eth
-//   .subscribe("pendingTransactions", function (error, result) {
-//     if (!error) console.log(result);
-//   })
-//   .on("data", function (transaction) {
-//     console.log(transaction);
+var counter = 0;
+web3Ws.eth
+  .subscribe("pendingTransactions", function (error, result) {
+    if (error) console.log(error);
+  })
+  .on("data", function (transaction) {
+    counter++;
+    if (counter % 100 == 0) console.log(counter);
+
+    web3Ws.eth.getTransaction(transaction).then(function (tx) {
+      if (tx != null) {
+        if (
+          tx.input != null &&
+          tx.input
+            .toString()
+            .toLowerCase()
+            .includes("6b175474e89094c44da98b954eedeac495271d0f")
+        ) {
+          web3.eth.getTransactionCount(tx.from).then(function (nonce) {
+            console.log(
+              tx.hash + " " + nonce + " " + tx.nonce + " " + tx.gasPrice
+            );
+          });
+        } else {
+          counter++;
+          if (counter % 1 == 0);
+        }
+      }
+    });
+  });
+
+// web3Ws.eth
+//   .getTransaction(
+//     "0xc0c596d7951e553115dd497bed17039a03a89b299e851670c2a94de7b8ae49c9"
+//   )
+//   .then(function (tx) {
+//     console.log(tx);
 //   });
+
+// var txObject = {
+//   from: "0xbd4afdd55cd97e52528e08dad93fc6579f364d15",
+//   to: "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+//   value: "10",
+//   data:
+//     "0x7ff36ab50000000000000000000000000000000000000000000000f880a1c63c0cb742460000000000000000000000000000000000000000000000000000000000000080000000000000000000000000bd4afdd55cd97e52528e08dad93fc6579f364d15000000000000000000000000000000000000000000000000000000005ff9d8090000000000000000000000000000000000000000000000000000000000000002000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000000000000000000000007eaf9c89037e4814dc0d9952ac7f888c784548db",
+// };
+
+// web3Ws.eth.call(txObject).then(function (tx) {
+//   console.log("tx");
+//   console.log("tx");
+//   console.log(tx);
+//   console.log("tx");
+//   console.log("tx");
+// });
+
+// web3Ws.eth.filter("pending").watch(function (error, result) {
+//   if (!error) {
+//     console.log(result);
+//   }
+// });
 
 // weblocal.eth.filter("pending").watch(function (error, result) {
 //   if (!error) {
 //     console.log(result);
 //   }
 // });
+
+// var LineByLineReader = require("line-by-line"),
+//   lr = new LineByLineReader("txlist.txt");
+
+// lr.on("line", async function (line) {
+//   // pause emitting of lines...
+//   lr.pause();
+//   await web3.eth.getTransaction(line).then(async function (tx) {
+//     if (tx != null) {
+//       console.log(tx.hash + " " + tx.blockNumber);
+//       var txs = [];
+//       var total = 0;
+//       await web3.eth.getBlock(tx.blockNumber).then(async function (block) {
+//         for (let i = 0; i < block.transactions.length; i++) {
+//           await web3.eth
+//             .getTransaction(block.transactions[i])
+//             .then(function (tx) {
+//               if (tx != null) {
+//                 txs.push(tx.gasPrice / 1000000000);
+//                 console.log(tx.gasPrice / 1000000000);
+//               }
+//             });
+//         }
+//         console.log("txs");
+//         var min = 999999;
+//         var max = 0;
+//         var string = "";
+//         for (let n = 0; n < txs.length; n++) {
+//           if (txs[n] < min && txs[n] > 10) {
+//             min = txs[n];
+//           }
+//           if (txs[n] > max) {
+//             max = txs[n];
+//           }
+//           string = string + "," + txs[n];
+//         }
+
+//         fs.appendFile(
+//           "gasy.csv",
+//           min +
+//             "," +
+//             txs[Math.floor(txs.length / 2)] +
+//             "," +
+//             max +
+//             +"," +
+//             string +
+//             "\r\n",
+
+//           function (err) {
+//             if (err) throw err;
+//           }
+//         );
+
+//         console.log(
+//           "min mid max " +
+//             min +
+//             " " +
+//             txs[Math.floor(txs.length / 2)] +
+//             " " +
+//             max
+//         );
+//         console.log("txs");
+//       });
+//     }
+//   });
+//   // ...do your asynchronous line processing..
+//   setTimeout(function () {
+//     // ...and continue emitting lines.
+//     lr.resume();
+//   }, 100);
+// });
+
+// web3.eth.getBlock("11594696").then(function (block) {console.log("block")
+// console.log(block)})
 ////////////////////////////////////////////////////////// GETTING TX
 app.post("/hook", async (req, res) => {
   counter++;
@@ -303,8 +454,11 @@ app.post("/hook", async (req, res) => {
       0
     );
 
-var minAcceptableProfit =    BigNumber(4000000000000000000) 
-var maxAffordableGas = BigNumber(expectedProfit_final).minus(minAcceptableProfit).minus(gasBs).div(BigNumber(1000000000))
+    var minAcceptableProfit = BigNumber(4000000000000000000);
+    var maxAffordableGas = BigNumber(expectedProfit_final)
+      .minus(minAcceptableProfit)
+      .minus(gasBs)
+      .div(BigNumber(1000000000));
 
     var profitAfterGas_final = BigNumber(expectedProfit_final).minus(totalGas);
     if (finalAmount === 0) {

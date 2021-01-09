@@ -83,7 +83,7 @@ const requiredEthAmount = BigNumber(1.61).times(100000000000000000000);
 import { createRequire } from "module";
 
 const require = createRequire(import.meta.url);
-const BancorSDK = require("bancor-sdk").SDK;
+
 // const requiredEthAmount = BigNumber(1796723642).plus(
 //   BigNumber(1000000000000000000)
 // );
@@ -975,7 +975,7 @@ export const multiRetry = async (
                   })
                   .on("error", async function (error) {
                     console.log("Nepresiel FS, nejdeme ani pomaly BS");
-                    setIntrade(0)
+                    setIntrade(0);
                     console.log(error);
                   });
               } else {
@@ -988,8 +988,8 @@ export const multiRetry = async (
                     console.log("MAME HASH FAST BS " + hash);
                   })
                   .once("receipt", async function (blocek) {
-                    console.log("MAME Blocek FAST BS ");+
-                    setIntrade(0)
+                    console.log("MAME Blocek FAST BS ");
+                    +setIntrade(0);
                   })
                   .once("error", async function (error) {
                     console.log("Nepresiel FAST BS");
@@ -1027,18 +1027,11 @@ export const multiRetry = async (
                           );
                         } else {
                           console.log("FS nezbehol, nejdeme pomaly BS");
-                          setIntrade(0)
+                          setIntrade(0);
                         }
                       });
                   });
               }
-
-
-
-
-
-
-              
             } else {
               //pomaly BS
               // console.log("POMALY BS");
@@ -1336,7 +1329,7 @@ export const multiRetry = async (
 //   bsWallet,
 //   token1address,
 //   token2address,
-//   BigNumber(110000000000000000), 
+//   BigNumber(110000000000000000),
 //   BigNumber(80000000000),
 //   BigNumber(80000000000),
 //   BigNumber(100000000000000000), ////nepodstatne nepouziva sa pri pomalom BS
