@@ -1,7 +1,7 @@
 import fs from "fs";
 import { doRequest } from "./utils/request-helper.js"
 
-const updateTokenList = async () => {
+export const updateTokenList = async () => {
     const unitokens = JSON.parse(await doRequest("https://gateway.ipfs.io/ipns/tokens.uniswap.org"))
     const geckotokens = JSON.parse(await doRequest("https://tokens.coingecko.com/uniswap/all.json"))
     const inchtokens = JSON.parse(await doRequest("http://tokens.1inch.eth.link/"))
