@@ -176,7 +176,13 @@ web3Ws.eth
         ) {
           web3.eth.getTransactionCount(tx.from).then(function (nonce) {
             console.log(
-              tx.hash + " " + nonce + " " + tx.nonce + " " + tx.gasPrice
+              tx.hash +
+                " " +
+                nonce +
+                " " +
+                tx.nonce +
+                " " +
+                tx.gasPrice / 1000000000
             );
           });
         } else {
