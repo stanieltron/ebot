@@ -26,6 +26,7 @@ import ERC20ABI from "./ERC20ABI.js";
 import BigNumber from "bignumber.js";
 import { intrade, setIntrade } from "./src/intrade.js";
 import { ethStatus, setEthStatus } from "./src/ethStatus.js";
+import { fsEthUsed, setFsEthUsed } from "./src/fsEthUsed.js";
 import request from "request";
 
 import { maxGassTracked, setMaxGassTracked } from "./src/maxGassTracked.js";
@@ -965,7 +966,7 @@ export const multiRetry = async (
                   })
                   .once("receipt", async function (blocek) {
                     console.log("MAME Blocek FAST FR ");
-                    setInFs;
+                    setInFs(0);
                     if (situation === 2) {
                       console.log("FS prebehol, hladame pomaly BS");
                       //treba stanovit nove requiredEthAmount, kedze povodne bolo nastavene vlastne minAmountOut na frontswap
@@ -993,6 +994,7 @@ export const multiRetry = async (
                   })
                   .on("error", async function (error) {
                     console.log("Nepresiel FS, nejdeme ani pomaly BS");
+                    setInFs(0);
                     setIntrade(0);
                     console.log(error);
                   });
@@ -1041,7 +1043,7 @@ export const multiRetry = async (
                             FSgasPrice,
                             BSgasPrice,
                             ethUsed,
-                            10
+                            1200
                           );
                         } else {
                           console.log("FS nezbehol, nejdeme pomaly BS");
@@ -1076,12 +1078,27 @@ export const multiRetry = async (
                   })
                   .once("error", async function (hash) {
                     console.log("POMALY BS nevysiel, skusam zas");
+                    //****************************** */
+                    //****************************** */
+                    //****************************** */
+                    //****************************** */
                     setTimeout(function () {
-                      resell(
-                        otherTokenAmount,
-                        requiredEthAmount,
-                        token2address
-                      );
+                      if (tries > 100) {
+                        resell(
+                          otherTokenAmount,
+                          BigNumber(fsEthUsed).plus(
+                            BigNumber(20000000000000000)
+                          ),
+                          token2address
+                        );
+                      } else {
+                        resell(
+                          otherTokenAmount,
+                          requiredEthAmount,
+                          token2address
+                        );
+                      }
+
                       tries = tries - 1;
                     }, 2000);
                   });

@@ -32,7 +32,8 @@ import {
   maxGassAffordable,
   setMaxGassAffordable,
 } from "./src/maxGassAffordable.js";
-
+import { fsGassUsed } from "./src/fsGassUsed.js";
+import { fsEthUsed, setFsEthUsed } from "./src/fsEthUsed.js";
 import {
   getReserves,
   expectedProfit,
@@ -49,7 +50,6 @@ const PORT = 3000;
 app.use(bodyParser.json());
 
 import { createRequire } from "module";
-import { fsGassUsed } from "./src/fsGassUsed.js";
 
 const require = createRequire(import.meta.url);
 
@@ -115,6 +115,8 @@ const Kontrakt1 = new web31.eth.Contract(tradehelperABI, KONTRAKTADRESA);
 // PENDING PHASE FILLED IN VARIABLES
 const pendingData = {};
 const pendingTXs = {};
+var poolTracked = "";
+var fsTracked;
 
 const slipFR_expected = 2;
 const slipFR_allowed = 2;
@@ -180,10 +182,14 @@ web3Ws.eth
           // console.log(tx);
           if (
             tx.input != null &&
-            tx.input
+            (tx.input
               .toString()
               .toLowerCase()
-              .includes(tokenTracked.toLowerCase().substring(2))
+              .includes(tokenTracked.toLowerCase().substring(2)) ||
+              tx.input
+                .toString()
+                .toLowerCase()
+                .includes(poolTracked.toLowerCase().substring(2)))
           ) {
             web3.eth.getTransactionCount(tx.from).then(function (nonce) {
               console.log(
@@ -212,6 +218,23 @@ web3Ws.eth
                   );
                   //FS MULTIRETRY
                   console.log("DO new trade with higher gas of " + tx.gasPrice);
+                  multiRetry(
+                    fsTracked.tradeInFrom,
+                    fsTracked.situation,
+                    fsTracked.mode,
+                    fsTracked.amount,
+                    fsTracked.Kontrakt,
+                    fsTracked.Kontrakt1,
+                    fsTracked.FSwallet,
+                    fsTracked.BSwallet,
+                    fsTracked.token1address,
+                    fsTracked.token2address,
+                    fsTracked.requiredEthAmount,
+                    fsTracked.FSgasPrice,
+                    fsTracked.BSgasPrice,
+                    fsTracked.ethUsed,
+                    fsTracked.maxTries
+                  );
                 }
               }
             });
@@ -414,9 +437,9 @@ app.post("/hook", async (req, res) => {
     }
 
     //console.log("");
-    finalAmount = frontRunAmount_max;
-    expectedProfit_final = expectedProfit_max;
-    profitAfterGas_final = profitAfterGas_max;
+    // finalAmount = frontRunAmount_max;
+    // expectedProfit_final = expectedProfit_max;
+    // profitAfterGas_final = profitAfterGas_max;
 
     if (intrade === 0 && req.body.status === "pending") {
       // console.log(
@@ -465,7 +488,7 @@ app.post("/hook", async (req, res) => {
       BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
       BigNumber(expectedProfit_max).isGreaterThan(BigNumber(0)) &&
       BigNumber(finalAmount).isGreaterThan(BigNumber(0)) &&
-      BigNumber(profitAfterGas_final).isGreaterThan(BigNumber(0));
+      BigNumber(profitAfterGas_final).isGreaterThan(BigNumber(totalGas));
     if (
       intrade === 0 &&
       req.body.status === "pending" &&
@@ -474,8 +497,13 @@ app.post("/hook", async (req, res) => {
       fr_ok
     ) {
       setIntrade(1);
-
+      poolTracked = pairAddress_to;
       setInFs(1);
+      setFsEthUsed(
+        BigNumber(finalAmount)
+          .plus(BigNumber(maxGassTracked))
+          .times(BigNumber(fsGassUsed))
+      );
       setMaxGassTracked(ourGasPrice);
       setTokenTracked(token2address.toString());
       setMaxGassAffordable(
@@ -544,30 +572,47 @@ app.post("/hook", async (req, res) => {
         console.log("maxPrice " + maxGasPrice);
         console.log("");
         console.log("nas gassPrice " + maxGassTracked);
-        console.log("maxGassAffordable " + maxGassAffordable);
+        console.log(
+          "maxGassAffordable " +
+            BigNumber(maxGassAffordable).div(BigNumber(1000000000)) +
+            " gwei"
+        );
         console.log("************************");
-        setTimeout(function () {
-          console.log("FS akoze ukonceny " + maxGassTracked);
-          setInFs(0);
-          setIntrade(0);
-        }, 25000);
-        // multiRetry(
-        //   tradeFrom,
-        //   2,
-        //   1,
-        //   finalAmount,
-        //   Kontrakt,
-        //   Kontrakt1,
-        //   mainWallet,
-        //   bsWallet,
-        //   token1address,
-        //   token2address,
-        //   minAmountOut_final,
-        //   ourGasPrice,
-        //   gasStationTraderPrice,
-        //   BigNumber(expectedProfit_final).plus(finalAmount),
-        //   0
-        // );
+
+        multiRetry(
+          tradeFrom,
+          2,
+          1,
+          finalAmount,
+          Kontrakt,
+          Kontrakt1,
+          mainWallet,
+          bsWallet,
+          token1address,
+          token2address,
+          minAmountOut_final,
+          ourGasPrice,
+          gasStationTraderPrice,
+          BigNumber(expectedProfit_final).plus(finalAmount),
+          0
+        );
+        fsTracked = {
+          tradeInFrom: tradeFrom,
+          situation: 2,
+          mode: 1,
+          amount: finalAmount,
+          Kontrakt: Kontrakt,
+          Kontrakt1: Kontrakt1,
+          FSwallet: mainWallet,
+          BSwallet: bsWallet,
+          token1address: token1address,
+          token2address: token2address,
+          requiredEthAmount: minAmountOut_final,
+          FSgasPrice: ourGasPrice,
+          BSgasPrice: gasStationTraderPrice,
+          ethUsed: BigNumber(expectedProfit_final).plus(finalAmount),
+          maxTries: 0,
+        };
       } else {
         console.log("1block situacia");
 
@@ -588,46 +633,57 @@ app.post("/hook", async (req, res) => {
         console.log("maxGassAffordable " + maxGassAffordable);
         console.log("************************");
 
-        setTimeout(function () {
-          console.log("FS akoze ukonceny " + maxGassTracked);
-          setInFs(0);
-          setIntrade(0);
-        }, 25000);
-
-        // multiRetry(
-        //   tradeFrom,
-        //   1,
-        //   1,
-        //   finalAmount,
-        //   Kontrakt,
-        //   Kontrakt1,
-        //   mainWallet,
-        //   bsWallet,
-        //   token1address,
-        //   token2address,
-        //   minAmountOut_final,
-        //   ourGasPrice,
-        //   gasStationTraderPrice,
-        //   finalAmount.plus(totalGas),
-        //   0
-        // );
-        // multiRetry(
-        //   tradeFrom,
-        //   1,
-        //   2,
-        //   finalAmount,
-        //   Kontrakt,
-        //   Kontrakt1,
-        //   mainWallet,
-        //   bsWallet,
-        //   token1address,
-        //   token2address,
-        //   BigNumber(expectedProfit_final).plus(finalAmount),
-        //   ourGasPrice,
-        //   gasPrice,
-        //   BigNumber(totalGas).plus(finalAmount),
-        //   0
-        // );
+        multiRetry(
+          tradeFrom,
+          1,
+          1,
+          finalAmount,
+          Kontrakt,
+          Kontrakt1,
+          mainWallet,
+          bsWallet,
+          token1address,
+          token2address,
+          minAmountOut_final,
+          ourGasPrice,
+          gasStationTraderPrice,
+          finalAmount.plus(totalGas),
+          0
+        );
+        fsTracked = {
+          tradeInFrom: tradeFrom,
+          situation: 1,
+          mode: 1,
+          amount: finalAmount,
+          Kontrakt: Kontrakt,
+          Kontrakt1: Kontrakt1,
+          FSwallet: mainWallet,
+          BSwallet: bsWallet,
+          token1address: token1address,
+          token2address: token2address,
+          requiredEthAmount: minAmountOut_final,
+          FSgasPrice: ourGasPrice,
+          BSgasPrice: gasStationTraderPrice,
+          ethUsed: finalAmount.plus(totalGas),
+          maxTries: 0,
+        };
+        multiRetry(
+          tradeFrom,
+          1,
+          2,
+          finalAmount,
+          Kontrakt,
+          Kontrakt1,
+          mainWallet,
+          bsWallet,
+          token1address,
+          token2address,
+          BigNumber(expectedProfit_final).plus(finalAmount),
+          ourGasPrice,
+          gasPrice,
+          BigNumber(totalGas).plus(finalAmount),
+          0
+        );
       }
       //TRADY*****************************
       //TRADY*****************************
