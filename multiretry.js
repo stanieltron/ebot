@@ -28,6 +28,11 @@ import { intrade, setIntrade } from "./src/intrade.js";
 import { ethStatus, setEthStatus } from "./src/ethStatus.js";
 import request from "request";
 
+import { maxGassTracked, setMaxGassTracked } from "./src/maxGassTracked.js";
+import { tokenTracked, setTokenTracked } from "./src/tokenTracked.js";
+import { inFs, setInFs } from "./src/inFs.js";
+import { fsGassUsed, setFsGassUsed } from "./src/fsGassUsed.js";
+
 import {
   getReserves,
   expectedProfit,
@@ -891,42 +896,55 @@ export const multiRetry = async (
             switch (largestIndex) {
               case 0:
                 chosenTrade = uniTrade;
+                setFsGassUsed = BigNumber(100000);
                 break;
               case 1:
                 chosenTrade = sushiTrade;
+                setFsGassUsed = BigNumber(100000);
                 break;
               case 2:
                 chosenTrade = balancer2Trade;
+                setFsGassUsed = BigNumber(200000);
                 break;
               case 3:
                 chosenTrade = balancer3Trade;
+                setFsGassUsed = BigNumber(300000);
                 break;
               case 4:
                 chosenTrade = balancer4Trade;
+                setFsGassUsed = BigNumber(400000);
                 break;
               case 5:
                 chosenTrade = balancer5Trade;
+                setFsGassUsed = BigNumber(500000);
                 break;
               case 6:
                 chosenTrade = uniDAITrade;
+                setFsGassUsed = BigNumber(150000);
                 break;
               case 7:
                 chosenTrade = uniUSDCTrade;
+                setFsGassUsed = BigNumber(150000);
                 break;
               case 8:
                 chosenTrade = uniUSDTTrade;
+                setFsGassUsed = BigNumber(150000);
                 break;
               case 9:
                 chosenTrade = uniWBTCTrade;
+                setFsGassUsed = BigNumber(150000);
                 break;
               case 10:
                 chosenTrade = sushiDAITrade;
+                setFsGassUsed = BigNumber(150000);
                 break;
               case 11:
                 chosenTrade = sushiUSDCTrade;
+                setFsGassUsed = BigNumber(150000);
                 break;
               case 12:
                 chosenTrade = sushiUSDTTrade;
+                setFsGassUsed = BigNumber(150000);
                 break;
               // case 13:
               //   chosenTrade = sushiWBTCTrade(mode);
@@ -947,7 +965,7 @@ export const multiRetry = async (
                   })
                   .once("receipt", async function (blocek) {
                     console.log("MAME Blocek FAST FR ");
-
+                    setInFs;
                     if (situation === 2) {
                       console.log("FS prebehol, hladame pomaly BS");
                       //treba stanovit nove requiredEthAmount, kedze povodne bolo nastavene vlastne minAmountOut na frontswap

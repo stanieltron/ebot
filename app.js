@@ -25,6 +25,13 @@ import BigNumber from "bignumber.js";
 import request from "request";
 import { intrade, setIntrade } from "./src/intrade.js";
 import { ethStatus, setEthStatus } from "./src/ethStatus.js";
+import { maxGassTracked, setMaxGassTracked } from "./src/maxGassTracked.js";
+import { tokenTracked, setTokenTracked } from "./src/tokenTracked.js";
+import { inFs, setInFs } from "./src/inFs.js";
+import {
+  maxGassAffordable,
+  setMaxGassAffordable,
+} from "./src/maxGassAffordable.js";
 
 import {
   getReserves,
@@ -42,6 +49,7 @@ const PORT = 3000;
 app.use(bodyParser.json());
 
 import { createRequire } from "module";
+import { fsGassUsed } from "./src/fsGassUsed.js";
 
 const require = createRequire(import.meta.url);
 
@@ -156,152 +164,63 @@ weblocal.eth.extend({
 //   );
 // });
 
-var counter = 0;
+var counter2 = 0;
+
 web3Ws.eth
   .subscribe("pendingTransactions", function (error, result) {
     if (error) console.log(error);
   })
   .on("data", function (transaction) {
-    counter++;
-    if (counter % 100 == 0) console.log(counter);
+    if (counter2 % 1000 === 0) console.log(counter2);
+    counter2++;
+    if (inFs === 1) {
+      web3Ws.eth.getTransaction(transaction).then(function (tx) {
+        if (tx != null) {
+          console.log("sme inFS " + tx.hash);
+          // console.log(tx);
+          if (
+            tx.input != null &&
+            tx.input
+              .toString()
+              .toLowerCase()
+              .includes(tokenTracked.toLowerCase().substring(2))
+          ) {
+            web3.eth.getTransactionCount(tx.from).then(function (nonce) {
+              console.log(
+                tx.hash +
+                  " " +
+                  nonce +
+                  " " +
+                  tx.nonce +
+                  " " +
+                  tx.gasPrice / 1000000000 +
+                  " " +
+                  BigNumber(maxGassTracked).div(BigNumber(1000000000))
+              );
 
-    web3Ws.eth.getTransaction(transaction).then(function (tx) {
-      if (tx != null) {
-        if (
-          tx.input != null &&
-          tx.input
-            .toString()
-            .toLowerCase()
-            .includes("6b175474e89094c44da98b954eedeac495271d0f")
-        ) {
-          web3.eth.getTransactionCount(tx.from).then(function (nonce) {
-            console.log(
-              tx.hash +
-                " " +
-                nonce +
-                " " +
-                tx.nonce +
-                " " +
-                tx.gasPrice / 1000000000
-            );
-          });
-        } else {
-          counter++;
-          if (counter % 1 == 0);
+              if (nonce - tx.nonce < 1) {
+                if (
+                  BigNumber(tx.gasPrice).isGreaterThan(
+                    BigNumber(maxGassTracked)
+                  ) &&
+                  BigNumber(tx.gasPrice).isLessThan(
+                    BigNumber(maxGassAffordable).div(BigNumber(fsGassUsed))
+                  )
+                ) {
+                  setMaxGassTracked(
+                    BigNumber(tx.gasPrice).plus(BigNumber(1100000000))
+                  );
+                  //FS MULTIRETRY
+                  console.log("DO new trade with higher gas of " + tx.gasPrice);
+                }
+              }
+            });
+          }
         }
-      }
-    });
+      });
+    }
   });
 
-// web3Ws.eth
-//   .getTransaction(
-//     "0xc0c596d7951e553115dd497bed17039a03a89b299e851670c2a94de7b8ae49c9"
-//   )
-//   .then(function (tx) {
-//     console.log(tx);
-//   });
-
-// var txObject = {
-//   from: "0xbd4afdd55cd97e52528e08dad93fc6579f364d15",
-//   to: "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
-//   value: "10",
-//   data:
-//     "0x7ff36ab50000000000000000000000000000000000000000000000f880a1c63c0cb742460000000000000000000000000000000000000000000000000000000000000080000000000000000000000000bd4afdd55cd97e52528e08dad93fc6579f364d15000000000000000000000000000000000000000000000000000000005ff9d8090000000000000000000000000000000000000000000000000000000000000002000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000000000000000000000007eaf9c89037e4814dc0d9952ac7f888c784548db",
-// };
-
-// web3Ws.eth.call(txObject).then(function (tx) {
-//   console.log("tx");
-//   console.log("tx");
-//   console.log(tx);
-//   console.log("tx");
-//   console.log("tx");
-// });
-
-// web3Ws.eth.filter("pending").watch(function (error, result) {
-//   if (!error) {
-//     console.log(result);
-//   }
-// });
-
-// weblocal.eth.filter("pending").watch(function (error, result) {
-//   if (!error) {
-//     console.log(result);
-//   }
-// });
-
-// var LineByLineReader = require("line-by-line"),
-//   lr = new LineByLineReader("txlist.txt");
-
-// lr.on("line", async function (line) {
-//   // pause emitting of lines...
-//   lr.pause();
-//   await web3.eth.getTransaction(line).then(async function (tx) {
-//     if (tx != null) {
-//       console.log(tx.hash + " " + tx.blockNumber);
-//       var txs = [];
-//       var total = 0;
-//       await web3.eth.getBlock(tx.blockNumber).then(async function (block) {
-//         for (let i = 0; i < block.transactions.length; i++) {
-//           await web3.eth
-//             .getTransaction(block.transactions[i])
-//             .then(function (tx) {
-//               if (tx != null) {
-//                 txs.push(tx.gasPrice / 1000000000);
-//                 console.log(tx.gasPrice / 1000000000);
-//               }
-//             });
-//         }
-//         console.log("txs");
-//         var min = 999999;
-//         var max = 0;
-//         var string = "";
-//         for (let n = 0; n < txs.length; n++) {
-//           if (txs[n] < min && txs[n] > 10) {
-//             min = txs[n];
-//           }
-//           if (txs[n] > max) {
-//             max = txs[n];
-//           }
-//           string = string + "," + txs[n];
-//         }
-
-//         fs.appendFile(
-//           "gasy.csv",
-//           min +
-//             "," +
-//             txs[Math.floor(txs.length / 2)] +
-//             "," +
-//             max +
-//             +"," +
-//             string +
-//             "\r\n",
-
-//           function (err) {
-//             if (err) throw err;
-//           }
-//         );
-
-//         console.log(
-//           "min mid max " +
-//             min +
-//             " " +
-//             txs[Math.floor(txs.length / 2)] +
-//             " " +
-//             max
-//         );
-//         console.log("txs");
-//       });
-//     }
-//   });
-//   // ...do your asynchronous line processing..
-//   setTimeout(function () {
-//     // ...and continue emitting lines.
-//     lr.resume();
-//   }, 100);
-// });
-
-// web3.eth.getBlock("11594696").then(function (block) {console.log("block")
-// console.log(block)})
 ////////////////////////////////////////////////////////// GETTING TX
 app.post("/hook", async (req, res) => {
   counter++;
@@ -384,17 +303,15 @@ app.post("/hook", async (req, res) => {
     const gas = BigNumber(req.body.gas);
     const gasPrice = BigNumber(req.body.gasPrice);
 
-    var ourGasPrice = BigNumber(0);
-
     var ourGasPrice = gasPrice.times(BigNumber(5));
 
-    if (BigNumber(ourGasPrice).isGreaterThan(maxGasPrice)) {
-      ourGasPrice = BigNumber(maxGasPrice);
+    if (BigNumber(maxGassTracked).isGreaterThan(maxGasPrice)) {
+      ourGasPrice = maxGasPrice;
     }
     // if (BigNumber(ourGasPrice).isGreaterThan(BigNumber(251000000000))) {
     //   ourGasPrice = BigNumber(251000000000);
     // }
-    const gasFr = BigNumber(ourGasPrice).times(gas);
+    const gasFr = BigNumber(maxGassTracked).times(gas);
     const gasBs = BigNumber(gasPrice).times(gas);
 
     const totalGas = gasFr.plus(gasBs);
@@ -497,6 +414,9 @@ app.post("/hook", async (req, res) => {
     }
 
     //console.log("");
+    finalAmount = frontRunAmount_max;
+    expectedProfit_final = expectedProfit_max;
+    profitAfterGas_final = profitAfterGas_max;
 
     if (intrade === 0 && req.body.status === "pending") {
       // console.log(
@@ -527,41 +447,8 @@ app.post("/hook", async (req, res) => {
             .div(BigNumber(1000000000000000000))
             .decimalPlaces(4) +
           " " +
-          from
+          allowedTokens.includes(token2address.toLowerCase())
       );
-
-      // console.log(
-      //   "eth na penazenke " +
-      //     BigNumber(ethStatus).div(BigNumber(1000000000000000000))
-      // );
-      // console.log(
-      //   "frontRunAmount_max " +
-      //     BigNumber(frontRunAmount_max).div(BigNumber(1000000000000000000))
-      // );
-      // console.log(
-      //   "frontRunAmount_min " +
-      //     BigNumber(frontRunAmount_min).div(BigNumber(1000000000000000000))
-      // );
-      // console.log(
-      //   "profitAfterGas_max " +
-      //     BigNumber(profitAfterGas_max).div(BigNumber(1000000000000000000))
-      // );
-      // console.log(
-      //   "finalAmount " +
-      //     BigNumber(finalAmount).div(BigNumber(1000000000000000000))
-      // );
-      // console.log(
-      //   "expectedProfit_final " +
-      //     BigNumber(expectedProfit_final).div(BigNumber(1000000000000000000))
-      // );
-      // console.log(
-      //   "profitAfterGas_final " +
-      //     BigNumber(profitAfterGas_final).div(BigNumber(1000000000000000000))
-      // );
-      // console.log(
-      //   "token naporiadku " +
-      //     allowedTokens.includes(token2address.toLowerCase())
-      // );
 
       // console.log("");
     } else if (intrade === 1) {
@@ -578,9 +465,7 @@ app.post("/hook", async (req, res) => {
       BigNumber(frontRunAmount_max).isGreaterThan(BigNumber(0)) &&
       BigNumber(expectedProfit_max).isGreaterThan(BigNumber(0)) &&
       BigNumber(finalAmount).isGreaterThan(BigNumber(0)) &&
-      BigNumber(profitAfterGas_final).isGreaterThan(
-        BigNumber(20000000000000000)
-      );
+      BigNumber(profitAfterGas_final).isGreaterThan(BigNumber(0));
     if (
       intrade === 0 &&
       req.body.status === "pending" &&
@@ -589,6 +474,13 @@ app.post("/hook", async (req, res) => {
       fr_ok
     ) {
       setIntrade(1);
+
+      setInFs(1);
+      setMaxGassTracked(ourGasPrice);
+      setTokenTracked(token2address.toString());
+      setMaxGassAffordable(
+        BigNumber(expectedProfit_final.minus(BigNumber(0))).div(BigNumber(1))
+      );
       acc = 1;
 
       exec("start redalert.mp3", (error, stdout, stderr) => {});
@@ -603,7 +495,7 @@ app.post("/hook", async (req, res) => {
 
       console.log("minAmountOut_final " + BigNumber(minAmountOut_final));
       console.log(
-        "ourGasPrice " + BigNumber(ourGasPrice).div(BigNumber(1000000000))
+        "ourGasPrice " + BigNumber(maxGassTracked).div(BigNumber(1000000000))
       );
       console.log("gasPrice " + BigNumber(gasPrice).div(BigNumber(1000000000)));
       console.log("gasStationStandardPrice " + gasStationStandardPrice);
@@ -638,59 +530,104 @@ app.post("/hook", async (req, res) => {
       ) {
         console.log("medzi situacia");
 
-        multiRetry(
-          tradeFrom,
-          2,
-          1,
-          finalAmount,
-          Kontrakt,
-          Kontrakt1,
-          mainWallet,
-          bsWallet,
-          token1address,
-          token2address,
-          minAmountOut_final,
-          ourGasPrice,
-          gasStationTraderPrice,
-          BigNumber(expectedProfit_final).plus(finalAmount),
-          0
+        console.log("************************");
+        console.log("sme akoze v trade:");
+        console.log(
+          "menime tolko eth: " + finalAmount.div(BigNumber(1000000000000000000))
         );
+        console.log("za token " + tokenTracked);
+        console.log("traderov gassPrice " + gasPrice);
+        console.log("");
+        console.log("gasStationStandardPrice " + gasStationStandardPrice);
+        console.log("gasStationFastPrice " + gasStationFastPrice);
+        console.log("gasStationTraderPrice " + gasStationTraderPrice);
+        console.log("maxPrice " + maxGasPrice);
+        console.log("");
+        console.log("nas gassPrice " + maxGassTracked);
+        console.log("maxGassAffordable " + maxGassAffordable);
+        console.log("************************");
+        setTimeout(function () {
+          console.log("FS akoze ukonceny " + maxGassTracked);
+          setInFs(0);
+          setIntrade(0);
+        }, 25000);
+        // multiRetry(
+        //   tradeFrom,
+        //   2,
+        //   1,
+        //   finalAmount,
+        //   Kontrakt,
+        //   Kontrakt1,
+        //   mainWallet,
+        //   bsWallet,
+        //   token1address,
+        //   token2address,
+        //   minAmountOut_final,
+        //   ourGasPrice,
+        //   gasStationTraderPrice,
+        //   BigNumber(expectedProfit_final).plus(finalAmount),
+        //   0
+        // );
       } else {
         console.log("1block situacia");
-        multiRetry(
-          tradeFrom,
-          1,
-          1,
-          finalAmount,
-          Kontrakt,
-          Kontrakt1,
-          mainWallet,
-          bsWallet,
-          token1address,
-          token2address,
-          minAmountOut_final,
-          ourGasPrice,
-          gasStationTraderPrice,
-          finalAmount.plus(totalGas),
-          0
+
+        console.log("************************");
+        console.log("sme akoze v trade:");
+        console.log(
+          "menime tolko eth: " + finalAmount.div(BigNumber(1000000000000000000))
         );
-        multiRetry(
-          tradeFrom,
-          1,
-          2,
-          finalAmount,
-          Kontrakt,
-          Kontrakt1,
-          mainWallet,
-          bsWallet,
-          token1address,
-          token2address,
-          BigNumber(expectedProfit_final).plus(finalAmount),
-          ourGasPrice,
-          gasPrice,
-          BigNumber(totalGas).plus(finalAmount),
-          0
-        );
+        console.log("za token " + tokenTracked);
+        console.log("traderov gassPrice " + gasPrice);
+        console.log("");
+        console.log("gasStationStandardPrice " + gasStationStandardPrice);
+        console.log("gasStationFastPrice " + gasStationFastPrice);
+        console.log("gasStationTraderPrice " + gasStationTraderPrice);
+        console.log("maxPrice " + maxGasPrice);
+        console.log("");
+        console.log("nas gassPrice " + maxGassTracked);
+        console.log("maxGassAffordable " + maxGassAffordable);
+        console.log("************************");
+
+        setTimeout(function () {
+          console.log("FS akoze ukonceny " + maxGassTracked);
+          setInFs(0);
+          setIntrade(0);
+        }, 25000);
+
+        // multiRetry(
+        //   tradeFrom,
+        //   1,
+        //   1,
+        //   finalAmount,
+        //   Kontrakt,
+        //   Kontrakt1,
+        //   mainWallet,
+        //   bsWallet,
+        //   token1address,
+        //   token2address,
+        //   minAmountOut_final,
+        //   ourGasPrice,
+        //   gasStationTraderPrice,
+        //   finalAmount.plus(totalGas),
+        //   0
+        // );
+        // multiRetry(
+        //   tradeFrom,
+        //   1,
+        //   2,
+        //   finalAmount,
+        //   Kontrakt,
+        //   Kontrakt1,
+        //   mainWallet,
+        //   bsWallet,
+        //   token1address,
+        //   token2address,
+        //   BigNumber(expectedProfit_final).plus(finalAmount),
+        //   ourGasPrice,
+        //   gasPrice,
+        //   BigNumber(totalGas).plus(finalAmount),
+        //   0
+        // );
       }
       //TRADY*****************************
       //TRADY*****************************
@@ -838,7 +775,7 @@ const getPrices = async () => {
       const fastest = bodyJson.fastest / 10;
       const fast = bodyJson.fast / 10;
       const lowest = (bodyJson.safeLow + bodyJson.average) / 20;
-      const max = fast * 8;
+      const max = fast * 10;
       // console.log("============= New gas has arrived! =============");
       // console.log("Man grade " + fastest + " Gwei");
       // console.log("Regular grade " + fast + " Gwei");
