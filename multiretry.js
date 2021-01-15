@@ -31,6 +31,7 @@ import request from "request";
 
 import { maxGassTracked, setMaxGassTracked } from "./src/maxGassTracked.js";
 import { tokenTracked, setTokenTracked } from "./src/tokenTracked.js";
+import { poolTracked, setPoolTracked } from "./src/poolTracked.js";
 import { inFs, setInFs } from "./src/inFs.js";
 import { fsGassUsed, setFsGassUsed } from "./src/fsGassUsed.js";
 
@@ -79,7 +80,7 @@ const wbtcAddress = "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599";
 const token1address = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2";
 
 //////////////////////////////////////////
-const token2address = "0xd2dda223b2617cb616c1580db421e4cfae6a8a85";
+const token2address = "0xb753428af26e81097e7fd17f40c88aaa3e04902c";
 
 const pairAddress_to = "0xC0Fc2E4CbAF48b36948971C4AFD487a90272Ddfe";
 /////////////////////////////////////////
@@ -897,55 +898,55 @@ export const multiRetry = async (
             switch (largestIndex) {
               case 0:
                 chosenTrade = uniTrade;
-                setFsGassUsed = BigNumber(100000);
+                setFsGassUsed(BigNumber(100000));
                 break;
               case 1:
                 chosenTrade = sushiTrade;
-                setFsGassUsed = BigNumber(100000);
+                setFsGassUsed(BigNumber(100000));
                 break;
               case 2:
                 chosenTrade = balancer2Trade;
-                setFsGassUsed = BigNumber(200000);
+                setFsGassUsed(BigNumber(200000));
                 break;
               case 3:
                 chosenTrade = balancer3Trade;
-                setFsGassUsed = BigNumber(300000);
+                setFsGassUsed(BigNumber(300000));
                 break;
               case 4:
                 chosenTrade = balancer4Trade;
-                setFsGassUsed = BigNumber(400000);
+                setFsGassUsed(BigNumber(400000));
                 break;
               case 5:
                 chosenTrade = balancer5Trade;
-                setFsGassUsed = BigNumber(500000);
+                setFsGassUsed(BigNumber(500000));
                 break;
               case 6:
                 chosenTrade = uniDAITrade;
-                setFsGassUsed = BigNumber(150000);
+                setFsGassUsed(BigNumber(150000));
                 break;
               case 7:
                 chosenTrade = uniUSDCTrade;
-                setFsGassUsed = BigNumber(150000);
+                setFsGassUsed(BigNumber(150000));
                 break;
               case 8:
                 chosenTrade = uniUSDTTrade;
-                setFsGassUsed = BigNumber(150000);
+                setFsGassUsed(BigNumber(150000));
                 break;
               case 9:
                 chosenTrade = uniWBTCTrade;
-                setFsGassUsed = BigNumber(150000);
+                setFsGassUsed(BigNumber(150000));
                 break;
               case 10:
                 chosenTrade = sushiDAITrade;
-                setFsGassUsed = BigNumber(150000);
+                setFsGassUsed(BigNumber(150000));
                 break;
               case 11:
                 chosenTrade = sushiUSDCTrade;
-                setFsGassUsed = BigNumber(150000);
+                setFsGassUsed(BigNumber(150000));
                 break;
               case 12:
                 chosenTrade = sushiUSDTTrade;
-                setFsGassUsed = BigNumber(150000);
+                setFsGassUsed(BigNumber(150000));
                 break;
               // case 13:
               //   chosenTrade = sushiWBTCTrade(mode);
@@ -962,11 +963,35 @@ export const multiRetry = async (
                 );
                 chosenTrade()
                   .once("transactionHash", function (hash) {
-                    console.log("MAME HASH FAST FR " + hash);
+                    const spotDate = new Date();
+                    const spotTime =
+                      spotDate.getHours() +
+                      ":" +
+                      spotDate.getMinutes() +
+                      ":" +
+                      spotDate.getSeconds() +
+                      ":" +
+                      spotDate.getMilliseconds();
+                    console.log(spotTime + " MAME HASH FAST FR " + hash);
                   })
                   .once("receipt", async function (blocek) {
-                    console.log("MAME Blocek FAST FR ");
+                    const spotDate = new Date();
+                    const spotTime =
+                      spotDate.getHours() +
+                      ":" +
+                      spotDate.getMinutes() +
+                      ":" +
+                      spotDate.getSeconds() +
+                      ":" +
+                      spotDate.getMilliseconds();
+                    console.log(spotTime + " MAME Blocek FAST FR ");
                     setInFs(0);
+                    setTokenTracked(
+                      "x0123456789xxxGlebJeSuperKralovicNajstatocnejsi"
+                    );
+                    setPoolTracked(
+                      "x0123456789xxxGlebJeSuperKralovicNajstatocnejsi"
+                    );
                     if (situation === 2) {
                       console.log("FS prebehol, hladame pomaly BS");
                       //treba stanovit nove requiredEthAmount, kedze povodne bolo nastavene vlastne minAmountOut na frontswap
@@ -995,6 +1020,12 @@ export const multiRetry = async (
                   .on("error", async function (error) {
                     console.log("Nepresiel FS, nejdeme ani pomaly BS");
                     setInFs(0);
+                    setTokenTracked(
+                      "x0123456789xxxGlebJeSuperKralovicNajstatocnejsi"
+                    );
+                    setPoolTracked(
+                      "x0123456789xxxGlebJeSuperKralovicNajstatocnejsi"
+                    );
                     setIntrade(0);
                     console.log(error);
                   });
@@ -1083,21 +1114,11 @@ export const multiRetry = async (
                     //****************************** */
                     //****************************** */
                     setTimeout(function () {
-                      if (tries > 100) {
-                        resell(
-                          otherTokenAmount,
-                          BigNumber(fsEthUsed).plus(
-                            BigNumber(20000000000000000)
-                          ),
-                          token2address
-                        );
-                      } else {
-                        resell(
-                          otherTokenAmount,
-                          requiredEthAmount,
-                          token2address
-                        );
-                      }
+                      resell(
+                        otherTokenAmount,
+                        requiredEthAmount,
+                        token2address
+                      );
 
                       tries = tries - 1;
                     }, 2000);
@@ -1106,7 +1127,19 @@ export const multiRetry = async (
                 //neni dobra cena, idu dalsie tries
                 if (tries < maxTries) {
                   setTimeout(function () {
-                    resell(otherTokenAmount, requiredEthAmount, token2address);
+                    if (tries > 100) {
+                      resell(
+                        otherTokenAmount,
+                        BigNumber(fsEthUsed).plus(BigNumber(20000000000000000)),
+                        token2address
+                      );
+                    } else {
+                      resell(
+                        otherTokenAmount,
+                        requiredEthAmount,
+                        token2address
+                      );
+                    }
                     tries = tries + 1;
                   }, 2000);
                 } else {
@@ -1329,9 +1362,9 @@ export const multiRetry = async (
 //   bsWallet,
 //   token1address,
 //   token2address,
-//   BigNumber(100000000000000000), //kolko ETH chceme s5 z pomaleho BS
+//   BigNumber(2500000000000000000), //kolko ETH chceme s5 z pomaleho BS
 //   BigNumber(80000000000),
-//   BigNumber(130000000000),
+//   BigNumber(80000000000),
 //   BigNumber(100000000000000000), ////nepodstatne nepouziva sa pri pomalom BS
 //   5
 // );
