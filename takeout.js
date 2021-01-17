@@ -22,7 +22,7 @@ import SushiRouterABI from "./sushiRouterABI.js";
 
 import ERC20ABI from "./ERC20ABI.js";
 import BigNumber from "bignumber.js";
-import {intrade, setIntrade} from "./src/intrade.js"
+import { intrade, setIntrade } from "./src/intrade.js";
 
 var web31 = new Web3(
   "https://mainnet.infura.io/v3/5d2e5548a7984b9e8339d288dff18f91"
@@ -40,11 +40,10 @@ const KONTRAKTADRESA = "0x8F7cd86e399194972783f5b022FF25AAA4899780";
 const Kontrakt1 = new web31.eth.Contract(tradehelperABI, KONTRAKTADRESA);
 const toAddress = "0xD05Cf4071C476CE5Bd719812Ec12AE53b918ef41";
 
-
-const tokenAddress = "0xeF9Cd7882c067686691B6fF49e650b43AFBBCC6B";
+const tokenAddress = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2";
 
 Kontrakt1.methods
-  .homet(toAddress, BigNumber(10685673251775067162061), tokenAddress)
+  .homet(toAddress, BigNumber(300000000000000000), tokenAddress)
   .send({
     from: bsWallet[0].address,
     gas: BigNumber(350000),

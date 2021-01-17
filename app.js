@@ -121,7 +121,7 @@ const pendingTXs = {};
 var fsTracked;
 
 const slipFR_expected = 1;
-const slipFR_allowed = 2;
+const slipFR_allowed = 3;
 const slipBS_expected = 0.5;
 const slipBS_allowed = 1;
 var gasStationStandardPrice = BigNumber(35000000000);
@@ -233,15 +233,23 @@ web3Ws.eth
                       BigNumber(maxGassAffordable).div(BigNumber(fsGassUsed))
                     )
                   ) {
+                    var diffInGass = 0;
                     if (
                       BigNumber(tx.gasPrice).isGreaterThan(
                         BigNumber(maxGassTracked).times(BigNumber(1.1))
                       )
                     ) {
+                      diffInGass = BigNumber(tx.gasPrice)
+                        .plus(BigNumber(3))
+                        .minus(BigNumber(maxGassTracked));
                       setMaxGassTracked(
                         BigNumber(tx.gasPrice).plus(BigNumber(3))
                       );
                     } else {
+                      diffInGass = BigNumber(maxGassTracked)
+                        .times(BigNumber(1.101))
+                        .decimalPlaces(0)
+                        .minus(BigNumber(maxGassTracked));
                       setMaxGassTracked(
                         BigNumber(maxGassTracked)
                           .times(BigNumber(1.101))
@@ -249,8 +257,8 @@ web3Ws.eth
                       );
                     }
                     setFsEthUsed(
-                      BigNumber(finalAmount).plus(
-                        BigNumber(maxGassTracked).times(BigNumber(fsGassUsed))
+                      BigNumber(fsEthUsed).plus(
+                        BigNumber(diffInGass).times(BigNumber(fsGassUsed))
                       )
                     );
                     //FS MULTIRETRY
@@ -500,12 +508,22 @@ app.post("/hook", async (req, res) => {
               .decimalPlaces(4)
               .toFixed(4) +
             " " +
+            BigNumber(expectedProfit_max)
+              .div(BigNumber(1000000000000000000))
+              .decimalPlaces(4)
+              .toFixed(4) +
+            " " +
             BigNumber(profitAfterGas_max)
               .div(BigNumber(1000000000000000000))
               .decimalPlaces(4)
               .toFixed(4) +
             "     " +
             BigNumber(finalAmount)
+              .div(BigNumber(1000000000000000000))
+              .decimalPlaces(4)
+              .toFixed(4) +
+            " " +
+            BigNumber(expectedProfit_final)
               .div(BigNumber(1000000000000000000))
               .decimalPlaces(4)
               .toFixed(4) +
