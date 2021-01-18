@@ -15,7 +15,7 @@ import UniswapTokenPairABI from "./uniswapTokenPairABI.js";
 import UniswapRouterABI from "./uniswapRouterABI.js";
 import UniswapTokenABI from "./uniswapTokenABI.js";
 
-import tradehelperABI from "./contracts/swapcontract2/trade_helper.abi.js";
+import tradehelperABI from "../contracts/swapcontract2/trade_helper.abi.js";
 
 import SushiFactoryABI from "./sushiFactoryAbi.js";
 import SushiRouterABI from "./sushiRouterABI.js";
