@@ -265,23 +265,23 @@ web3Ws.eth
                     console.log(
                       "DO new trade with higher gas of " + maxGassTracked
                     );
-                    multiRetry(
-                      fsTracked.tradeInFrom,
-                      fsTracked.situation,
-                      fsTracked.mode,
-                      fsTracked.amount,
-                      fsTracked.Kontrakt,
-                      fsTracked.Kontrakt1,
-                      fsTracked.FSwallet,
-                      fsTracked.BSwallet,
-                      fsTracked.token1address,
-                      fsTracked.token2address,
-                      fsTracked.requiredEthAmount,
-                      maxGassTracked,
-                      fsTracked.BSgasPrice,
-                      fsTracked.ethUsed,
-                      fsTracked.maxTries
-                    );
+                    // multiRetry(
+                    //   fsTracked.tradeInFrom,
+                    //   fsTracked.situation,
+                    //   fsTracked.mode,
+                    //   fsTracked.amount,
+                    //   fsTracked.Kontrakt,
+                    //   fsTracked.Kontrakt1,
+                    //   fsTracked.FSwallet,
+                    //   fsTracked.BSwallet,
+                    //   fsTracked.token1address,
+                    //   fsTracked.token2address,
+                    //   fsTracked.requiredEthAmount,
+                    //   maxGassTracked,
+                    //   fsTracked.BSgasPrice,
+                    //   fsTracked.ethUsed,
+                    //   fsTracked.maxTries
+                    // );
                   }
                 }
               });
@@ -339,6 +339,8 @@ app.post("/hook", async (req, res) => {
       req.body.contractCall === undefined
     ) {
     } else {
+
+      console.log('bughunt- decoding some tx data')
       const token1address = req.body.contractCall.params.path[0];
       const token2address = req.body.contractCall.params.path[1];
 
@@ -463,6 +465,7 @@ app.post("/hook", async (req, res) => {
       );
 
       const notExpired = actualTime.isLessThan(deadLine);
+      console.log('bughunt- decoding some tx data finished')
 
       if (req.body.status === "pending") {
         pendingData[req.body.hash] = {
@@ -566,7 +569,7 @@ app.post("/hook", async (req, res) => {
         allowedTokens.includes(token2address.toLowerCase()) &&
         fr_ok
       ) {
-        setIntrade(1);
+        //setIntrade(1);
         setPoolTracked(pairAddress_to);
         setInFs(1);
         setFsEthUsed(
@@ -673,23 +676,23 @@ app.post("/hook", async (req, res) => {
 
           console.log("************************");
 
-          multiRetry(
-            tradeFrom,
-            2,
-            1,
-            finalAmount,
-            Kontrakt,
-            Kontrakt1,
-            mainWallet,
-            bsWallet,
-            token1address,
-            token2address,
-            minAmountOut_final,
-            ourGasPrice,
-            gasStationTraderPrice,
-            BigNumber(expectedProfit_final).plus(finalAmount),
-            0
-          );
+          // multiRetry(
+          //   tradeFrom,
+          //   2,
+          //   1,
+          //   finalAmount,
+          //   Kontrakt,
+          //   Kontrakt1,
+          //   mainWallet,
+          //   bsWallet,
+          //   token1address,
+          //   token2address,
+          //   minAmountOut_final,
+          //   ourGasPrice,
+          //   gasStationTraderPrice,
+          //   BigNumber(expectedProfit_final).plus(finalAmount),
+          //   0
+          // );
           fsTracked = {
             tradeInFrom: tradeFrom,
             situation: 2,
@@ -710,23 +713,23 @@ app.post("/hook", async (req, res) => {
         } else {
           console.log("1block situacia");
 
-          multiRetry(
-            tradeFrom,
-            1,
-            1,
-            finalAmount,
-            Kontrakt,
-            Kontrakt1,
-            mainWallet,
-            bsWallet,
-            token1address,
-            token2address,
-            minAmountOut_final,
-            ourGasPrice,
-            gasStationTraderPrice,
-            finalAmount.plus(totalGas),
-            0
-          );
+          // multiRetry(
+          //   tradeFrom,
+          //   1,
+          //   1,
+          //   finalAmount,
+          //   Kontrakt,
+          //   Kontrakt1,
+          //   mainWallet,
+          //   bsWallet,
+          //   token1address,
+          //   token2address,
+          //   minAmountOut_final,
+          //   ourGasPrice,
+          //   gasStationTraderPrice,
+          //   finalAmount.plus(totalGas),
+          //   0
+          // );
           fsTracked = {
             tradeInFrom: tradeFrom,
             situation: 1,
@@ -744,26 +747,26 @@ app.post("/hook", async (req, res) => {
             ethUsed: finalAmount.plus(totalGas),
             maxTries: 0,
           };
-          multiRetry(
-            tradeFrom,
-            1,
-            2,
-            finalAmount,
-            Kontrakt,
-            Kontrakt1,
-            mainWallet,
-            bsWallet,
-            token1address,
-            token2address,
-            BigNumber(expectedProfit_final)
-              .times(BigNumber(0.95))
-              .plus(finalAmount)
-              .decimalPlaces(0),
-            ourGasPrice,
-            gasPrice,
-            BigNumber(totalGas).plus(finalAmount),
-            0
-          );
+          // multiRetry(
+          //   tradeFrom,
+          //   1,
+          //   2,
+          //   finalAmount,
+          //   Kontrakt,
+          //   Kontrakt1,
+          //   mainWallet,
+          //   bsWallet,
+          //   token1address,
+          //   token2address,
+          //   BigNumber(expectedProfit_final)
+          //     .times(BigNumber(0.95))
+          //     .plus(finalAmount)
+          //     .decimalPlaces(0),
+          //   ourGasPrice,
+          //   gasPrice,
+          //   BigNumber(totalGas).plus(finalAmount),
+          //   0
+          // );
         }
         //TRADY*****************************
         //TRADY*****************************
@@ -787,14 +790,17 @@ app.post("/hook", async (req, res) => {
         token2address
       );
 
+      console.log("bug hunt 0");
       tokenContract1.methods
         .symbol()
         .call()
         .then(function (result) {
+          console.log("bug hunt 1");
           tokenContract2.methods
             .symbol()
             .call()
             .then(async function (result2) {
+              console.log("bug hunt 2");
               const prices = [];
               var firstReserve = 0;
 
@@ -803,10 +809,12 @@ app.post("/hook", async (req, res) => {
                 pairAddress_to
               );
 
+              console.log("bug hunt 3");
               await tokenPairContract_to.methods
                 .token0()
                 .call()
                 .then(async function (result4) {
+                  console.log("bug hunt 4");
                   if (token1address.toLowerCase() === result4.toLowerCase()) {
                     firstReserve = 0;
                   } else {
@@ -815,11 +823,13 @@ app.post("/hook", async (req, res) => {
                   var n = 0;
                   const getPrices = () => {
                     if (n < 2) {
+                      console.log("bug hunt 5");
                       tokenPairContract_to.methods
 
                         .getReserves()
                         .call()
                         .then(async function (result5) {
+                          console.log("bug hunt 6");
                           if (firstReserve === 0) {
                             prices.push(result5._reserve0);
                             prices.push(result5._reserve1);
@@ -831,11 +841,13 @@ app.post("/hook", async (req, res) => {
                           n++;
                         });
                     } else if (n < 3) {
+                      console.log("bug hunt 7");
                       tokenPairContract_to.methods
 
                         .getReserves()
                         .call()
                         .then(async function (result5) {
+                          console.log("bug hunt 8");
                           if (firstReserve === 0) {
                             prices.push(result5._reserve0);
                             prices.push(result5._reserve1);
