@@ -120,8 +120,8 @@ const pendingTXs = {};
 
 var fsTracked;
 
-const slipFR_expected = 1;
-const slipFR_allowed = 3;
+const slipFR_expected = 2;
+const slipFR_allowed = 2;
 const slipBS_expected = 0.5;
 const slipBS_allowed = 1;
 var gasStationStandardPrice = BigNumber(35000000000);
@@ -172,7 +172,7 @@ var counter2 = 0;
 
 web3Ws.eth
   .subscribe("pendingTransactions", function (error, result) {
-    if (error) console.log(error);
+    if (error) console.log("error z nody 1" + error);
   })
   .on("data", function (transaction) {
     try {
@@ -290,7 +290,7 @@ web3Ws.eth
         });
       }
     } catch (error) {
-      console.log(error);
+      console.log("error z nody 2" + error);
     }
   });
 
@@ -339,8 +339,7 @@ app.post("/hook", async (req, res) => {
       req.body.contractCall === undefined
     ) {
     } else {
-
-      console.log('bughunt- decoding some tx data')
+      console.log("bughunt- decoding some tx data");
       const token1address = req.body.contractCall.params.path[0];
       const token2address = req.body.contractCall.params.path[1];
 
@@ -348,7 +347,9 @@ app.post("/hook", async (req, res) => {
         ? "YES"
         : "NO";
 
+      console.log("getReserves pre");
       const reserves = await getReserves(mode, token1address, token2address);
+      console.log("getReserves post");
 
       const pairAddress_from = reserves.pairAddress_from;
       const pairAddress_to = reserves.pairAddress_to;
@@ -356,6 +357,7 @@ app.post("/hook", async (req, res) => {
       const reserve2_from = BigNumber(reserves.reserve2_from);
       const reserve1_to = BigNumber(reserves.reserve1_to);
       const reserve2_to = BigNumber(reserves.reserve2_to);
+      console.log("getReserves post post");
 
       var frontRunAmount_max = BigNumber(0);
       if (req.body.contractCall.params.amountOutMin) {
@@ -465,7 +467,7 @@ app.post("/hook", async (req, res) => {
       );
 
       const notExpired = actualTime.isLessThan(deadLine);
-      console.log('bughunt- decoding some tx data finished')
+      console.log("bughunt- decoding some tx data finished");
 
       if (req.body.status === "pending") {
         pendingData[req.body.hash] = {
@@ -907,6 +909,7 @@ app.post("/hook", async (req, res) => {
     res.status(200).end();
   } catch (error) {
     console.log(error);
+    res.status(200).end();
   }
 });
 
