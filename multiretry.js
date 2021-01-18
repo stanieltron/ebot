@@ -80,7 +80,7 @@ const wbtcAddress = "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599";
 const token1address = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2";
 
 //////////////////////////////////////////
-const token2address = "0xb753428af26e81097e7fd17f40c88aaa3e04902c";
+const token2address = "0x6e36556b3ee5aa28def2a8ec3dae30ec2b208739";
 
 const pairAddress_to = "0xC0Fc2E4CbAF48b36948971C4AFD487a90272Ddfe";
 /////////////////////////////////////////
@@ -1015,19 +1015,63 @@ export const multiRetry = async (
                         ethUsed,
                         1200
                       );
+                    } else {
+                      setTimeout(async function () {
+                        await tokenContract.methods
+                          .balanceOf(KONTRAKTADRESA)
+                          .call()
+                          .then(async (otherTokenAmountAfterFailedBS) => {
+                            if (otherTokenAmountAfterFailedBS > 0) {
+                              console.log("FS prebehol, hladame pomaly BS");
+
+                              //minBS je amount kt chceme, z app.js tu ide eth used = finalAmount+gass + nejaky min profit
+                              const minBS = ethUsed.plus(
+                                BigNumber(20000000000000000)
+                              );
+
+                              console.log("CHCEME DOSTAT " + minBS + " ETH s5");
+                              await multiRetry(
+                                tradeInFrom,
+                                1,
+                                2,
+                                amount,
+                                Kontrakt,
+                                Kontrakt1,
+                                FSwallet,
+                                BSwallet,
+                                token1address,
+                                token2address,
+                                ethUsed,
+                                FSgasPrice,
+                                BSgasPrice,
+                                ethUsed,
+                                1200
+                              );
+                            } else {
+                              console.log("FS nezbehol, nejdeme pomaly BS");
+                              setIntrade(0);
+                            }
+                          });
+                      }, 1000);
                     }
                   })
                   .on("error", async function (error) {
-                    console.log("Nepresiel FS, nejdeme ani pomaly BS");
-                    setInFs(0);
-                    setTokenTracked(
-                      "x0123456789xxxGlebJeSuperKralovicNajstatocnejsi"
-                    );
-                    setPoolTracked(
-                      "x0123456789xxxGlebJeSuperKralovicNajstatocnejsi"
-                    );
-                    setIntrade(0);
-                    console.log(error);
+                    if (
+                      error.toString().toLowerCase().includes("was not mined")
+                    ) {
+                    } else {
+                      console.log("Nepresiel FS, nejdeme ani pomaly BS");
+
+                      setInFs(0);
+                      setTokenTracked(
+                        "x0123456789xxxGlebJeSuperKralovicNajstatocnejsi"
+                      );
+                      setPoolTracked(
+                        "x0123456789xxxGlebJeSuperKralovicNajstatocnejsi"
+                      );
+                      setIntrade(0);
+                      console.log(error);
+                    }
                   });
               } else {
                 //fast BS
@@ -1040,47 +1084,11 @@ export const multiRetry = async (
                   })
                   .once("receipt", async function (blocek) {
                     console.log("MAME Blocek FAST BS ");
-                    +setIntrade(0);
+                    setIntrade(0);
                   })
                   .once("error", async function (error) {
                     console.log("Nepresiel FAST BS");
                     console.log(error);
-
-                    await tokenContract.methods
-                      .balanceOf(KONTRAKTADRESA)
-                      .call()
-                      .then(async (otherTokenAmountAfterFailedBS) => {
-                        if (otherTokenAmountAfterFailedBS > 0) {
-                          console.log("FS prebehol, hladame pomaly BS");
-
-                          //minBS je amount kt chceme, z app.js tu ide eth used = finalAmount+gass + nejaky min profit
-                          const minBS = ethUsed.plus(
-                            BigNumber(20000000000000000)
-                          );
-
-                          console.log("CHCEME DOSTAT " + minBS + " ETH s5");
-                          await multiRetry(
-                            tradeInFrom,
-                            1,
-                            2,
-                            amount,
-                            Kontrakt,
-                            Kontrakt1,
-                            FSwallet,
-                            BSwallet,
-                            token1address,
-                            token2address,
-                            minBS,
-                            FSgasPrice,
-                            BSgasPrice,
-                            ethUsed,
-                            1200
-                          );
-                        } else {
-                          console.log("FS nezbehol, nejdeme pomaly BS");
-                          setIntrade(0);
-                        }
-                      });
                   });
               }
             } else {
@@ -1127,19 +1135,21 @@ export const multiRetry = async (
                 //neni dobra cena, idu dalsie tries
                 if (tries < maxTries) {
                   setTimeout(function () {
-                    if (tries > 100) {
-                      resell(
-                        otherTokenAmount,
-                        BigNumber(fsEthUsed).plus(BigNumber(20000000000000000)),
-                        token2address
-                      );
-                    } else {
-                      resell(
-                        otherTokenAmount,
-                        requiredEthAmount,
-                        token2address
-                      );
-                    }
+                    // if (tries > 100) {
+                    //   resell(
+                    //     otherTokenAmount,
+                    //     BigNumber(fsEthUsed).plus(BigNumber(20000000000000000)),
+                    //     token2address
+                    //   );
+                    // } else {
+                    //   resell(
+                    //     otherTokenAmount,
+                    //     requiredEthAmount,
+                    //     token2address
+                    //   );
+                    // }
+
+                    resell(otherTokenAmount, requiredEthAmount, token2address);
                     tries = tries + 1;
                   }, 2000);
                 } else {
@@ -1362,11 +1372,11 @@ export const multiRetry = async (
 //   bsWallet,
 //   token1address,
 //   token2address,
-//   BigNumber(2500000000000000000), //kolko ETH chceme s5 z pomaleho BS
+//   BigNumber(2180000000000000000), //kolko ETH chceme s5 z pomaleho BS
 //   BigNumber(80000000000),
 //   BigNumber(80000000000),
 //   BigNumber(100000000000000000), ////nepodstatne nepouziva sa pri pomalom BS
-//   5
+//   5000
 // );
 
 // multiRetry(

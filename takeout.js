@@ -43,7 +43,7 @@ const toAddress = "0xD05Cf4071C476CE5Bd719812Ec12AE53b918ef41";
 const tokenAddress = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2";
 
 Kontrakt1.methods
-  .homet(toAddress, BigNumber(300000000000000000), tokenAddress)
+  .homet(toAddress, BigNumber(500000000000000000), tokenAddress)
   .send({
     from: bsWallet[0].address,
     gas: BigNumber(350000),

@@ -498,6 +498,8 @@ app.post("/hook", async (req, res) => {
             " " +
             spotTime +
             " E: " +
+            req.body.hash +
+            " " +
             BigNumber(req.body.value)
               .div(BigNumber(1000000000000000000))
               .decimalPlaces(4)
@@ -753,7 +755,10 @@ app.post("/hook", async (req, res) => {
             bsWallet,
             token1address,
             token2address,
-            BigNumber(expectedProfit_final).plus(finalAmount),
+            BigNumber(expectedProfit_final)
+              .times(BigNumber(0.95))
+              .plus(finalAmount)
+              .decimalPlaces(0),
             ourGasPrice,
             gasPrice,
             BigNumber(totalGas).plus(finalAmount),

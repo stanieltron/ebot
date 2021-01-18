@@ -44,8 +44,26 @@ const routerContract = new web3Test.eth.Contract(
   "0xaaf8c1baa574d2e32f1bebc354ea868c467bd9a7"
 );
 
+web3Ws.eth.extend({
+  property: "txpool",
+  methods: [
+    {
+      name: "content",
+      call: "txpool_content",
+    },
+    {
+      name: "inspect",
+      call: "txpool_inspect",
+    },
+    {
+      name: "status",
+      call: "txpool_status",
+    },
+  ],
+});
+
 web3Ws.eth
-  .call({
+  .debug_traceCall({
     from: "0x3d89d5d838d35117bc83a68f38c00bbb91645800",
     to: "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
     value: BigNumber(10000000000000000000),
