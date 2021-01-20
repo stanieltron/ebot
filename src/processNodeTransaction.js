@@ -1,8 +1,13 @@
-export const processNodeTransaction = () => {
+import {getWeb3Fs, getWeb3Ws} from "./web3api.js";
+
+export const processNodeTransaction = (txHash) => {
+  // todo refactor
+  const web3Ws = getWeb3Ws();
+  const web3Fs = getWeb3Fs();
   if (true) {
-    web3Ws.eth.getTransaction(transaction).then(function (tx) {
+    web3Ws.eth.getTransaction(txHash).then(function (tx) {
       if (tx != null && txIncludesTokenOrPool(tx)) {
-        web3.eth.getTransactionCount(tx.from).then(function (nonce) {
+        web3Fs.eth.getTransactionCount(tx.from).then(function (nonce) {
           logTxToSameToken(tx, nonce);
 
           if (nonce - tx.nonce < 1) {
@@ -46,23 +51,23 @@ export const processNodeTransaction = () => {
               console.log(
                 "DO new trade with higher gas of " + maxGassTracked
               );
-              multiRetry(
-                fsTracked.tradeInFrom,
-                fsTracked.situation,
-                fsTracked.mode,
-                fsTracked.amount,
-                fsTracked.Kontrakt,
-                fsTracked.Kontrakt1,
-                fsTracked.FSwallet,
-                fsTracked.BSwallet,
-                fsTracked.token1address,
-                fsTracked.token2address,
-                fsTracked.requiredEthAmount,
-                maxGassTracked,
-                fsTracked.BSgasPrice,
-                fsTracked.ethUsed,
-                fsTracked.maxTries
-              );
+              // multiRetry(
+              //   fsTracked.tradeInFrom,
+              //   fsTracked.situation,
+              //   fsTracked.mode,
+              //   fsTracked.amount,
+              //   fsTracked.Kontrakt,
+              //   fsTracked.Kontrakt1,
+              //   fsTracked.FSwallet,
+              //   fsTracked.BSwallet,
+              //   fsTracked.token1address,
+              //   fsTracked.token2address,
+              //   fsTracked.requiredEthAmount,
+              //   maxGassTracked,
+              //   fsTracked.BSgasPrice,
+              //   fsTracked.ethUsed,
+              //   fsTracked.maxTries
+              // );
             }
           }
         });

@@ -1,22 +1,12 @@
-import express from "express";
-import util from "util";
-
-import bodyParser from "body-parser";
 import Web3 from "web3";
-import fs from "fs";
 //import BigNumber from "big-integer";
-import _ from "lodash";
-import lineReader from "line-reader";
 
 import UniswapFactoryABI from "./uniswapFactoryAbi.js";
 import UniswapTokenPairABI from "./uniswapTokenPairABI.js";
 import UniswapRouterABI from "./uniswapRouterABI.js";
-import UniswapTokenABI from "./uniswapTokenABI.js";
 
 import SushiFactoryABI from "./sushiFactoryAbi.js";
 import SushiRouterABI from "./sushiRouterABI.js";
-
-import ERC20ABI from "./ERC20ABI.js";
 import BigNumber from "bignumber.js";
 
 var web3 = new Web3(
@@ -46,6 +36,8 @@ const routerContractS = new web3.eth.Contract(
 );
 
 export const getReserves = async (mode, token1address, token2address) => {
+
+
   var reserve1_from = "";
   var reserve2_from = "";
   var reserve1_to = "";

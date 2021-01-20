@@ -7,5 +7,5 @@ wallet.json
 fullLog.txt
 fullLog.txt
 .idea
-wallet*
+wallet*json
 *.xlsx

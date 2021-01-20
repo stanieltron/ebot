@@ -1,6 +1,10 @@
-// Require express and body-parser
 import express from "express";
+import bodyParser from "body-parser";
 import {exec} from "child_process";
+import {initWallets} from "./src/wallets.js";
+import {subscribePendingTx} from "./src/subscribePendingTx.js";
+import {subscribePrices} from "./src/subscribePrices.js";
+import {initApis} from "./src/web3api.js";
 
 exec("lt --port 3000 --subdomain mempooltunel2", (error, stdout, stderr) => {
 });
@@ -20,9 +24,10 @@ app.post("/hook", async (req, res) => {
 });
 
 const main = async () => {
-  console.log("letsgo");
-  console.log("");
+  console.log('letsgo');
+  console.log('');
   await initApis();
+  initWallets();
   subscribePendingTx();
   subscribePrices();
   // Start express on the defined port

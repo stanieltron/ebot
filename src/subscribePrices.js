@@ -2,12 +2,13 @@
 // To get gas prices, use getPrices()
 
 import request from "request";
+import BigNumber from "bignumber.js";
 
 var prices = {
-  standardPrice: BigNumber(35000000000),
-  fastPrice: BigNumber(52000000000),
-  traderPrice: BigNumber(60000000000),
-  maxGasPrice: BigNumber(301000000000),
+  standardPrice: new BigNumber(35000000000),
+  fastPrice: new BigNumber(52000000000),
+  traderPrice: new BigNumber(60000000000),
+  maxGasPrice: new BigNumber(301000000000),
 };
 
 export const getPrices = () => {
