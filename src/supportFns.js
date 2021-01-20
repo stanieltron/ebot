@@ -1,12 +1,12 @@
 import Web3 from "web3";
 //import BigNumber from "big-integer";
 
-import UniswapFactoryABI from "./uniswapFactoryAbi.js";
-import UniswapTokenPairABI from "./uniswapTokenPairABI.js";
-import UniswapRouterABI from "./uniswapRouterABI.js";
+import UniswapFactoryABI from "./abi/uniswapFactoryAbi.js";
+import UniswapTokenPairABI from "./abi/uniswapTokenPairABI.js";
+import UniswapRouterABI from "./abi/uniswapRouterABI.js";
 
-import SushiFactoryABI from "./sushiFactoryAbi.js";
-import SushiRouterABI from "./sushiRouterABI.js";
+import SushiFactoryABI from "./abi/sushiFactoryAbi.js";
+import SushiRouterABI from "./abi/sushiRouterABI.js";
 import BigNumber from "bignumber.js";
 
 var web3 = new Web3(
