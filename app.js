@@ -340,7 +340,6 @@ app.post("/hook", async (req, res) => {
       req.body.contractCall === undefined
     ) {
     } else {
-      console.log("bughunt- decoding some tx data");
       const token1address = req.body.contractCall.params.path[0];
       const token2address = req.body.contractCall.params.path[1];
 
@@ -348,9 +347,7 @@ app.post("/hook", async (req, res) => {
         ? "YES"
         : "NO";
 
-      console.log("getReserves pre");
       const reserves = await getReserves(mode, token1address, token2address);
-      console.log("getReserves post");
 
       const pairAddress_from = reserves.pairAddress_from;
       const pairAddress_to = reserves.pairAddress_to;
@@ -358,7 +355,6 @@ app.post("/hook", async (req, res) => {
       const reserve2_from = BigNumber(reserves.reserve2_from);
       const reserve1_to = BigNumber(reserves.reserve1_to);
       const reserve2_to = BigNumber(reserves.reserve2_to);
-      console.log("getReserves post post");
 
       var frontRunAmount_max = BigNumber(0);
       if (req.body.contractCall.params.amountOutMin) {
@@ -468,7 +464,6 @@ app.post("/hook", async (req, res) => {
       );
 
       const notExpired = actualTime.isLessThan(deadLine);
-      console.log("bughunt- decoding some tx data finished");
 
       if (req.body.status === "pending") {
         pendingData[req.body.hash] = {
@@ -796,115 +791,97 @@ app.post("/hook", async (req, res) => {
         token2address
       );
 
-      console.log("bug hunt 0");
-      tokenContract1.methods
-        .symbol()
+      const prices = [];
+      var firstReserve = 0;
+
+      const tokenPairContract_to = new web3.eth.Contract(
+        UniswapTokenPairABI, // import the contracts's ABI and use it here
+        pairAddress_to
+      );
+
+      await tokenPairContract_to.methods
+        .token0()
         .call()
-        .then(function (result) {
-          console.log("bug hunt 1");
-          tokenContract2.methods
-            .symbol()
-            .call()
-            .then(async function (result2) {
-              console.log("bug hunt 2");
-              const prices = [];
-              var firstReserve = 0;
+        .then(async function (result4) {
+          if (token1address.toLowerCase() === result4.toLowerCase()) {
+            firstReserve = 0;
+          } else {
+            firstReserve = 1;
+          }
+          var n = 0;
+          const getPrices = () => {
+            if (n < 2) {
+              tokenPairContract_to.methods
 
-              const tokenPairContract_to = new web3.eth.Contract(
-                UniswapTokenPairABI, // import the contracts's ABI and use it here
-                pairAddress_to
-              );
-
-              console.log("bug hunt 3");
-              await tokenPairContract_to.methods
-                .token0()
+                .getReserves()
                 .call()
-                .then(async function (result4) {
-                  console.log("bug hunt 4");
-                  if (token1address.toLowerCase() === result4.toLowerCase()) {
-                    firstReserve = 0;
+                .then(async function (result5) {
+                  if (firstReserve === 0) {
+                    prices.push(result5._reserve0);
+                    prices.push(result5._reserve1);
                   } else {
-                    firstReserve = 1;
+                    prices.push(result5._reserve1);
+                    prices.push(result5._reserve0);
                   }
-                  var n = 0;
-                  const getPrices = () => {
-                    if (n < 2) {
-                      console.log("bug hunt 5");
-                      tokenPairContract_to.methods
-
-                        .getReserves()
-                        .call()
-                        .then(async function (result5) {
-                          console.log("bug hunt 6");
-                          if (firstReserve === 0) {
-                            prices.push(result5._reserve0);
-                            prices.push(result5._reserve1);
-                          } else {
-                            prices.push(result5._reserve1);
-                            prices.push(result5._reserve0);
-                          }
-                          setTimeout(getPrices, 1000);
-                          n++;
-                        });
-                    } else if (n < 3) {
-                      console.log("bug hunt 7");
-                      tokenPairContract_to.methods
-
-                        .getReserves()
-                        .call()
-                        .then(async function (result5) {
-                          console.log("bug hunt 8");
-                          if (firstReserve === 0) {
-                            prices.push(result5._reserve0);
-                            prices.push(result5._reserve1);
-                          } else {
-                            prices.push(result5._reserve1);
-                            prices.push(result5._reserve0);
-                          }
-                          setTimeout(getPrices, 1000);
-                          n++;
-                        });
-                    } else {
-                      if (req.body.hash in pendingData) {
-                        LogAll(
-                          req,
-                          result,
-                          result2,
-                          pairAddress_to,
-                          pendingData[req.body.hash].reserve1_from_pending,
-                          pendingData[req.body.hash].reserve2_from_pending,
-                          pendingData[req.body.hash].reserve1_to_pending,
-                          pendingData[req.body.hash].reserve2_to_pending,
-                          reserve1_from,
-                          reserve2_from,
-                          reserve1_to,
-                          reserve2_to,
-                          pendingData[req.body.hash].totalGas,
-                          pendingData[req.body.hash].frontRunAmount_max,
-                          pendingData[req.body.hash].profitAfterGas_max,
-                          finalAmount,
-                          minAmountOut_final,
-                          expectedProfit_final,
-                          expectedProfit_final_0,
-                          expectedProfit_final_1,
-                          profitAfterGas_final,
-                          spotTime,
-                          tokenAllowed,
-                          acc,
-                          prices
-                        );
-                      }
-                      if (req.body.status != "pending") {
-                        //POZEOR
-
-                        delete pendingData[req.body.hash];
-                      }
-                    }
-                  };
-                  getPrices();
+                  setTimeout(getPrices, 1000);
+                  n++;
                 });
-            });
+            } else if (n < 3) {
+              tokenPairContract_to.methods
+
+                .getReserves()
+                .call()
+                .then(async function (result5) {
+                  if (firstReserve === 0) {
+                    prices.push(result5._reserve0);
+                    prices.push(result5._reserve1);
+                  } else {
+                    prices.push(result5._reserve1);
+                    prices.push(result5._reserve0);
+                  }
+                  setTimeout(getPrices, 1000);
+                  n++;
+                });
+            } else {
+              if (req.body.hash in pendingData) {
+                LogAll(
+                  req,
+                  "n",
+                  "n",
+                  pairAddress_to,
+                  pendingData[req.body.hash].reserve1_from_pending,
+                  pendingData[req.body.hash].reserve2_from_pending,
+                  pendingData[req.body.hash].reserve1_to_pending,
+                  pendingData[req.body.hash].reserve2_to_pending,
+                  reserve1_from,
+                  reserve2_from,
+                  reserve1_to,
+                  reserve2_to,
+                  pendingData[req.body.hash].totalGas,
+                  pendingData[req.body.hash].frontRunAmount_max,
+                  pendingData[req.body.hash].profitAfterGas_max,
+                  finalAmount,
+                  minAmountOut_final,
+                  expectedProfit_final,
+                  expectedProfit_final_0,
+                  expectedProfit_final_1,
+                  profitAfterGas_final,
+                  spotTime,
+                  tokenAllowed,
+                  acc,
+                  prices
+                );
+              }
+              if (req.body.status != "pending") {
+                //POZEOR
+
+                delete pendingData[req.body.hash];
+              }
+            }
+          };
+          getPrices();
         });
+
       //LOG
       //LOG
       //LOG
