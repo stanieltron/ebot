@@ -51,6 +51,7 @@ const PORT = 3000;
 app.use(bodyParser.json());
 
 import { createRequire } from "module";
+import { setReserves } from "./src/reserves.js";
 
 const require = createRequire(import.meta.url);
 
@@ -584,6 +585,7 @@ app.post("/hook", async (req, res) => {
         setMaxGassAffordable(
           BigNumber(expectedProfit_final.minus(BigNumber(0))).div(BigNumber(1))
         );
+        setReserves(reserve1_to, reserve2_to);
         acc = 1;
 
         exec("start redalert.mp3", (error, stdout, stderr) => {});
