@@ -678,23 +678,23 @@ app.post("/hook", async (req, res) => {
 
           console.log("************************");
 
-          // multiRetry(
-          //   tradeFrom,
-          //   2,
-          //   1,
-          //   finalAmount,
-          //   Kontrakt,
-          //   Kontrakt1,
-          //   mainWallet,
-          //   bsWallet,
-          //   token1address,
-          //   token2address,
-          //   minAmountOut_final,
-          //   ourGasPrice,
-          //   gasStationTraderPrice,
-          //   BigNumber(expectedProfit_final).plus(finalAmount),
-          //   0
-          // );
+          multiRetry(
+            tradeFrom,
+            2,
+            1,
+            finalAmount,
+            Kontrakt,
+            Kontrakt1,
+            mainWallet,
+            bsWallet,
+            token1address,
+            token2address,
+            minAmountOut_final,
+            ourGasPrice,
+            gasStationTraderPrice,
+            BigNumber(expectedProfit_final).plus(finalAmount),
+            0
+          );
           fsTracked = {
             tradeInFrom: tradeFrom,
             situation: 2,
@@ -715,23 +715,23 @@ app.post("/hook", async (req, res) => {
         } else {
           console.log("1block situacia");
 
-          // multiRetry(
-          //   tradeFrom,
-          //   1,
-          //   1,
-          //   finalAmount,
-          //   Kontrakt,
-          //   Kontrakt1,
-          //   mainWallet,
-          //   bsWallet,
-          //   token1address,
-          //   token2address,
-          //   minAmountOut_final,
-          //   ourGasPrice,
-          //   gasStationTraderPrice,
-          //   finalAmount.plus(totalGas),
-          //   0
-          // );
+          multiRetry(
+            tradeFrom,
+            1,
+            1,
+            finalAmount,
+            Kontrakt,
+            Kontrakt1,
+            mainWallet,
+            bsWallet,
+            token1address,
+            token2address,
+            minAmountOut_final,
+            ourGasPrice,
+            gasStationTraderPrice,
+            finalAmount.plus(totalGas),
+            0
+          );
           fsTracked = {
             tradeInFrom: tradeFrom,
             situation: 1,
@@ -749,26 +749,28 @@ app.post("/hook", async (req, res) => {
             ethUsed: finalAmount.plus(totalGas),
             maxTries: 0,
           };
-          // multiRetry(
-          //   tradeFrom,
-          //   1,
-          //   2,
-          //   finalAmount,
-          //   Kontrakt,
-          //   Kontrakt1,
-          //   mainWallet,
-          //   bsWallet,
-          //   token1address,
-          //   token2address,
-          //   BigNumber(expectedProfit_final)
-          //     .times(BigNumber(0.95))
-          //     .plus(finalAmount)
-          //     .decimalPlaces(0),
-          //   ourGasPrice,
-          //   gasPrice,
-          //   BigNumber(totalGas).plus(finalAmount),
-          //   0
-          // );
+          multiRetry(
+            tradeFrom,
+            1,
+            2,
+            finalAmount,
+            Kontrakt,
+            Kontrakt1,
+            mainWallet,
+            bsWallet,
+            token1address,
+            token2address,
+            BigNumber(expectedProfit_final)
+              .minus(maxGassTracked.times(fsGassUsed))
+              .minus(BigNumber(gasBs))
+              .div(BigNumber(2))
+              .plus(finalAmount)
+              .decimalPlaces(0),
+            ourGasPrice,
+            gasPrice,
+            BigNumber(totalGas).plus(finalAmount),
+            0
+          );
         }
         //TRADY*****************************
         //TRADY*****************************

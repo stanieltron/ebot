@@ -385,7 +385,7 @@ export const expectedProfit = (
     .minus(amountIn_frontrun)
     .decimalPlaces(0);
 
-  return BigNumber(expectedProfit);
+  return BigNumber(expectedProfit).decimalPlaces(0);
 };
 
 export const switchProfit = (
