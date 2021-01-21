@@ -399,14 +399,14 @@ app.post("/hook", async (req, res) => {
 
       var finalAmount = ethStatus
         .minus(BigNumber(totalGas))
-        .minus(BigNumber(100000000000000000));
+        .minus(BigNumber(500000000000000000));
       if (
         ethStatus
           .minus(BigNumber(totalGas))
-          .minus(BigNumber(100000000000000000))
-          .isGreaterThan(frontRunAmount_max.times(BigNumber(0.9)))
+          .minus(BigNumber(500000000000000000))
+          .isGreaterThan(frontRunAmount_max)
       ) {
-        finalAmount = frontRunAmount_max.times(BigNumber(0.9)).decimalPlaces(0);
+        finalAmount = frontRunAmount_max.decimalPlaces(0);
       }
 
       const profitAfterGas_max = expectedProfit_max.minus(totalGas);
