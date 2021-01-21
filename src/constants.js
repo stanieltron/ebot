@@ -5,3 +5,6 @@ export const slipFR_expected = 1;
 export const slipFR_allowed = 3;
 export const slipBS_expected = 0.5;
 export const slipBS_allowed = 1;
+
+export const UNI_MODE = 1;
+export const SUSHI_MODE = 2;

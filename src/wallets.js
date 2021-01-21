@@ -4,8 +4,8 @@ import fs from "fs";
 const passwordFs = 'bohatier';
 const passwordBs = 'zemepan';
 
-const fsWalletPath = 'wallet.json';
-const bsWalletPath = 'walletbs.json';
+const fsWalletPath = 'wallets/wallet.json';
+const bsWalletPath = 'wallets/walletbs.json';
 
 var fsWallet;
 var bsWallet;

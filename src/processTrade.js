@@ -1,25 +1,49 @@
 import fs from "fs";
-import {slipFR_allowed, slipFR_expected, sushiRouter, uniRouter} from "./constants.js";
-import * as abiDecoder from "abi-decoder";
+import {slipFR_allowed, slipFR_expected, SUSHI_MODE, sushiRouter, UNI_MODE, uniRouter} from "./constants.js";
+import abiDecoder from "abi-decoder";
 import sushiRouterABI from "./abi/sushiRouterABI.js";
-import {expectedProfit, getReserves, max_frontRunAmount} from "./supportFns.js";
+import BigNumber from "bignumber.js";
+import {amountOut, expectedProfit, getReserves, max_frontRunAmount} from "./supportFns.js";
+import _ from "lodash";
 
 export const processTrade = async (request) => {
   let context = await createContext(augmentRequest(request));
-  console.log('here goes context');
-  console.log(context);
+  logContext(context);
   if (checkContext(context)) {
     console.log('that trade was good!');
-    console.log(augmentRequest(request));
     // doFsTrade(context);
     // doBsTrade(context);
   }
 }
 
+const logContext = (context) => {
+  console.log('======================')
+  console.log('profit '
+    + context.profit.div(BigNumber(1000000000000000000)).decimalPlaces(4).toFixed(4)
+    + ' amount '
+    + context.amount.div(BigNumber(1000000000000000000)).decimalPlaces(4).toFixed(4)
+    + ' start gas '
+    + context.gasEstimation.div(BigNumber(1000000000000000000)).decimalPlaces(4).toFixed(4)
+  );
+  console.log('token '
+    + context.token
+    + ' allowed '
+    + context.tokenAllowed);
+  console.log('router ' + isUniRouter(context.router) ? 'uni' : 'sushi')
+}
+
+const isUniRouter = (address) => {
+  return address.toLowerCase() === uniRouter.toLowerCase()
+}
+
+const isSushiRouter = (address) => {
+  return address.toLowerCase() === sushiRouter.toLowerCase()
+}
+
 const augmentRequest = (req) => {
-  if (req.body.to.toLowerCase() === uniRouter.toLowerCase()) {
+  if (isUniRouter(req.body.to)) {
     return req;
-  } else if (req.body.to.toLowerCase() === sushiRouter.toLowerCase()) {
+  } else if (isSushiRouter(req.body.to)) {
 
     const hexData = req.body.input;
     abiDecoder.addABI(sushiRouterABI);
@@ -33,11 +57,11 @@ const augmentRequest = (req) => {
 
     return req;
   }
+  return null;
 }
 
 const createContext = async (req) => {
   // const spotDate = new Date();
-  // let tradeFrom = "";
 
   if (req.body.contractCall.methodName !== "swapExactETHForTokens") {
     return null;
@@ -45,10 +69,16 @@ const createContext = async (req) => {
     const token1address = req.body.contractCall.params.path[0];
     const token2address = req.body.contractCall.params.path[1];
 
-    let allowedTokens = JSON.parse(fs.readFileSync("tokens.json"));
+    let allowedTokens = JSON.parse(fs.readFileSync("resources/tokens.json"));
     const tokenAllowed = allowedTokens.includes(token2address.toLowerCase());
 
-    const reserves = await getReserves(2, token1address, token2address);
+    let reserves;
+    if (isUniRouter(req.body.to)) {
+      reserves = await getReserves(UNI_MODE, token1address, token2address);
+    } else {
+      reserves = await getReserves(SUSHI_MODE, token1address, token2address);
+    }
+
     const reserve1_to = BigNumber(reserves.reserve1_to);
     const reserve2_to = BigNumber(reserves.reserve2_to);
 
@@ -156,13 +186,16 @@ const createContext = async (req) => {
       status: req.body.status,
       tokenAllowed: tokenAllowed,
       router: req.body.to,
+      token: token2address,
+      maxFrontRunAmount: frontRunAmount_max,
     }
   }
 }
 
 const checkContext = (context) => {
   return context.amount.isGreaterThan(new BigNumber(0))
-    && context.profit.isGreaterThan(new BigNumber(0))
+    && context.profit.isGreaterThan(context.gasEstimation)
     && context.notExpired
-    && context.status === 'pending';
+    && context.status === 'pending'
+    && context.tokenAllowed;
 }

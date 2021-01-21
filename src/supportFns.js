@@ -9,34 +9,29 @@ import SushiFactoryABI from "./abi/sushiFactoryAbi.js";
 import SushiRouterABI from "./abi/sushiRouterABI.js";
 import BigNumber from "bignumber.js";
 
-var web3 = new Web3(
+var web3Fs = new Web3(
   "https://mainnet.infura.io/v3/5d2e5548a7984b9e8339d288dff18f91"
 );
 
-var web3Test = new Web3(
-  "https://mainnet.infura.io/v3/5d2e5548a7984b9e8339d288dff18f91"
-);
-
-const factoryContractU = new web3.eth.Contract(
+const factoryContractU = new web3Fs.eth.Contract(
   UniswapFactoryABI, // import the contracts's ABI and use it here
   "0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f"
 );
-const routerContractU = new web3.eth.Contract(
+const routerContractU = new web3Fs.eth.Contract(
   UniswapRouterABI,
   "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
 );
 
-const factoryContractS = new web3.eth.Contract(
+const factoryContractS = new web3Fs.eth.Contract(
   SushiFactoryABI, // import the contracts's ABI and use it here
   "0xC0AEe478e3658e2610c5F7A4A2E1777cE9e4f2Ac"
 );
-const routerContractS = new web3.eth.Contract(
+const routerContractS = new web3Fs.eth.Contract(
   SushiRouterABI,
   "0xd9e1cE17f2641f24aE83637ab66a2cca9C378B9F"
 );
 
 export const getReserves = async (mode, token1address, token2address) => {
-
 
   var reserve1_from = "";
   var reserve2_from = "";
@@ -72,11 +67,11 @@ export const getReserves = async (mode, token1address, token2address) => {
     });
 
   if (pairAddress_from !== "0x0000000000000000000000000000000000000000") {
-    const tokenPairContract_from = new web3.eth.Contract(
+    const tokenPairContract_from = new web3Fs.eth.Contract(
       UniswapTokenPairABI, // import the contracts's ABI and use it here
       pairAddress_from
     );
-    const tokenPairContract_to = new web3.eth.Contract(
+    const tokenPairContract_to = new web3Fs.eth.Contract(
       UniswapTokenPairABI, // import the contracts's ABI and use it here
       pairAddress_to
     );
@@ -136,7 +131,7 @@ export const getReserves = async (mode, token1address, token2address) => {
 
     return reserves;
   } else {
-    const tokenPairContract_to = new web3.eth.Contract(
+    const tokenPairContract_to = new web3Fs.eth.Contract(
       UniswapTokenPairABI, // import the contracts's ABI and use it here
       pairAddress_to
     );
