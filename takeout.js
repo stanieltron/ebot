@@ -48,7 +48,7 @@ Kontrakt1.methods
     from: bsWallet[0].address,
     gas: BigNumber(350000),
 
-    gasPrice: BigNumber(70000000000),
+    gasPrice: BigNumber(85000000000),
     value: 0,
   })
   .on("transactionHash", function (hash) {
