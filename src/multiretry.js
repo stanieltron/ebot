@@ -1,48 +1,22 @@
 // Require express and body-parser
-import express from "express";
-import util from "util";
-
-import bodyParser from "body-parser";
 import Web3 from "web3";
-import fs, { promises } from "fs";
-//import BigNumber from "big-integer";
-
-import lineReader from "line-reader";
-import abiDecoder from "abi-decoder";
-
-import UniswapFactoryABI from "./uniswapFactoryAbi.js";
-import UniswapTokenPairABI from "./uniswapTokenPairABI.js";
+import fs from "fs";
 import UniswapRouterABI from "./uniswapRouterABI.js";
-import UniswapTokenABI from "./uniswapTokenABI.js";
 import BalancerABI from "./balancerABI.js";
-import BancorABI from "./bancorABI.js";
 
 import tradehelperABI from "../contracts/swapcontract3/trade_helper.abi.js";
-
-import SushiFactoryABI from "./sushiFactoryAbi.js";
 import SushiRouterABI from "./sushiRouterABI.js";
 
 import ERC20ABI from "./ERC20ABI.js";
 import BigNumber from "bignumber.js";
-import { intrade, setIntrade } from "./src/intrade.js";
-import { ethStatus, setEthStatus } from "./src/ethStatus.js";
-import { fsEthUsed, setFsEthUsed } from "./src/fsEthUsed.js";
-import request from "request";
-
-import { maxGassTracked, setMaxGassTracked } from "./src/maxGassTracked.js";
-import { tokenTracked, setTokenTracked } from "./src/tokenTracked.js";
-import { poolTracked, setPoolTracked } from "./src/poolTracked.js";
-import { inFs, setInFs } from "./src/inFs.js";
-import { fsGassUsed, setFsGassUsed } from "./src/fsGassUsed.js";
-
-import {
-  getReserves,
-  expectedProfit,
-  switchValue,
-  switchProfit,
-  max_frontRunAmount,
-  amountOut,
-} from "./supportFns.js";
+import {setIntrade} from "./src/intrade.js";
+import {setEthStatus} from "./src/ethStatus.js";
+import {setTokenTracked} from "./src/tokenTracked.js";
+import {setPoolTracked} from "./src/poolTracked.js";
+import {setInFs} from "./src/inFs.js";
+import {setFsGassUsed} from "./src/fsGassUsed.js";
+import {createRequire} from "module";
+//import BigNumber from "big-integer";
 
 // var web31 = new Web3(
 //   "https://mainnet.infura.io/v3/5d2e5548a7984b9e8339d288dff18f91"
@@ -86,8 +60,6 @@ const pairAddress_to = "0xC0Fc2E4CbAF48b36948971C4AFD487a90272Ddfe";
 /////////////////////////////////////////
 
 const requiredEthAmount = BigNumber(1.61).times(100000000000000000000);
-
-import { createRequire } from "module";
 
 const require = createRequire(import.meta.url);
 
@@ -574,23 +546,6 @@ export const multiRetry = async (
       if (maxTries === 0 && situation === 1 && mode === 2) {
         otherTokenAmount = BigNumber(10000000000000);
       }
-
-      // console.log("amount: " + amount.div(BigNumber(1000000000000000000)));
-
-      // console.log("0:uni");
-      // console.log("1:sushi");
-      // console.log("2:balancer2");
-      // console.log("3:balancer3");
-      // console.log("4:balancer4");
-      // console.log("5:balancer5");
-      // console.log("6:uniDAI");
-      // console.log("7:uniUSDC");
-      // console.log("8:uniUSDT");
-      // console.log("9:uniWBTC");
-      // console.log("10:sushiDai");
-      // console.log("11:sushiUSDC");
-      // console.log("12:sushiUSDT");
-      // console.log("13:sushiWBTC");
 
       if (BigNumber(otherTokenAmount).isGreaterThan(BigNumber(0))) {
         const resell = async (
@@ -1135,19 +1090,6 @@ export const multiRetry = async (
                 //neni dobra cena, idu dalsie tries
                 if (tries < maxTries) {
                   setTimeout(function () {
-                    // if (tries > 100) {
-                    //   resell(
-                    //     otherTokenAmount,
-                    //     BigNumber(fsEthUsed).plus(BigNumber(20000000000000000)),
-                    //     token2address
-                    //   );
-                    // } else {
-                    //   resell(
-                    //     otherTokenAmount,
-                    //     requiredEthAmount,
-                    //     token2address
-                    //   );
-                    // }
 
                     resell(otherTokenAmount, requiredEthAmount, token2address);
                     tries = tries + 1;
@@ -1183,154 +1125,7 @@ export const multiRetry = async (
               }
             }
 
-            // if (
-            //   returnValues[largestIndex].isGreaterThan(requiredEthAmount) &&
-            //   maxTries > 0
-            // ) {
-            //   console.log(
-            //     "odpredavam za " + returnValues[largestIndex] + "bo dobra cena"
-            //   );
 
-            //   chosenTrade()
-            //     .once("transactionHash", function (hash) {
-            //       console.log("MAME resell HASH BS " + hash);
-            //     })
-            //     .once("receipt", function (blocek) {
-            //       console.log("MAME resell BLOCEK BS ");
-            //       setIntrade(0);
-            //       wethContract.methods
-            //         .balanceOf(KONTRAKTADRESA)
-            //         .call()
-            //         .then((wethOnContract) => {
-            //           setEthStatus(BigNumber(wethOnContract));
-            //         });
-            //     })
-            //     .on("error", function (hash) {
-            //       console.log("resell nevysiel, skusam zas");
-            //       setTimeout(function () {
-            //         resell(otherTokenAmount, requiredEthAmount, token2address);
-            //         tries = tries - 1;
-            //       }, 2000);
-            //     });
-            // } else {
-            //   if (tries < maxTries) {
-            //     //idu tries
-            //     setTimeout(function () {
-            //       resell(otherTokenAmount, requiredEthAmount, token2address);
-            //       tries = tries + 1;
-            //     }, 2000);
-            //   } else {
-            //     //tries dosli, alebo to bol tries = 0, tj chceme tx uskutocnit hned(frontswap v oboch pripadoch / backswap v 1block situacii), takze odpredavame teraz hned
-
-            //     console.log(
-            //       "odpredavam za " +
-            //         returnValues[largestIndex] +
-            //         " bo konec retries / frontswap"
-            //     );
-
-            //     chosenTrade()
-            //       .once("transactionHash", function (hash) {
-            //         console.log(
-            //           "MAME  HASH FR / posledny aftertries resell " + hash
-            //         );
-            //       })
-            //       .once("receipt", async function (blocek) {
-            //         if (situation === 2) {
-            //           //situacia 2, znamena ze sme v medzi situacii, tj chceme aby sa riesili retries a hladala dobra backswap cena, puste sa cela funkcia s mode 2 = backswap
-            //           console.log("FS prebehol, hladame pomaly BS");
-
-            //           //treba stanovit nove requiredEthAmount, kedze povodne bolo nastavene vlastne minAmountOut na frontswap
-            //           const minBack = BigNumber(ethUsed).plus(
-            //             BigNumber(10000000000000000)
-            //           );
-
-            //           await multiRetry(
-            //             tradeInFrom,
-            //             1,
-            //             2,
-            //             amount,
-            //             Kontrakt,
-            //             Kontrakt1,
-            //             FSwallet,
-            //             BSwallet,
-            //             token1address,
-            //             token2address,
-            //             minBack,
-            //             FSgasPrice,
-            //             BSgasPrice,
-            //             ethUsed,
-            //             300
-            //           );
-            //         } else {
-            //           //situacia 1, dostali sme blocek z FR / BS 1 block
-
-            //           if (mode === 2) {
-            //             console.log("mame blocek BS");
-            //             console.log(blocek);
-            //             //iba ak mame blocek z BS, uzatvarame intrade
-            //             setIntrade(0);
-            //             wethContract.methods
-            //               .balanceOf(KONTRAKTADRESA)
-            //               .call()
-            //               .then((wethOnContract) => {
-            //                 setEthStatus(BigNumber(wethOnContract));
-            //               });
-            //           } else {
-            //             console.log("mame blocek FR !!!!!!!!!");
-            //           }
-            //         }
-            //       })
-            //       .on("error", async function (hash) {
-            //         // 1- mame error z FS - koncime, cakame dalsiu prilezitost
-            //         // 2- mame error z BS v block1 situacii - ideme do resell
-            //         // 3- mame error v last sell po retries, treba skusit este raz cely resell
-
-            //         if (mode === 1) {
-            //           // 1- mame error z FS - koncime, cakame dalsiu prilezitost
-            //           console.log("FR nevysiel, cakame na dalsiu prilezitost");
-            //           setIntrade(0);
-            //         } else {
-            //           // mode here is 2 - takze ide o BS
-            //           // 2- mame error z BS v block1 situacii, nepodarilo sa  - ideme do resell cyklu, hladame pomaly BS
-            //           // 3- mame error v last sell po retries, treba skusit este raz cely resell
-
-            //           if (maxTries === 0) {
-            //             // 2- mame error z BS v block1 situacii - ideme do resell cyklu
-            //             await multiRetry(
-            //               tradeInFrom,
-            //               1,
-            //               2,
-            //               amount,
-            //               Kontrakt,
-            //               Kontrakt1,
-            //               FSwallet,
-            //               BSwallet,
-            //               token1address,
-            //               token2address,
-            //               requiredEthAmount,
-            //               FSgasPrice,
-            //               BSgasPrice,
-            //               ethUsed,
-            //               200
-            //             );
-            //           } else {
-            //             // 3- mame error v last sell po retries, treba skusit este raz cely resell, ale uz s inym min amount out/required ethAmount - aktualnou cenou
-            //             console.log("Final sell  nevysiel");
-            //             setTimeout(function () {
-            //               resell(
-            //                 otherTokenAmount,
-            //                 returnValues[largestIndex].times(
-            //                   BigNumber(0.99).decimalPlaces(0)
-            //                 ),
-            //                 token2address
-            //               );
-            //               tries = tries - 1;
-            //             }, 2000);
-            //           }
-            //         }
-            //       });
-            //   }
-            // }
           });
         };
 
@@ -1341,75 +1136,3 @@ export const multiRetry = async (
     });
 };
 
-// situacia 2
-//  multiRetry(
-//   "uni",
-//   2,
-//   1,
-//   BigNumber(50000000000000000),
-//   Kontrakt,
-//   Kontrakt1,
-//   mainWallet,
-//   bsWallet,
-//   token1address,
-//   token2address,
-//   BigNumber(300000000000000000),
-//   BigNumber(80000000000),
-//   BigNumber(80000000000),
-//   BigNumber(60000000000000000),
-//   0
-// );
-
-//POMALY BS
-// multiRetry(
-//   "uni",
-//   1,
-//   2,
-//   BigNumber(100000000000000000), //nepodstatne nepouziva sa pri pomalom BS
-//   Kontrakt,
-//   Kontrakt1,
-//   mainWallet,
-//   bsWallet,
-//   token1address,
-//   token2address,
-//   BigNumber(2180000000000000000), //kolko ETH chceme s5 z pomaleho BS
-//   BigNumber(80000000000),
-//   BigNumber(80000000000),
-//   BigNumber(100000000000000000), ////nepodstatne nepouziva sa pri pomalom BS
-//   5000
-// );
-
-// multiRetry(
-//   "uni",
-//   1,
-//   1,
-//   BigNumber(100000000000000000),
-//   Kontrakt,
-//   Kontrakt1,
-//   mainWallet,
-//   bsWallet,
-//   token1address,
-//   token2address,
-//   BigNumber(600000000000000000),
-//   BigNumber(120000000000),
-//   BigNumber(80000000000),
-//   BigNumber(110000000000000000),
-//   0
-// );
-// multiRetry(
-//   "uni",
-//   1,
-//   2,
-//   BigNumber(100000000000000000),
-//   Kontrakt,
-//   Kontrakt1,
-//   mainWallet,
-//   bsWallet,
-//   token1address,
-//   token2address,
-//   BigNumber(110000000000000000),
-//   BigNumber(80000000000),
-//   BigNumber(80000000000),
-//   BigNumber(100000000000000000), ////nepodstatne nepouziva sa pri pomalom BS
-//   0
-// );
