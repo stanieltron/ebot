@@ -1,8 +1,13 @@
 import BigNumber from "bignumber.js";
 import {wethAddress} from "../constants.js";
+import {getUniContract} from "../contracts/uniContract";
+import {getSushiContract} from "../contracts/sushiContract";
+import {getBalancerContract} from "../contracts/balancerContract";
 
 export const chooseFsTrade = async (context) => {
   let prices = await getPrices(context);
+  prices = augmentPrices(prices, context);
+  
 }
 
 const getPrices = async (context) => {
@@ -10,6 +15,9 @@ const getPrices = async (context) => {
   const token2address = context.token;
   const otherTokenAmount = context.amount;
   const fsGasPrice = context.gasEstimation;
+  const uniContract = getUniContract();
+  const sushiContract = getSushiContract();
+  const balancerContract = getBalancerContract();
 
   const uniAmount = uniContract.methods
     .getAmountsOut(
