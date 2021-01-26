@@ -5,7 +5,7 @@ import {TRADE_CONTRACT_ADDRESS} from "../constants";
 var fsContract = {};
 var bsContract = {};
 
-export const initContracts = () => {
+export const initTradeContracts = () => {
   let web3fs = getWeb3Fs();
   let web3bs = getWeb3Bs();
   fsContract = new web3fs.eth.Contract(tradehelperABI, TRADE_CONTRACT_ADDRESS);

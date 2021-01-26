@@ -1,5 +1,5 @@
 import BigNumber from "bignumber.js";
-import {getFsContract} from "../globals/TradeContract.js";
+import {getFsContract} from "../contracts/tradeContract.js";
 import {getFsWallet} from "../wallets.js";
 import {daiAddress, usdcAddress, usdtAddress, wbtcAddress} from "../constants.js";
 

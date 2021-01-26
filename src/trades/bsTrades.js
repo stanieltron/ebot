@@ -1,5 +1,5 @@
 import BigNumber from "bignumber.js";
-import {getBsContract} from "../globals/TradeContract.js";
+import {getBsContract} from "../contracts/tradeContract.js";
 import {getBsWallet} from "../wallets.js";
 import {daiAddress, usdcAddress, usdtAddress, wbtcAddress} from "../constants.js";
 
@@ -181,7 +181,7 @@ export const sushiUSDCTrade = (requiredEthAmount, token2address, token1address, 
       token1address,
     ])
     .send({
-      from: FSwallet[0].address,
+      from: bsWallet[0].address,
       gas: new BigNumber(300000),
       gasPrice: bsGasPrice,
       value: 0,
@@ -198,7 +198,7 @@ export const sushiUSDTTrade = (requiredEthAmount, token2address, token1address, 
       token1address,
     ])
     .send({
-      from: FSwallet[0].address,
+      from: bsWallet[0].address,
       gas: new BigNumber(300000),
       gasPrice: bsGasPrice,
       value: 0,
@@ -215,7 +215,7 @@ export const sushiWBTCTrade = (requiredEthAmount, token2address, token1address, 
       token1address,
     ])
     .send({
-      from: FSwallet[0].address,
+      from: bsWallet[0].address,
       gas: new BigNumber(300000),
       gasPrice: bsGasPrice,
       value: 0,

@@ -2,11 +2,10 @@ import express from "express";
 import bodyParser from "body-parser";
 import {exec} from "child_process";
 import {initWallets} from "./src/wallets.js";
-import {subscribePendingTx} from "./src/subscribePendingTx.js";
 import {subscribePrices} from "./src/subscribePrices.js";
 import {initApis} from "./src/web3api.js";
 import {processTrade} from "./src/processTrade.js";
-import {initContracts} from "./src/globals/TradeContract";
+import {initContracts} from "./src/contracts/initContracts.js";
 
 exec("lt --port 3000 --subdomain mempooltunel2", (error, stdout, stderr) => {
 });
