@@ -6,6 +6,7 @@ import {subscribePendingTx} from "./src/subscribePendingTx.js";
 import {subscribePrices} from "./src/subscribePrices.js";
 import {initApis} from "./src/web3api.js";
 import {processTrade} from "./src/processTrade.js";
+import {initContracts} from "./src/globals/TradeContract";
 
 exec("lt --port 3000 --subdomain mempooltunel2", (error, stdout, stderr) => {
 });
@@ -29,6 +30,7 @@ const main = async () => {
   console.log('');
   initApis();
   initWallets();
+  initContracts();
   // subscribePendingTx();
   subscribePrices();
   // Start express on the defined port
