@@ -1,13 +1,48 @@
 import BigNumber from "bignumber.js";
 import {wethAddress} from "../constants.js";
-import {getUniContract} from "../contracts/uniContract";
-import {getSushiContract} from "../contracts/sushiContract";
-import {getBalancerContract} from "../contracts/balancerContract";
+import {getUniContract} from "../contracts/uniContract.js";
+import {getSushiContract} from "../contracts/sushiContract.js";
+import {getBalancerContract} from "../contracts/balancerContract.js";
+import {sushiRouter, uniRouter} from "../constants.js";
 
 export const chooseFsTrade = async (context) => {
   let prices = await getPrices(context);
   prices = augmentPrices(prices, context);
-  
+  logPrices(prices);
+}
+
+const augmentPrices = (prices, context) => {
+  if (context.router === uniRouter) {
+    prices[0] = prices[0]
+      .times(new BigNumber(0.98))
+      .decimalPlaces(0);
+    prices[6] = prices[6]
+      .times(new BigNumber(0.98))
+      .decimalPlaces(0);
+    prices[7] = prices[7]
+      .times(new BigNumber(0.98))
+      .decimalPlaces(0);
+    prices[8] = prices[8]
+      .times(new BigNumber(0.98))
+      .decimalPlaces(0);
+    prices[9] = prices[9]
+      .times(new BigNumber(0.98))
+      .decimalPlaces(0);
+  }
+  if (context.router === sushiRouter) {
+    prices[2] = prices[2]
+      .times(new BigNumber(0.98))
+      .decimalPlaces(0);
+    prices[10] = prices[10]
+      .times(new BigNumber(0.98))
+      .decimalPlaces(0);
+    prices[11] = prices[11]
+      .times(new BigNumber(0.98))
+      .decimalPlaces(0);
+    prices[12] = prices[12]
+      .times(new BigNumber(0.98))
+      .decimalPlaces(0);
+  }
 }
 
 const getPrices = async (context) => {
