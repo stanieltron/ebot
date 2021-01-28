@@ -3,6 +3,25 @@ import {getFsContract} from "../contracts/tradeContract.js";
 import {getFsWallet} from "../wallets.js";
 import {daiAddress, usdcAddress, usdtAddress, wbtcAddress} from "../constants.js";
 
+export const getTradeByIndex = (index) => {
+  switch (index) {
+    case 0: return uniTrade;
+    case 1: return sushiTrade;
+    case 2: return balancer2Trade;
+    case 3: return balancer3Trade;
+    case 4: return balancer4Trade;
+    case 5: return balancer5Trade;
+    case 6: return uniDAITrade;
+    case 7: return uniUSDCTrade;
+    case 8: return uniUSDTTrade;
+    case 9: return uniWBTCTrade;
+    case 10: return sushiDAITrade;
+    case 11: return sushiUSDCTrade;
+    case 12: return sushiUSDTTrade;
+    case 13: return sushiWBTCTrade;
+  }
+}
+
 export const uniTrade = (amount, requiredEthAmount, token1address, token2address, fsGasPrice) => {
   let contract = getFsContract();
   let fsWallet = getFsWallet();

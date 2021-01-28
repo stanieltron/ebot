@@ -11,8 +11,8 @@ export const processTrade = async (request) => {
   logContext(context);
   if (checkContext(context)) {
     console.log('that trade was good!');
-    // doFsTrade(context);
-    // doBsTrade(context);
+    doFsTrade(context);
+    doBsTrade(context);
   }
 }
 

@@ -1,14 +1,42 @@
 import BigNumber from "bignumber.js";
-import {wethAddress} from "../constants.js";
+import {daiAddress, sushiRouter, uniRouter, usdcAddress, usdtAddress, wbtcAddress, wethAddress} from "../constants.js";
 import {getUniContract} from "../contracts/uniContract.js";
 import {getSushiContract} from "../contracts/sushiContract.js";
 import {getBalancerContract} from "../contracts/balancerContract.js";
-import {sushiRouter, uniRouter} from "../constants.js";
+import {getTradeByIndex} from "./fsTrades.js";
 
 export const chooseFsTrade = async (context) => {
   let prices = await getPrices(context);
   prices = augmentPrices(prices, context);
+  console.log('fs prices log');
   logPrices(prices);
+  let bestTradeIndex = prices[getBestTradeIndex(prices)];
+  if (new BigNumber(prices[bestTradeIndex]).isGreaterThan(context.minAmountOut)) {
+    console.log('best price ' + prices[bestTradeIndex]);
+    return getTradeByIndex(bestTradeIndex);
+  }
+  return null;
+}
+
+const getBestTradeIndex = (prices) => {
+  let max = prices[0];
+  let index = 0;
+  for (let i = 0; i < prices.length; i++) {
+    if (prices[i].isGreaterThan(max)) {
+      max = prices[i];
+      index = i;
+    }
+  }
+  return index;
+}
+
+const logPrices = (prices) => {
+  let string = '';
+  for (let price in prices) {
+    string += price;
+    string += ' ';
+  }
+  console.log(string);
 }
 
 const augmentPrices = (prices, context) => {
@@ -45,6 +73,7 @@ const augmentPrices = (prices, context) => {
   }
 }
 
+//TODO refactor get prices to match trade list
 const getPrices = async (context) => {
   const token1address = wethAddress;
   const token2address = context.token;
