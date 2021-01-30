@@ -5,7 +5,10 @@ import sushiRouterABI from "./abi/sushiRouterABI.js";
 import BigNumber from "bignumber.js";
 import {amountOut, expectedProfit, getReserves, max_frontRunAmount} from "./supportFns.js";
 import _ from "lodash";
-import {setMaxGasTracked} from "./globals/maxGasTracked";
+import {setMaxGasTracked} from "./globals/maxGasTracked.js";
+import {getPrices} from "./subscribePrices.js";
+import {doFsTrade} from "./doFsTrade.js";
+import {doBsTrade} from "./doBsTrade.js";
 
 export const processTrade = async (request) => {
   let context = await createContext(augmentRequest(request));
@@ -14,7 +17,7 @@ export const processTrade = async (request) => {
     console.log('that trade was good!');
 
     setMaxGasTracked(new BigNumber(0));
-    doFsTrade(context);
+    // doFsTrade(context);
     doBsTrade(context);
   }
 }
@@ -26,7 +29,7 @@ export const logContext = (context) => {
     + ' amount '
     + context.amount.div(BigNumber(1000000000000000000)).decimalPlaces(4).toFixed(4)
     + ' start gas '
-    + context.gasEstimation.div(BigNumber(1000000000000000000)).decimalPlaces(4).toFixed(4)
+    + context.gasEstimation.decimalPlaces(4).toFixed(4)
   );
   console.log('token '
     + context.token
@@ -106,7 +109,7 @@ const createContext = async (req) => {
     const gas = BigNumber(req.body.gas);
     const gasPrice = BigNumber(req.body.gasPrice);
 
-    var ourGasPrice = gasPrice.times(BigNumber(5));
+    var ourGasPrice = getPrices().traderPrice.times(new BigNumber(3));
 
     // if (BigNumber(maxGassTracked).isGreaterThan(maxGasPrice)) {
     //   ourGasPrice = maxGasPrice;
@@ -126,11 +129,11 @@ const createContext = async (req) => {
 
     var finalAmount = ethStatus
       .minus(BigNumber(totalGas))
-      .minus(BigNumber(100000000000000000));
+      .minus(BigNumber(500000000000000000));
     if (
       ethStatus
         .minus(BigNumber(totalGas))
-        .minus(BigNumber(100000000000000000))
+        .minus(BigNumber(500000000000000000))
         .isGreaterThan(frontRunAmount_max.times(BigNumber(0.9)))
     ) {
       finalAmount = frontRunAmount_max.times(BigNumber(0.9)).decimalPlaces(0);
@@ -201,4 +204,8 @@ const checkContext = (context) => {
     && context.notExpired
     && context.status === 'pending'
     && context.tokenAllowed;
+}
+
+const logToFile = (tx, context) => {
+
 }

@@ -6,8 +6,11 @@ import {getBalancerContract} from "../contracts/balancerContract.js";
 import {getTradeByIndex} from "./fsTrades.js";
 
 export const chooseFsTrade = async (context) => {
+  console.log('getting prices')
   let prices = await getPrices(context);
+  console.log('got prices')
   prices = augmentPrices(prices, context);
+  console.log('augmented prices')
   console.log('fs prices log');
   logPrices(prices);
   let bestTradeIndex = getBestTradeIndex(prices);
@@ -32,8 +35,8 @@ const getBestTradeIndex = (prices) => {
 
 const logPrices = (prices) => {
   let string = '';
-  for (let price in prices) {
-    string += price;
+  for (let i = 0; i < prices.length; i++) {
+    string += prices[i].toString();
     string += ' ';
   }
   console.log(string);
@@ -50,6 +53,7 @@ const augmentPrices = (prices, context) => {
       .times(new BigNumber(0.98))
       .decimalPlaces(0);
   }
+  return prices;
 }
 
 //TODO refactor get prices to match trade list

@@ -8,27 +8,35 @@ import {getPrices} from "./subscribePrices.js";
 import {setContext} from "./globals/context.js";
 
 export const doFsTrade = async (context) => {
+  console.log('fs trade started')
 
   setContext(context);
+  console.log('context set')
   const chosenFsTrade = await chooseFsTrade(context);
+  console.log('fs trade chosen')
 
   setInFs(true);
-  chosenFsTrade(context.amount, context.minAmountOut, wethAddress, context.token, context.gasEstimation)
-    .once("transactionHash", function (hash) {
-      logHash(hash);
-    })
-    .once("receipt", async function (receipt) {
-      setInFs(false);
-      processReceipt(receipt, context);
-    })
-    .once("error", async function (error) {
-      setInFs(false);
-      console.log('FR failed ' + error);
-    })
+
+  // chosenFsTrade(context.amount, context.minAmountOut, wethAddress, context.token, context.gasEstimation)
+  //   .once("transactionHash", function (hash) {
+  //     logHash(hash);
+  //   })
+  //   .once("receipt", async function (receipt) {
+  //     setInFs(false);
+  //     processReceipt(receipt, context);
+  //   })
+  //   .once("error", async function (error) {
+  //     setInFs(false);
+  //     console.log('FR failed ' + error);
+  //   })
+  //todo test
+  processReceipt({}, context);
+
 }
 
 const processReceipt = async (receipt, context) => {
-  const tokenAmount = getTokenAmount(context.token);
+  const tokenAmount = await getTokenAmount(context.token);
+  console.log('token amount ' + tokenAmount);
   if (tokenAmount.isGreaterThan(new BigNumber(0)) && !getInSlowBs()) {
     console.log('BS failed before FR or not processed yet')
     context.gasPrice = getPrices().traderPrice;

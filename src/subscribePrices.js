@@ -34,6 +34,6 @@ export const subscribePrices = async () => {
     }
   );
   setTimeout(() => {
-    getPrices();
+    subscribePrices();
   }, 60000);
 };

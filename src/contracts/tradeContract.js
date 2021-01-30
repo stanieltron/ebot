@@ -1,6 +1,7 @@
-import tradehelperABI from "../../contracts/swapcontract3/trade_helper.abi";
-import {getWeb3Fs} from "../web3api";
-import {TRADE_CONTRACT_ADDRESS} from "../constants";
+import tradehelperABI from "../../contracts/swapcontract3/trade_helper.abi.js";
+import {getWeb3Fs} from "../web3api.js";
+import {TRADE_CONTRACT_ADDRESS} from "../constants.js";
+import {getWeb3Bs} from "../web3api.js";
 
 var fsContract = {};
 var bsContract = {};

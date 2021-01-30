@@ -5,7 +5,7 @@ import {getUniContract} from "../contracts/uniContract.js";
 import {getSushiContract} from "../contracts/sushiContract.js";
 import {getBalancerContract} from "../contracts/balancerContract.js";
 import {getInSlowBs} from "../globals/inSlowBs.js";
-import {getTokenAmount} from "../tokenAmount";
+import {getTokenAmount} from "../tokenAmount.js";
 
 export const chooseBsTrade = async (context) => {
   let prices = await getPrices(context);
@@ -15,7 +15,7 @@ export const chooseBsTrade = async (context) => {
   console.log('second bs prices log');
   logPrices(prices);
   let bestTradeIndex = prices[getBestTradeIndex(prices)];
-  if (new BigNumber(prices[bestTradeIndex]).isGreaterThan(context.amount.add(context.profit.muln(0.8)))) {
+  if (new BigNumber(prices[bestTradeIndex]).isGreaterThan(context.amount.plus(context.profit.times(new BigNumber(0.8))))) {
     console.log('best price ' + prices[bestTradeIndex]);
     return getTradeByIndex(bestTradeIndex);
   }
@@ -36,8 +36,8 @@ const getBestTradeIndex = (prices) => {
 
 const logPrices = (prices) => {
   let string = '';
-  for (let price in prices) {
-    string += price;
+  for (let i = 0; i < prices.length; i++) {
+    string += prices[i];
     string += ' ';
   }
   console.log(string);
@@ -75,7 +75,7 @@ const getPrices = async (context) => {
   const token1address = wethAddress;
   const token2address = context.token;
   //FIXME wrong amount!
-  const otherTokenAmount = getTokenAmount(context.token);
+  const otherTokenAmount = await getTokenAmount(context.token);
   const uniContract = getUniContract();
   const sushiContract = getSushiContract();
   const balancerContract = getBalancerContract();
