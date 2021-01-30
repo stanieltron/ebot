@@ -46,31 +46,24 @@ const logPrices = (prices) => {
 const augmentPrices = (prices, context) => {
   let gasPrice = getInSlowBs() ? getPrices().traderPrice : context.gasPrice;
 
-  prices[2] = prices[2].minus(gasPrice.times(150000));
-  prices[3] = prices[3].minus(gasPrice.times(250000));
-  prices[4] = prices[4].minus(gasPrice.times(350000));
-  prices[5] = prices[5].minus(gasPrice.times(450000));
-  prices[6] = prices[6].minus(gasPrice.times(150000));
-  prices[7] = prices[7].minus(gasPrice.times(150000));
-  prices[8] = prices[8].minus(gasPrice.times(150000));
-  prices[9] = prices[9].minus(gasPrice.times(150000));
-  prices[10] = prices[10].minus(gasPrice.times(150000));
-  prices[11] = prices[11].minus(gasPrice.times(150000));
-  prices[12] = prices[12].minus(gasPrice.times(150000));
+  prices[2] = prices[2].minus(gasPrice.times(50000));
+  prices[3] = prices[3].minus(gasPrice.times(150000));
+  prices[4] = prices[4].minus(gasPrice.times(250000));
+  prices[5] = prices[5].minus(gasPrice.times(350000));
+  prices[6] = prices[6].minus(gasPrice.times(50000));
+  prices[7] = prices[7].minus(gasPrice.times(50000));
+  prices[8] = prices[8].minus(gasPrice.times(50000));
+  prices[9] = prices[9].minus(gasPrice.times(50000));
+  prices[10] = prices[10].minus(gasPrice.times(50000));
+  prices[11] = prices[11].minus(gasPrice.times(50000));
+  prices[12] = prices[12].minus(gasPrice.times(50000));
 
   if (!getInSlowBs()) {
     if (context.router === uniRouter) {
       prices[0] = prices[0].times(BigNumber(100));
-      prices[6] = prices[6].times(BigNumber(100));
-      prices[7] = prices[7].times(BigNumber(100));
-      prices[8] = prices[8].times(BigNumber(100));
-      prices[9] = prices[9].times(BigNumber(100));
     }
     if (context.router === sushiRouter) {
-      prices[2] = prices[2].times(BigNumber(100));
-      prices[10] = prices[10].times(BigNumber(100));
-      prices[11] = prices[11].times(BigNumber(100));
-      prices[12] = prices[12].times(BigNumber(100));
+      prices[1] = prices[1].times(BigNumber(100));
     }
   }
 

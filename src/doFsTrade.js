@@ -4,9 +4,12 @@ import {getTokenAmount} from "./tokenAmount.js";
 import {chooseFsTrade} from "./trades/chooseFsTrade.js";
 import {wethAddress} from "./constants.js";
 import {setInFs} from "./globals/inFs.js";
+import {getPrices} from "./subscribePrices.js";
+import {setContext} from "./globals/context.js";
 
 export const doFsTrade = async (context) => {
 
+  setContext(context);
   const chosenFsTrade = await chooseFsTrade(context);
 
   setInFs(true);
@@ -28,6 +31,7 @@ const processReceipt = async (receipt, context) => {
   const tokenAmount = getTokenAmount(context.token);
   if (tokenAmount.isGreaterThan(new BigNumber(0)) && !getInSlowBs()) {
     console.log('BS failed before FR or not processed yet')
+    context.gasPrice = getPrices().traderPrice;
     doBsTrade(context);
   } else {
     console.log('ideal trade accomplished');

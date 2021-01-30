@@ -6,7 +6,7 @@ import {getContext} from "./globals/context.js";
 import {logContext} from "./processTrade";
 
 //todo alter
-const fsGasAmount = new BigNumber(150000);
+const fsGasAmount = new BigNumber(100000);
 
 export const processNodeTransaction = async (txHash) => {
   const web3Ws = getWeb3Ws();

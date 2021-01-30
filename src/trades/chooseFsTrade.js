@@ -10,7 +10,7 @@ export const chooseFsTrade = async (context) => {
   prices = augmentPrices(prices, context);
   console.log('fs prices log');
   logPrices(prices);
-  let bestTradeIndex = prices[getBestTradeIndex(prices)];
+  let bestTradeIndex = getBestTradeIndex(prices);
   if (new BigNumber(prices[bestTradeIndex]).isGreaterThan(context.minAmountOut)) {
     console.log('best price ' + prices[bestTradeIndex]);
     return getTradeByIndex(bestTradeIndex);
@@ -44,30 +44,9 @@ const augmentPrices = (prices, context) => {
     prices[0] = prices[0]
       .times(new BigNumber(0.98))
       .decimalPlaces(0);
-    prices[6] = prices[6]
-      .times(new BigNumber(0.98))
-      .decimalPlaces(0);
-    prices[7] = prices[7]
-      .times(new BigNumber(0.98))
-      .decimalPlaces(0);
-    prices[8] = prices[8]
-      .times(new BigNumber(0.98))
-      .decimalPlaces(0);
-    prices[9] = prices[9]
-      .times(new BigNumber(0.98))
-      .decimalPlaces(0);
   }
   if (context.router === sushiRouter) {
-    prices[2] = prices[2]
-      .times(new BigNumber(0.98))
-      .decimalPlaces(0);
-    prices[10] = prices[10]
-      .times(new BigNumber(0.98))
-      .decimalPlaces(0);
-    prices[11] = prices[11]
-      .times(new BigNumber(0.98))
-      .decimalPlaces(0);
-    prices[12] = prices[12]
+    prices[1] = prices[1]
       .times(new BigNumber(0.98))
       .decimalPlaces(0);
   }

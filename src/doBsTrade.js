@@ -6,7 +6,13 @@ import {getPrices} from "./subscribePrices.js";
 
 export const doBsTrade = async (context) => {
   const chosenBsTrade = chooseBsTrade(context);
-  executeBsTrade(chosenBsTrade, context);
+  if (context.gasPrice.isLessThan(getPrices().fastPrice)) {
+    setTimeout(() => {
+      console.log('medzisituacia');
+    }, 10000);
+  } else {
+    executeBsTrade(chosenBsTrade, context);
+  }
 }
 
 export const executeBsTrade = async (chosenBsTrade, context) => {
@@ -22,7 +28,6 @@ export const executeBsTrade = async (chosenBsTrade, context) => {
     })
     .once("error", async function (error) {
       console.log('BS failed');
-      doSlowBsTrade(context);
     })
 }
 
@@ -44,5 +49,17 @@ const doSlowBsTrade = async (context) => {
       doSlowBsTrade(context);
     }, 10000);
   }
+}
 
+const logHash = (hash) => {
+  const spotDate = new Date();
+  const spotTime =
+    spotDate.getHours() +
+    ":" +
+    spotDate.getMinutes() +
+    ":" +
+    spotDate.getSeconds() +
+    ":" +
+    spotDate.getMilliseconds();
+  console.log(spotTime + " MAME HASH BS " + hash);
 }
