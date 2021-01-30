@@ -5,18 +5,21 @@ import sushiRouterABI from "./abi/sushiRouterABI.js";
 import BigNumber from "bignumber.js";
 import {amountOut, expectedProfit, getReserves, max_frontRunAmount} from "./supportFns.js";
 import _ from "lodash";
+import {setMaxGasTracked} from "./globals/maxGasTracked";
 
 export const processTrade = async (request) => {
   let context = await createContext(augmentRequest(request));
   logContext(context);
   if (checkContext(context)) {
     console.log('that trade was good!');
+
+    setMaxGasTracked(new BigNumber(0));
     doFsTrade(context);
     doBsTrade(context);
   }
 }
 
-const logContext = (context) => {
+export const logContext = (context) => {
   console.log('======================')
   console.log('profit '
     + context.profit.div(BigNumber(1000000000000000000)).decimalPlaces(4).toFixed(4)

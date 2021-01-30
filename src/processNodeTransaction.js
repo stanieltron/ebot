@@ -1,94 +1,98 @@
 import {getWeb3Fs, getWeb3Ws} from "./web3api.js";
+import {getInFs} from "./globals/inFs.js";
+import {getMaxGasTracked, setMaxGasTracked} from "./globals/maxGasTracked.js";
+import BigNumber from "bignumber.js";
+import {getContext} from "./globals/context.js";
+import {logContext} from "./processTrade";
 
-export const processNodeTransaction = (txHash) => {
-  // todo refactor
+//todo alter
+const fsGasAmount = new BigNumber(150000);
+
+export const processNodeTransaction = async (txHash) => {
   const web3Ws = getWeb3Ws();
-  const web3Fs = getWeb3Fs();
-  if (true) {
-    web3Ws.eth.getTransaction(txHash).then(function (tx) {
-      if (tx != null && txIncludesTokenOrPool(tx)) {
-        web3Fs.eth.getTransactionCount(tx.from).then(function (nonce) {
-          logTxToSameToken(tx, nonce);
-
-          if (nonce - tx.nonce < 1) {
-            if (
-              BigNumber(tx.gasPrice).isGreaterThan(
-                BigNumber(maxGassTracked)
-              ) &&
-              BigNumber(tx.gasPrice).isLessThan(
-                BigNumber(maxGassAffordable).div(BigNumber(fsGassUsed))
-              )
-            ) {
-              var diffInGass = 0;
-              if (
-                BigNumber(tx.gasPrice).isGreaterThan(
-                  BigNumber(maxGassTracked).times(BigNumber(1.1))
-                )
-              ) {
-                diffInGass = BigNumber(tx.gasPrice)
-                  .plus(BigNumber(3))
-                  .minus(BigNumber(maxGassTracked));
-                setMaxGassTracked(
-                  BigNumber(tx.gasPrice).plus(BigNumber(3))
-                );
-              } else {
-                diffInGass = BigNumber(maxGassTracked)
-                  .times(BigNumber(1.101))
-                  .decimalPlaces(0)
-                  .minus(BigNumber(maxGassTracked));
-                setMaxGassTracked(
-                  BigNumber(maxGassTracked)
-                    .times(BigNumber(1.101))
-                    .decimalPlaces(0)
-                );
-              }
-              setFsEthUsed(
-                BigNumber(fsEthUsed).plus(
-                  BigNumber(diffInGass).times(BigNumber(fsGassUsed))
-                )
-              );
-              //FS MULTIRETRY
-              console.log(
-                "DO new trade with higher gas of " + maxGassTracked
-              );
-              // multiRetry(
-              //   fsTracked.tradeInFrom,
-              //   fsTracked.situation,
-              //   fsTracked.mode,
-              //   fsTracked.amount,
-              //   fsTracked.Kontrakt,
-              //   fsTracked.Kontrakt1,
-              //   fsTracked.FSwallet,
-              //   fsTracked.BSwallet,
-              //   fsTracked.token1address,
-              //   fsTracked.token2address,
-              //   fsTracked.requiredEthAmount,
-              //   maxGassTracked,
-              //   fsTracked.BSgasPrice,
-              //   fsTracked.ethUsed,
-              //   fsTracked.maxTries
-              // );
-            }
-          }
-        });
-      }
-    });
+  if (getInFs()) {
+    const tx = await web3Ws.eth.getTransaction(txHash);
+    let context = getContext();
+    logContext('context for auction ' + context);
+    if (await checkTx(tx, context)) {
+      const newGasPrice = calculateNewGasPrice(tx, context);
+      console.log(
+        "DO new trade with higher gas of " + getMaxGasTracked()
+      );
+      context.gasEstimation = newGasPrice;
+      doFsTrade(context);
+    }
   }
 }
 
-const txIncludesTokenOrPool = (tx) => {
+const calculateNewGasPrice = (tx, context) => {
+  let diffInGas;
+  if (
+    new BigNumber(tx.gasPrice).isGreaterThan(
+      getMaxGasTracked().times(new BigNumber(1.1))
+    )
+  ) {
+    diffInGas = new BigNumber(tx.gasPrice)
+      .plus(new BigNumber(3))
+      .minus(getMaxGasTracked());
+    setMaxGasTracked(
+      new BigNumber(tx.gasPrice).plus(new BigNumber(3))
+    );
+  } else {
+    diffInGas = getMaxGasTracked()
+      .times(new BigNumber(1.101))
+      .decimalPlaces(0)
+      .minus(getMaxGasTracked());
+    setMaxGasTracked(
+      getMaxGasTracked()
+        .times(new BigNumber(1.101))
+        .decimalPlaces(0)
+    );
+  }
+  return new BigNumber(context.amount).plus(new BigNumber(diffInGas).times(new BigNumber(fsGasAmount)));
+}
+
+const checkTx = async (tx, context) => {
+  const web3Fs = getWeb3Fs();
+  if (tx != null && txIncludesTokenOrPool(tx, context.token)) {
+    const nonce = web3Fs.eth.getTransactionCount(tx.from);
+    logTxToSameToken(tx, nonce);
+    let maxGasAffordable = calculateMaxGasAffordable(context);
+
+    if (nonce - tx.nonce < 1) {
+      if (
+        new BigNumber(tx.gasPrice).isGreaterThan(
+          new BigNumber(getMaxGasTracked())
+        ) &&
+        new BigNumber(tx.gasPrice).isLessThan(
+          new BigNumber(maxGasAffordable).div(new BigNumber(fsGasAmount))
+        )
+      ) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+const calculateMaxGasAffordable = (context) => {
+  //todo calculate max affordable gas
+  return new BigNumber(context.profit);
+}
+
+const txIncludesTokenOrPool = (tx, token) => {
   return tx.input != null &&
     (tx.input
         .toString()
         .toLowerCase()
-        .includes(tokenTracked.toLowerCase().substring(2)) ||
+        .includes(token.toLowerCase().substring(2)) ||
       tx.input
         .toString()
         .toLowerCase()
-        .includes(poolTracked.toLowerCase().substring(2)))
+        .includes(token.toLowerCase().substring(2)))
 }
 
-const logTxToSameToken = (tx, nonce) => {
+const logTxToSameToken = (tx, nonce, maxGasAffordable) => {
   const spotDate = new Date();
   const spotTime =
     spotDate.getHours() +
@@ -109,12 +113,12 @@ const logTxToSameToken = (tx, nonce) => {
     " " +
     tx.gasPrice / 1000000000 +
     "     " +
-    BigNumber(fsGassUsed) +
+    new BigNumber(fsGasAmount) +
     " " +
-    BigNumber(maxGassAffordable)
-      .div(BigNumber(fsGassUsed))
-      .div(BigNumber(1000000000)) +
+    new BigNumber(maxGasAffordable)
+      .div(new BigNumber(fsGasAmount))
+      .div(new BigNumber(1000000000)) +
     " " +
-    BigNumber(maxGassTracked).div(BigNumber(1000000000))
+    getMaxGasTracked().div(new BigNumber(1000000000))
   );
 }

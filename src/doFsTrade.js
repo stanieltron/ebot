@@ -2,20 +2,24 @@ import BigNumber from "bignumber.js";
 import {getInSlowBs, setInSlowBs} from "./globals/inSlowBs.js";
 import {getTokenAmount} from "./tokenAmount.js";
 import {chooseFsTrade} from "./trades/chooseFsTrade.js";
-import {wethAddress} from "./constants";
+import {wethAddress} from "./constants.js";
+import {setInFs} from "./globals/inFs.js";
 
 export const doFsTrade = async (context) => {
 
   const chosenFsTrade = await chooseFsTrade(context);
 
+  setInFs(true);
   chosenFsTrade(context.amount, context.minAmountOut, wethAddress, context.token, context.gasEstimation)
     .once("transactionHash", function (hash) {
       logHash(hash);
     })
     .once("receipt", async function (receipt) {
+      setInFs(false);
       processReceipt(receipt, context);
     })
     .once("error", async function (error) {
+      setInFs(false);
       console.log('FR failed ' + error);
     })
 }

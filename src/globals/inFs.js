@@ -1,5 +1,9 @@
-export var inFs = 0;
+var inFs = false;
 
-export const setInFs = (n) => {
-  inFs = n;
+export const setInFs = (isInFs) => {
+  inFs = isInFs;
 };
+
+export const getInFs = () => {
+  return inFs;
+}
