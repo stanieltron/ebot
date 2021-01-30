@@ -1,12 +1,18 @@
-import {setInSlowBs} from "./globals/inSlowBs";
+import {setInSlowBs} from "./globals/inSlowBs.js";
+import {getTokenAmount} from "./tokenAmount.js";
+import {chooseBsTrade} from "./trades/chooseBsTrade.js";
+import {wethAddress} from "./constants.js";
+import {getPrices} from "./subscribePrices.js";
 
 export const doBsTrade = async (context) => {
-  const {chosenBsTrade, price} = chooseBsTrade(context);
+  const chosenBsTrade = chooseBsTrade(context);
   executeBsTrade(chosenBsTrade, context);
 }
 
 export const executeBsTrade = async (chosenBsTrade, context) => {
-  chosenBsTrade()
+  //todo correct the prices
+  const amountOut = context.amount.add(context.profit.muln(0.8));
+  chosenBsTrade(amountOut, context.token, wethAddress, getPrices().traderPrice)
     .once("transactionHash", function (hash) {
       logHash(hash);
     })
@@ -27,9 +33,11 @@ const doSlowBsTrade = async (context) => {
     console.log('!!!!!!! BS failed but there are no tokens left, this is unexpected, please check the logs !!!!!');
     return;
   }
-  const outcome = reestimateProfit(context, tokenAmount);
-  const {chosenBsTrade, price} = chooseBsTrade(context);
-  if (price > outcome) {
+  //todo return profit reestimation
+  // const outcome = reestimateProfit(context, tokenAmount);
+  const outcome = context.amount.add(context.profit.muln(0.8));
+  const chosenBsTrade = chooseBsTrade(context);
+  if (chosenBsTrade != null) {
     executeBsTrade(chosenBsTrade, context);
   } else {
     setTimeout(() => {

@@ -1,11 +1,14 @@
 import BigNumber from "bignumber.js";
-import {getInSlowBs, setInSlowBs} from "./globals/inSlowBs";
+import {getInSlowBs, setInSlowBs} from "./globals/inSlowBs.js";
+import {getTokenAmount} from "./tokenAmount.js";
+import {chooseFsTrade} from "./trades/chooseFsTrade.js";
+import {wethAddress} from "./constants";
 
 export const doFsTrade = async (context) => {
 
-  const chosenFsTrade = chooseFsTrade(context);
+  const chosenFsTrade = await chooseFsTrade(context);
 
-  chosenFsTrade()
+  chosenFsTrade(context.amount, context.minAmountOut, wethAddress, context.token, context.gasEstimation)
     .once("transactionHash", function (hash) {
       logHash(hash);
     })
