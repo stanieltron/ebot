@@ -8,21 +8,22 @@ import {getInSlowBs} from "../globals/inSlowBs.js";
 import {getTokenAmount} from "../tokenAmount.js";
 
 export const chooseBsTrade = async (context) => {
-  let prices = await getPrices(context);
+  let prices = await getBsPrices(context);
   console.log('first bs prices log');
   logPrices(prices);
   prices = augmentPrices(prices, context);
   console.log('second bs prices log');
   logPrices(prices);
   let bestTradeIndex = prices[getBestTradeIndex(prices)];
-  if (new BigNumber(prices[bestTradeIndex]).isGreaterThan(context.amount.plus(context.profit.times(new BigNumber(0.8))))) {
-    console.log('best price ' + prices[bestTradeIndex]);
-    return getTradeByIndex(bestTradeIndex);
-  }
-  return null;
+  return { chosenBsTrade: getTradeByIndex(bestTradeIndex), price: prices[bestTradeIndex]};
+  // if (new BigNumber(prices[bestTradeIndex]).isGreaterThan(context.amount.plus(context.profit.times(new BigNumber(0.8))))) {
+  //   console.log('best price ' + prices[bestTradeIndex]);
+  //   return getTradeByIndex(bestTradeIndex);
+  // }
+  // return null;
 }
 
-const getBestTradeIndex = (prices) => {
+export const getBestTradeIndex = (prices) => {
   let max = prices[0];
   let index = 0;
   for (let i = 0; i < prices.length; i++) {
@@ -37,14 +38,14 @@ const getBestTradeIndex = (prices) => {
 const logPrices = (prices) => {
   let string = '';
   for (let i = 0; i < prices.length; i++) {
-    string += prices[i];
-    string += ' ';
+    string += (prices[i].div(new BigNumber(1000000000000000000)).decimalPlaces(4)).toString();
+    string += '\t';
   }
   console.log(string);
 }
 
 const augmentPrices = (prices, context) => {
-  let gasPrice = getInSlowBs() ? getPrices().traderPrice : context.gasPrice;
+  let gasPrice = getInSlowBs() ? getBsPrices().traderPrice : context.gasPrice;
 
   prices[2] = prices[2].minus(gasPrice.times(50000));
   prices[3] = prices[3].minus(gasPrice.times(150000));
@@ -70,11 +71,9 @@ const augmentPrices = (prices, context) => {
   return prices;
 }
 
-const getPrices = async (context) => {
-  //FIXME doublecheck all parameters!!!
+export const getBsPrices = async (context) => {
   const token1address = wethAddress;
   const token2address = context.token;
-  //FIXME wrong amount!
   const otherTokenAmount = await getTokenAmount(context.token);
   const uniContract = getUniContract();
   const sushiContract = getSushiContract();

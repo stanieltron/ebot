@@ -9,6 +9,9 @@ import {setMaxGasTracked} from "./globals/maxGasTracked.js";
 import {getPrices} from "./subscribePrices.js";
 import {doFsTrade} from "./doFsTrade.js";
 import {doBsTrade} from "./doBsTrade.js";
+import {getInSlowBs} from "./globals/inSlowBs.js";
+import {getEthStatus} from "./ethStatus.js";
+import {getInFs} from "./globals/inFs.js";
 
 export const processTrade = async (request) => {
   let context = await createContext(augmentRequest(request));
@@ -17,7 +20,7 @@ export const processTrade = async (request) => {
     console.log('that trade was good!');
 
     setMaxGasTracked(new BigNumber(0));
-    // doFsTrade(context);
+    doFsTrade(context);
     doBsTrade(context);
   }
 }
@@ -29,13 +32,13 @@ export const logContext = (context) => {
     + ' amount '
     + context.amount.div(BigNumber(1000000000000000000)).decimalPlaces(4).toFixed(4)
     + ' start gas '
-    + context.gasEstimation.decimalPlaces(4).toFixed(4)
+    + context.gasEstimation.div(BigNumber(1000000000)).decimalPlaces(4).toFixed(4)
   );
   console.log('token '
     + context.token
     + ' allowed '
     + context.tokenAllowed);
-  console.log('router ' + isUniRouter(context.router) ? 'uni' : 'sushi')
+  console.log('router ' + (isUniRouter(context.router) ? 'uni' : 'sushi') + ' hash ' + context.hash)
 }
 
 const isUniRouter = (address) => {
@@ -124,8 +127,7 @@ const createContext = async (req) => {
       .div(BigNumber(expectedProfit_max))
       .times(BigNumber(frontRunAmount_max));
 
-    //fixme
-    const ethStatus = new BigNumber(5000000000000000000);
+    const ethStatus = getEthStatus();
 
     var finalAmount = ethStatus
       .minus(BigNumber(totalGas))
@@ -157,6 +159,10 @@ const createContext = async (req) => {
       0
     );
 
+    if (expectedProfit_final.isLessThan(new BigNumber(0))) {
+      finalAmount = new BigNumber(0);
+    }
+
     var minAcceptableProfit = BigNumber(4000000000000000000);
     var maxAffordableGas = BigNumber(expectedProfit_final)
       .minus(minAcceptableProfit)
@@ -166,9 +172,9 @@ const createContext = async (req) => {
     var profitAfterGas_final = BigNumber(expectedProfit_final).minus(
       totalGas
     );
-    if (finalAmount === 0) {
-      expectedProfit_final = 0;
-      profitAfterGas_final = 0;
+    if (finalAmount === new BigNumber(0)) {
+      expectedProfit_final = new BigNumber(0);
+      profitAfterGas_final = new BigNumber(0);
     }
 
     const deadLine = BigNumber(req.body.contractCall.params.deadline).minus(
@@ -180,6 +186,7 @@ const createContext = async (req) => {
     );
 
     const notExpired = actualTime.isLessThan(deadLine);
+    setMaxGasTracked(ourGasPrice);
 
     return {
       amount: finalAmount,
@@ -194,6 +201,8 @@ const createContext = async (req) => {
       router: req.body.to,
       token: token2address,
       maxFrontRunAmount: frontRunAmount_max,
+      hash: req.body.hash,
+      tries: 0,
     }
   }
 }
@@ -203,7 +212,10 @@ const checkContext = (context) => {
     && context.profit.isGreaterThan(context.gasEstimation)
     && context.notExpired
     && context.status === 'pending'
-    && context.tokenAllowed;
+    && context.tokenAllowed
+    && !getInSlowBs()
+    && !getInFs();
+
 }
 
 const logToFile = (tx, context) => {

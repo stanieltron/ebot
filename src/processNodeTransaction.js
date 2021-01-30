@@ -76,8 +76,18 @@ const checkTx = async (tx, context) => {
 }
 
 const calculateMaxGasAffordable = (context) => {
-  //todo calculate max affordable gas
-  return new BigNumber(context.profit);
+  let limit;
+  const profit = context.profit;
+  if (BigNumber(profit).isLessThan(BigNumber(1200000000000).times(BigNumber(100000)))) {
+    limit = BigNumber(profit);
+  } else {
+    if (BigNumber(profit).div(BigNumber(2)).isGreaterThan(BigNumber(1200000000000).times(BigNumber(100000)))) {
+      limit = BigNumber(profit).div(BigNumber(2));
+    } else {
+      limit = BigNumber(1200000000000).times(BigNumber(100000));
+    }
+  }
+  return limit;
 }
 
 const txIncludesTokenOrPool = (tx, token) => {

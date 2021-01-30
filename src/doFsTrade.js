@@ -6,6 +6,7 @@ import {wethAddress} from "./constants.js";
 import {setInFs} from "./globals/inFs.js";
 import {getPrices} from "./subscribePrices.js";
 import {setContext} from "./globals/context.js";
+import {doBsTrade} from "./doBsTrade.js";
 
 export const doFsTrade = async (context) => {
   console.log('fs trade started')

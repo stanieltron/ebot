@@ -36,8 +36,8 @@ const getBestTradeIndex = (prices) => {
 const logPrices = (prices) => {
   let string = '';
   for (let i = 0; i < prices.length; i++) {
-    string += prices[i].toString();
-    string += ' ';
+    string += (prices[i].div(new BigNumber(1000000000000000000)).decimalPlaces(4)).toString();
+    string += '\t';
   }
   console.log(string);
 }
