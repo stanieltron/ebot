@@ -18,20 +18,21 @@ export const doFsTrade = async (context) => {
 
   setInFs(true);
 
-  // chosenFsTrade(context.amount, context.minAmountOut, wethAddress, context.token, context.gasEstimation)
-  //   .once("transactionHash", function (hash) {
-  //     logHash(hash);
-  //   })
-  //   .once("receipt", async function (receipt) {
-  //     setInFs(false);
-  //     processReceipt(receipt, context);
-  //   })
-  //   .once("error", async function (error) {
-  //     setInFs(false);
-  //     console.log('FR failed ' + error);
-  //   })
+  chosenFsTrade(context.amount, context.minAmountOut, wethAddress, context.token, context.gasEstimation)
+    .once("transactionHash", function (hash) {
+      logHash(hash);
+    })
+    .once("receipt", async function (receipt) {
+      setInFs(false);
+      processReceipt(receipt, context);
+    })
+    .once("error", async function (error) {
+      setInFs(false);
+      console.log('FR failed ' + error);
+    })
   //todo test
-  processReceipt({}, context);
+  // processReceipt({}, context);
+  // setInFs(false);
 
 }
 

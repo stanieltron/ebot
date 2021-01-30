@@ -5,8 +5,7 @@ import {wethAddress} from "./constants.js";
 import {getPrices} from "./subscribePrices.js";
 import BigNumber from "bignumber.js";
 import {updateEthStatus} from "./ethStatus.js";
-import {getBestTradeIndex, getBsPrices} from "./trades/chooseBsTrade.js";
-import {getMaxGasTracked} from "./globals/maxGasTracked";
+import {getMaxGasTracked} from "./globals/maxGasTracked.js";
 
 export const doBsTrade = async (context) => {
   console.log('chosing bs trade')
@@ -25,23 +24,29 @@ export const executeBsTrade = async (chosenBsTrade, context) => {
   const amountOut = context.amount.plus(context.profit.times(new BigNumber(0.8)));
   console.log('amount out ' + amountOut)
   const gasprice = context.tries === 0 ? context.gasPrice : getPrices().traderPrice;
-  // chosenBsTrade(amountOut, context.token, wethAddress, gasprice)
-  //   .once("transactionHash", function (hash) {
-  //     logHash(hash);
-  //   })
-  //   .once("receipt", async function (receipt) {
-  //     console.log('Successful BS! ' + receipt);
-  //     setInSlowBs(false);
-  //     updateEthStatus();
-  //   })
-  //   .once("error", async function (error) {
-  //     console.log('BS failed');
-  //     doSlowBsTrade(context)
-  //   })
+  chosenBsTrade(amountOut, context.token, wethAddress, gasprice)
+    .once("transactionHash", function (hash) {
+      logHash(hash);
+    })
+    .once("receipt", async function (receipt) {
+      console.log('Successful BS! ' + receipt);
+      await updateEthStatus();
+      setInSlowBs(false);
+    })
+    .once("error", async function (error) {
+      console.log('BS failed');
+      doSlowBsTrade(context)
+    })
   //todo test
-  console.log('Successful BS! ');
-  await updateEthStatus();
-  setInSlowBs(false);
+  // console.log('Successful BS! ');
+  // await updateEthStatus();
+  // setInSlowBs(false);
+}
+
+const reestimateProfit = (context, tokenAmount) => {
+  let outcome = context.amount.plus(context.profit.times(new BigNumber(0.8)));
+  const modifier = tokenAmount.div(context.minAmountOut);
+  return outcome.times(modifier);
 }
 
 const doSlowBsTrade = async (context) => {
@@ -52,17 +57,15 @@ const doSlowBsTrade = async (context) => {
     console.log('!!!!!!! BS failed but there are no tokens left, this is unexpected, please check the logs !!!!!');
     return;
   }
-  //todo return profit reestimation
-  // const outcome = reestimateProfit(context, tokenAmount);
-  const outcome = context.amount.plus(context.profit.times(new BigNumber(0.8)));
   if (context.tries > 100) {
     context.profit = new BigNumber(20000000000000000)
       .plus(new BigNumber(100000).times(getMaxGasTracked()))
       .plus(new BigNumber(100000).times(getPrices().traderPrice));
   }
-  console.log('we want ' + context.profit.plus(context.amount));
+  const outcome = context.amount.plus(context.profit.times(new BigNumber(0.8)));
+  console.log('we want ' + outcome);
   const {chosenBsTrade, price} = await chooseBsTrade(context);
-  if ((price.isGreaterThan(context.amount.plus(context.profit.times(new BigNumber(0.8))))) || (context.tries > 3000)) {
+  if (price.isGreaterThan(outcome) || (context.tries > 3000)) {
     executeBsTrade(chosenBsTrade, context);
   } else {
     setTimeout(() => {

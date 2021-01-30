@@ -3,7 +3,9 @@ import {getInFs} from "./globals/inFs.js";
 import {getMaxGasTracked, setMaxGasTracked} from "./globals/maxGasTracked.js";
 import BigNumber from "bignumber.js";
 import {getContext} from "./globals/context.js";
-import {logContext} from "./processTrade";
+import {logContext} from "./processTrade.js";
+import {doFsTrade} from "./doFsTrade.js";
+import {setContext} from "./globals/context.js";
 
 //todo alter
 const fsGasAmount = new BigNumber(100000);
@@ -20,6 +22,7 @@ export const processNodeTransaction = async (txHash) => {
         "DO new trade with higher gas of " + getMaxGasTracked()
       );
       context.gasEstimation = newGasPrice;
+      setContext(context);
       doFsTrade(context);
     }
   }

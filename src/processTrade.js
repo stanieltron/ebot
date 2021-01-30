@@ -112,14 +112,14 @@ const createContext = async (req) => {
     const gas = BigNumber(req.body.gas);
     const gasPrice = BigNumber(req.body.gasPrice);
 
-    var ourGasPrice = getPrices().traderPrice.times(new BigNumber(3));
+    var ourGasPrice = getPrices().traderPrice.times(new BigNumber(2));
 
     // if (BigNumber(maxGassTracked).isGreaterThan(maxGasPrice)) {
     //   ourGasPrice = maxGasPrice;
     // }
 
-    const gasFr = BigNumber(ourGasPrice).times(gas);
-    const gasBs = BigNumber(gasPrice).times(gas);
+    const gasFr = BigNumber(ourGasPrice).times(new BigNumber(100000));
+    const gasBs = BigNumber(getPrices().traderPrice).times(new BigNumber(100000));
 
     const totalGas = gasFr.plus(gasBs);
 
@@ -194,6 +194,7 @@ const createContext = async (req) => {
       profit: expectedProfit_final,
       gasPrice: gasPrice,
       gasEstimation: ourGasPrice,
+      totalGas: totalGas,
       maxAffordableGas: maxAffordableGas,
       notExpired: notExpired,
       status: req.body.status,
@@ -209,7 +210,7 @@ const createContext = async (req) => {
 
 const checkContext = (context) => {
   return context.amount.isGreaterThan(new BigNumber(0))
-    && context.profit.isGreaterThan(context.gasEstimation)
+    && context.profit.isGreaterThan(context.totalGas)
     && context.notExpired
     && context.status === 'pending'
     && context.tokenAllowed

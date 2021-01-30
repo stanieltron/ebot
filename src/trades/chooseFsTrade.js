@@ -4,6 +4,7 @@ import {getUniContract} from "../contracts/uniContract.js";
 import {getSushiContract} from "../contracts/sushiContract.js";
 import {getBalancerContract} from "../contracts/balancerContract.js";
 import {getTradeByIndex} from "./fsTrades.js";
+import {getContext} from "../globals/context.js";
 
 export const chooseFsTrade = async (context) => {
   console.log('getting prices')
@@ -61,7 +62,7 @@ const getPrices = async (context) => {
   const token1address = wethAddress;
   const token2address = context.token;
   const otherTokenAmount = context.amount;
-  const fsGasPrice = context.gasEstimation;
+  const fsGasPrice = getContext().gasEstimation;
   const uniContract = getUniContract();
   const sushiContract = getSushiContract();
   const balancerContract = getBalancerContract();
