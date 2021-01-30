@@ -120,7 +120,7 @@ const pendingTXs = {};
 
 var fsTracked;
 
-const slipFR_expected = 2;
+const slipFR_expected = 1;
 const slipFR_allowed = 2;
 const slipBS_expected = 0.5;
 const slipBS_allowed = 1;
@@ -265,23 +265,23 @@ web3Ws.eth
                     console.log(
                       "DO new trade with higher gas of " + maxGassTracked
                     );
-                    // multiRetry(
-                    //   fsTracked.tradeInFrom,
-                    //   fsTracked.situation,
-                    //   fsTracked.mode,
-                    //   fsTracked.amount,
-                    //   fsTracked.Kontrakt,
-                    //   fsTracked.Kontrakt1,
-                    //   fsTracked.FSwallet,
-                    //   fsTracked.BSwallet,
-                    //   fsTracked.token1address,
-                    //   fsTracked.token2address,
-                    //   fsTracked.requiredEthAmount,
-                    //   maxGassTracked,
-                    //   fsTracked.BSgasPrice,
-                    //   fsTracked.ethUsed,
-                    //   fsTracked.maxTries
-                    // );
+                    multiRetry(
+                      fsTracked.tradeInFrom,
+                      fsTracked.situation,
+                      fsTracked.mode,
+                      fsTracked.amount,
+                      fsTracked.Kontrakt,
+                      fsTracked.Kontrakt1,
+                      fsTracked.FSwallet,
+                      fsTracked.BSwallet,
+                      fsTracked.token1address,
+                      fsTracked.token2address,
+                      fsTracked.requiredEthAmount,
+                      maxGassTracked,
+                      fsTracked.BSgasPrice,
+                      fsTracked.ethUsed,
+                      fsTracked.maxTries
+                    );
                   }
                 }
               });
@@ -376,7 +376,7 @@ app.post("/hook", async (req, res) => {
       const gas = BigNumber(req.body.gas);
       const gasPrice = BigNumber(req.body.gasPrice);
 
-      var ourGasPrice = gasPrice.times(BigNumber(5));
+      var ourGasPrice = gasStationTraderPrice.times(BigNumber(3));
 
       if (BigNumber(maxGassTracked).isGreaterThan(maxGasPrice)) {
         ourGasPrice = maxGasPrice;
@@ -384,14 +384,10 @@ app.post("/hook", async (req, res) => {
       // if (BigNumber(ourGasPrice).isGreaterThan(BigNumber(251000000000))) {
       //   ourGasPrice = BigNumber(251000000000);
       // }
-      const gasFr = BigNumber(ourGasPrice).times(gas);
-      const gasBs = BigNumber(gasPrice).times(gas);
+      const gasFr = BigNumber(ourGasPrice).times(BigNumber(100000));
+      const gasBs = BigNumber(gasPrice).times(BigNumber(100000));
 
       const totalGas = gasFr.plus(gasBs);
-
-      const frontRunAmount_min = BigNumber(totalGas)
-        .div(BigNumber(expectedProfit_max))
-        .times(BigNumber(frontRunAmount_max));
 
       var finalAmount = ethStatus
         .minus(BigNumber(totalGas))
@@ -491,49 +487,49 @@ app.post("/hook", async (req, res) => {
           counter +
             " " +
             spotTime +
-            " E: " +
+            " \t" +
             req.body.hash +
-            " " +
+            " \t" +
             BigNumber(req.body.value)
               .div(BigNumber(1000000000000000000))
               .decimalPlaces(4)
               .toFixed(4) +
-            "           " +
+            "           \t" +
             BigNumber(frontRunAmount_max)
               .div(BigNumber(1000000000000000000))
               .decimalPlaces(4)
               .toFixed(4) +
-            " " +
+            " \t" +
             BigNumber(expectedProfit_max)
               .div(BigNumber(1000000000000000000))
               .decimalPlaces(4)
               .toFixed(4) +
-            " " +
+            " \t" +
             BigNumber(profitAfterGas_max)
               .div(BigNumber(1000000000000000000))
               .decimalPlaces(4)
               .toFixed(4) +
-            "     " +
+            "     \t" +
             BigNumber(finalAmount)
               .div(BigNumber(1000000000000000000))
               .decimalPlaces(4)
               .toFixed(4) +
-            " " +
+            " \t" +
             BigNumber(expectedProfit_final)
               .div(BigNumber(1000000000000000000))
               .decimalPlaces(4)
               .toFixed(4) +
-            " " +
+            " \t" +
             BigNumber(profitAfterGas_final)
               .div(BigNumber(1000000000000000000))
               .decimalPlaces(4)
               .toFixed(4) +
-            "    " +
+            "    \t" +
             BigNumber(totalGas)
               .div(BigNumber(1000000000000000000))
               .decimalPlaces(4)
               .toFixed(4) +
-            "      " +
+            "      \t" +
             allowedTokens.includes(token2address.toLowerCase())
         );
 
@@ -560,7 +556,7 @@ app.post("/hook", async (req, res) => {
         allowedTokens.includes(token2address.toLowerCase()) &&
         fr_ok
       ) {
-        //setIntrade(1);
+        setIntrade(1);
         setPoolTracked(pairAddress_to);
         setInFs(1);
         setFsEthUsed(
@@ -570,9 +566,26 @@ app.post("/hook", async (req, res) => {
         );
         setMaxGassTracked(ourGasPrice);
         setTokenTracked(token2address.toString());
-        setMaxGassAffordable(
-          BigNumber(expectedProfit_final.minus(BigNumber(0))).div(BigNumber(1))
-        );
+
+        var limit = new BigNumber(0);
+        if (
+          BigNumber(expectedProfit_final).isLessThan(
+            BigNumber(1200000000000).times(BigNumber(100000))
+          )
+        ) {
+          limit = BigNumber(expectedProfit_final);
+        } else {
+          if (
+            BigNumber(expectedProfit_final)
+              .div(BigNumber(2))
+              .isGreaterThan(BigNumber(1200000000000).times(BigNumber(100000)))
+          ) {
+            limit = BigNumber(expectedProfit_final).div(BigNumber(2));
+          } else {
+            limit = BigNumber(1200000000000).times(BigNumber(100000));
+          }
+        }
+        setMaxGassAffordable(limit);
 
         acc = 1;
 

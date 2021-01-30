@@ -881,16 +881,9 @@ export const multiRetry = async (
             if (mode === 2 && maxTries === 0) {
               if (tradeInFrom === "uni") {
                 returnValues[0] = returnValues[0].times(BigNumber(100));
-                returnValues[6] = returnValues[6].times(BigNumber(100));
-                returnValues[7] = returnValues[7].times(BigNumber(100));
-                returnValues[8] = returnValues[8].times(BigNumber(100));
-                returnValues[9] = returnValues[9].times(BigNumber(100));
               }
               if (tradeInFrom === "sushi") {
-                returnValues[2] = returnValues[2].times(BigNumber(100));
-                returnValues[10] = returnValues[10].times(BigNumber(100));
-                returnValues[11] = returnValues[11].times(BigNumber(100));
-                returnValues[12] = returnValues[12].times(BigNumber(100));
+                returnValues[1] = returnValues[2].times(BigNumber(100));
               }
             }
 
@@ -1055,44 +1048,52 @@ export const multiRetry = async (
                       .balanceOf(KONTRAKTADRESA)
                       .call()
                       .then(async (otherTokenAmount2) => {
-                        console.log("FS prebehol, hladame pomaly BS");
-                        console.log(
-                          "chceli sme " +
-                            BigNumber(requiredEthAmount).div(
-                              BigNumber(1000000000000000000)
-                            ) +
-                            " dostali sme " +
-                            BigNumber(otherTokenAmount2).div(
-                              BigNumber(1000000000000000000)
-                            ) +
-                            " na percenta" +
-                            BigNumber(otherTokenAmount2).div(
-                              BigNumber(requiredEthAmount).decimalPlaces(4)
-                            )
-                        );
-                        //zmena ocakavani podla toho co sme dostali
-                        const newRequiredAmount = BigNumber(ethUsed)
-                          .times(BigNumber(otherTokenAmount2))
-                          .div(BigNumber(requiredEthAmount))
-                          .decimalPlaces(0);
+                        if (
+                          BigNumber(otherTokenAmount2).isGreaterThan(
+                            BigNumber(0)
+                          )
+                        ) {
+                          console.log("prebehol fast bs");
+                        } else {
+                          console.log("FS prebehol, hladame pomaly BS");
+                          console.log(
+                            "chceli sme " +
+                              BigNumber(requiredEthAmount).div(
+                                BigNumber(1000000000000000000)
+                              ) +
+                              " dostali sme " +
+                              BigNumber(otherTokenAmount2).div(
+                                BigNumber(1000000000000000000)
+                              ) +
+                              " na percenta" +
+                              BigNumber(otherTokenAmount2).div(
+                                BigNumber(requiredEthAmount).decimalPlaces(4)
+                              )
+                          );
+                          //zmena ocakavani podla toho co sme dostali
+                          const newRequiredAmount = BigNumber(ethUsed)
+                            .times(BigNumber(otherTokenAmount2))
+                            .div(BigNumber(requiredEthAmount))
+                            .decimalPlaces(0);
 
-                        await multiRetry(
-                          tradeInFrom,
-                          1,
-                          2,
-                          amount,
-                          Kontrakt,
-                          Kontrakt1,
-                          FSwallet,
-                          BSwallet,
-                          token1address,
-                          token2address,
-                          newRequiredAmount,
-                          FSgasPrice,
-                          BSgasPrice,
-                          ethUsed,
-                          1200
-                        );
+                          await multiRetry(
+                            tradeInFrom,
+                            1,
+                            2,
+                            amount,
+                            Kontrakt,
+                            Kontrakt1,
+                            FSwallet,
+                            BSwallet,
+                            token1address,
+                            token2address,
+                            newRequiredAmount,
+                            FSgasPrice,
+                            BSgasPrice,
+                            ethUsed,
+                            1200
+                          );
+                        }
                       });
                   })
                   .on("error", async function (error) {
