@@ -6,6 +6,7 @@ import {getSushiContract} from "../contracts/sushiContract.js";
 import {getBalancerContract} from "../contracts/balancerContract.js";
 import {getInSlowBs} from "../globals/inSlowBs.js";
 import {getTokenAmount} from "../tokenAmount.js";
+import {getPrices} from "../subscribePrices.js";
 
 export const chooseBsTrade = async (context) => {
   let prices = await getBsPrices(context);
@@ -45,7 +46,7 @@ const logPrices = (prices) => {
 }
 
 const augmentPrices = (prices, context) => {
-  let gasPrice = getInSlowBs() ? getBsPrices().traderPrice : context.gasPrice;
+  let gasPrice = getInSlowBs() ? getPrices().traderPrice : context.gasPrice;
 
   prices[2] = prices[2].minus(gasPrice.times(50000));
   prices[3] = prices[3].minus(gasPrice.times(150000));
