@@ -14,7 +14,7 @@ export const chooseBsTrade = async (context) => {
   prices = augmentPrices(prices, context);
   console.log('second bs prices log');
   logPrices(prices);
-  let bestTradeIndex = prices[getBestTradeIndex(prices)];
+  let bestTradeIndex = getBestTradeIndex(prices);
   return { chosenBsTrade: getTradeByIndex(bestTradeIndex), price: prices[bestTradeIndex]};
   // if (new BigNumber(prices[bestTradeIndex]).isGreaterThan(context.amount.plus(context.profit.times(new BigNumber(0.8))))) {
   //   console.log('best price ' + prices[bestTradeIndex]);
