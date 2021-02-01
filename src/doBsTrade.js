@@ -62,7 +62,7 @@ const doSlowBsTrade = async (context) => {
       .plus(new BigNumber(100000).times(getMaxGasTracked()))
       .plus(new BigNumber(100000).times(getPrices().traderPrice));
   }
-  const outcome = context.amount.plus(context.profit.times(new BigNumber(0.8)));
+  const outcome = reestimateProfit(context, tokenAmount);
   console.log('we want ' + outcome);
   const {chosenBsTrade, price} = await chooseBsTrade(context);
   if (price.isGreaterThan(outcome) || (context.tries > 3000)) {
