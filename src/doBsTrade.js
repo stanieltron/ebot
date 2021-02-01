@@ -21,7 +21,7 @@ export const doBsTrade = async (context) => {
 
 export const executeBsTrade = async (chosenBsTrade, context) => {
   //todo correct the prices
-  const amountOut = context.amount.plus(context.profit.times(new BigNumber(0.8)));
+  const amountOut = context.amount.plus(context.profit.times(new BigNumber(0.8))).decimalPlaces(0);
   console.log('amount out ' + amountOut)
   const gasprice = context.tries === 0 ? context.gasPrice : getPrices().traderPrice;
   chosenBsTrade(amountOut, context.token, wethAddress, gasprice)
@@ -46,7 +46,7 @@ export const executeBsTrade = async (chosenBsTrade, context) => {
 const reestimateProfit = (context, tokenAmount) => {
   let outcome = context.amount.plus(context.profit.times(new BigNumber(0.8)));
   const modifier = tokenAmount.div(context.minAmountOut);
-  return outcome.times(modifier);
+  return outcome.times(modifier).decimalPlaces(0);
 }
 
 const doSlowBsTrade = async (context) => {

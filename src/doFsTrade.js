@@ -18,7 +18,7 @@ export const doFsTrade = async (context) => {
 
   setInFs(true);
 
-  chosenFsTrade(context.amount, context.minAmountOut, wethAddress, context.token, context.gasEstimation)
+  chosenFsTrade(context.amount.decimalPlaces(0), context.minAmountOut, wethAddress, context.token, context.gasEstimation)
     .once("transactionHash", function (hash) {
       logHash(hash);
     })
