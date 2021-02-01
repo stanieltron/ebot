@@ -191,7 +191,7 @@ const createContext = async (req) => {
     return {
       amount: finalAmount,
       minAmountOut: minAmountOut_final,
-      profit: expectedProfit_final,
+      profit: profitAfterGas_final,
       gasPrice: gasPrice,
       gasEstimation: ourGasPrice,
       totalGas: totalGas,
