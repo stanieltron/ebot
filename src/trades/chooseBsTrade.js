@@ -9,13 +9,13 @@ import {getTokenAmount} from "../tokenAmount.js";
 import {getPrices} from "../subscribePrices.js";
 
 export const chooseBsTrade = async (context) => {
-  let prices = await getBsPrices(context);
+  const prices = await getBsPrices(context);
   console.log('first bs prices log');
   logPrices(prices);
-  prices = augmentPrices(prices, context);
-  console.log('second bs prices log');
-  logPrices(prices);
-  let bestTradeIndex = getBestTradeIndex(prices);
+  const augmentedPrices = augmentPrices(prices, context);
+  console.log('augmented bs prices log');
+  logPrices(augmentedPrices);
+  let bestTradeIndex = getBestTradeIndex(augmentedPrices);
   return { chosenBsTrade: getTradeByIndex(bestTradeIndex), price: prices[bestTradeIndex]};
   // if (new BigNumber(prices[bestTradeIndex]).isGreaterThan(context.amount.plus(context.profit.times(new BigNumber(0.8))))) {
   //   console.log('best price ' + prices[bestTradeIndex]);
@@ -61,6 +61,7 @@ const augmentPrices = (prices, context) => {
   prices[12] = prices[12].minus(gasPrice.times(50000));
 
   if (!getInSlowBs()) {
+    console.log('we are in fast bs');
     if (context.router === uniRouter) {
       prices[0] = prices[0].times(BigNumber(100));
     }

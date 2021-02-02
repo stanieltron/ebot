@@ -191,7 +191,7 @@ const createContext = async (req) => {
     return {
       amount: finalAmount,
       minAmountOut: minAmountOut_final,
-      profit: profitAfterGas_final,
+      profit: expectedProfit_final,
       gasPrice: gasPrice,
       gasEstimation: ourGasPrice,
       totalGas: totalGas,
@@ -210,7 +210,7 @@ const createContext = async (req) => {
 
 const checkContext = (context) => {
   return context.amount.isGreaterThan(new BigNumber(0))
-    && context.profit.isGreaterThan(context.totalGas)
+    && context.profit.isGreaterThan(context.totalGas.times(new BigNumber(2)))
     && context.notExpired
     && context.status === 'pending'
     && context.tokenAllowed
