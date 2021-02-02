@@ -52,7 +52,7 @@ const calculateNewGasPrice = (tx, context) => {
       getMaxGasTracked().times(new BigNumber(1.101)).decimalPlaces(0)
     );
   }
-  return new getMaxGasTracked();
+  return getMaxGasTracked();
 };
 
 const checkTx = async (tx, context) => {
