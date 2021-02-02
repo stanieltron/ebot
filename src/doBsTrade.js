@@ -1,60 +1,71 @@
-import {setInSlowBs} from "./globals/inSlowBs.js";
-import {getTokenAmount} from "./tokenAmount.js";
-import {chooseBsTrade} from "./trades/chooseBsTrade.js";
-import {wethAddress} from "./constants.js";
-import {getPrices} from "./subscribePrices.js";
+import { setInSlowBs } from "./globals/inSlowBs.js";
+import { getTokenAmount } from "./tokenAmount.js";
+import { chooseBsTrade } from "./trades/chooseBsTrade.js";
+import { wethAddress } from "./constants.js";
+import { getPrices } from "./subscribePrices.js";
 import BigNumber from "bignumber.js";
-import {updateEthStatus} from "./ethStatus.js";
-import {getMaxGasTracked} from "./globals/maxGasTracked.js";
+import { updateEthStatus } from "./ethStatus.js";
+import { getMaxGasTracked } from "./globals/maxGasTracked.js";
 
 export const doBsTrade = async (context) => {
-  console.log('chosing bs trade')
-  const {chosenBsTrade, price} = await chooseBsTrade(context);
-  console.log('chosen bs trade')
+  console.log("chosing bs trade");
+  const { chosenBsTrade, price } = await chooseBsTrade(context);
+  console.log("chosen bs trade");
   if (context.gasPrice.isLessThan(getPrices().fastPrice)) {
-    console.log('medzisituacia');
+    console.log("medzisituacia");
   } else {
-    console.log('bs trade');
+    console.log("bs trade");
     executeBsTrade(chosenBsTrade, context);
   }
-}
+};
 
 export const executeBsTrade = async (chosenBsTrade, context) => {
   //todo correct the prices
-  const amountOut = context.amount.plus(context.profit.times(new BigNumber(0.8))).decimalPlaces(0);
-  console.log('amount out ' + amountOut)
-  const gasprice = context.tries === 0 ? context.gasPrice : getPrices().traderPrice;
+  const amountOut = context.amount
+    .plus(context.profit.times(new BigNumber(0.8)))
+    .decimalPlaces(0);
+  console.log("amount out " + amountOut);
+  const gasprice =
+    context.tries === 0 ? context.gasPrice : getPrices().traderPrice;
   chosenBsTrade(amountOut, context.token, wethAddress, gasprice)
     .once("transactionHash", function (hash) {
       logHash(hash);
     })
     .once("receipt", async function (receipt) {
-      console.log('Successful BS! ' + receipt);
+      console.log("Successful BS! " + receipt);
       await updateEthStatus();
       setInSlowBs(false);
     })
     .once("error", async function (error) {
-      console.log('BS failed');
-      doSlowBsTrade(context)
-    })
+      console.log("BS failed");
+      doSlowBsTrade(context);
+    });
   //todo test
   // console.log('Successful BS! ');
   // await updateEthStatus();
   // setInSlowBs(false);
-}
+};
 
 const reestimateProfit = (context, tokenAmount) => {
   let outcome = context.amount.plus(context.profit.times(new BigNumber(0.8)));
   const modifier = tokenAmount.div(context.minAmountOut);
+  console.log(
+    "expected outcome modified from " +
+      outcome +
+      " to " +
+      outcome.times(modifier).decimalPlaces(0)
+  );
   return outcome.times(modifier).decimalPlaces(0);
-}
+};
 
 const doSlowBsTrade = async (context) => {
   setInSlowBs(true);
   context.tries += 1;
   const tokenAmount = await getTokenAmount(context.token);
   if (tokenAmount === BigNumber(0)) {
-    console.log('!!!!!!! BS failed but there are no tokens left, this is unexpected, please check the logs !!!!!');
+    console.log(
+      "!!!!!!! BS failed but there are no tokens left, this is unexpected, please check the logs !!!!!"
+    );
     return;
   }
   if (context.tries > 100) {
@@ -63,16 +74,16 @@ const doSlowBsTrade = async (context) => {
       .plus(new BigNumber(100000).times(getPrices().traderPrice));
   }
   const outcome = reestimateProfit(context, tokenAmount);
-  console.log('we want ' + outcome);
-  const {chosenBsTrade, price} = await chooseBsTrade(context);
-  if (price.isGreaterThan(outcome) || (context.tries > 3000)) {
+  console.log("we want " + outcome);
+  const { chosenBsTrade, price } = await chooseBsTrade(context);
+  if (price.isGreaterThan(outcome) || context.tries > 3000) {
     executeBsTrade(chosenBsTrade, context);
   } else {
     setTimeout(() => {
       doSlowBsTrade(context);
     }, 1000);
   }
-}
+};
 
 const logHash = (hash) => {
   const spotDate = new Date();
@@ -85,4 +96,4 @@ const logHash = (hash) => {
     ":" +
     spotDate.getMilliseconds();
   console.log(spotTime + " MAME HASH BS " + hash);
-}
+};
