@@ -1,73 +1,107 @@
 import fs from "fs";
-import {slipFR_allowed, slipFR_expected, SUSHI_MODE, sushiRouter, UNI_MODE, uniRouter} from "./constants.js";
+import {
+  slipFR_allowed,
+  slipFR_expected,
+  SUSHI_MODE,
+  sushiRouter,
+  UNI_MODE,
+  uniRouter,
+} from "./constants.js";
 import abiDecoder from "abi-decoder";
 import sushiRouterABI from "./abi/sushiRouterABI.js";
 import BigNumber from "bignumber.js";
-import {amountOut, expectedProfit, getReserves, max_frontRunAmount} from "./supportFns.js";
+import {
+  amountOut,
+  expectedProfit,
+  getReserves,
+  max_frontRunAmount,
+} from "./supportFns.js";
 import _ from "lodash";
-import {setMaxGasTracked} from "./globals/maxGasTracked.js";
-import {getPrices} from "./subscribePrices.js";
-import {doFsTrade} from "./doFsTrade.js";
-import {doBsTrade} from "./doBsTrade.js";
-import {getInSlowBs} from "./globals/inSlowBs.js";
-import {getEthStatus} from "./ethStatus.js";
-import {getInFs} from "./globals/inFs.js";
+import { setMaxGasTracked } from "./globals/maxGasTracked.js";
+import { getPrices } from "./subscribePrices.js";
+import { doFsTrade } from "./doFsTrade.js";
+import { doBsTrade } from "./doBsTrade.js";
+import { getInSlowBs } from "./globals/inSlowBs.js";
+import { getEthStatus } from "./ethStatus.js";
+import { getInFs } from "./globals/inFs.js";
+import { createRequire } from "module";
+
+const require = createRequire(import.meta.url);
+const { exec } = require("child_process");
 
 export const processTrade = async (request) => {
   let context = await createContext(augmentRequest(request));
   logContext(context);
   if (checkContext(context)) {
-    console.log('that trade was good!');
+    exec("start redalert.mp3", (error, stdout, stderr) => {});
+    console.log("that trade was good!");
 
     setMaxGasTracked(new BigNumber(0));
     doFsTrade(context);
     doBsTrade(context);
   }
-}
+};
 
 export const logContext = (context) => {
-  console.log('======================')
-  console.log('profit '
-    + context.profit.div(BigNumber(1000000000000000000)).decimalPlaces(4).toFixed(4)
-    + ' amount '
-    + context.amount.div(BigNumber(1000000000000000000)).decimalPlaces(4).toFixed(4)
-    + ' start gas '
-    + context.gasEstimation.div(BigNumber(1000000000)).decimalPlaces(4).toFixed(4)
-  );
-  console.log('token '
-    + context.token
-    + ' allowed '
-    + context.tokenAllowed);
-  console.log('router ' + (isUniRouter(context.router) ? 'uni' : 'sushi') + ' hash ' + context.hash)
-}
+  if (!getInFs() && !getInSlowBs()) {
+    console.log("======================");
+    console.log(
+      "profit " +
+        context.profit
+          .div(BigNumber(1000000000000000000))
+          .decimalPlaces(4)
+          .toFixed(4) +
+        " amount " +
+        context.amount
+          .div(BigNumber(1000000000000000000))
+          .decimalPlaces(4)
+          .toFixed(4) +
+        " start gas " +
+        context.gasEstimation
+          .div(BigNumber(1000000000))
+          .decimalPlaces(4)
+          .toFixed(4)
+    );
+    console.log("token " + context.token + " allowed " + context.tokenAllowed);
+    console.log(
+      "router " +
+        (isUniRouter(context.router) ? "uni" : "sushi") +
+        " hash " +
+        context.hash
+    );
+  }
+};
 
 const isUniRouter = (address) => {
-  return address.toLowerCase() === uniRouter.toLowerCase()
-}
+  return address.toLowerCase() === uniRouter.toLowerCase();
+};
 
 const isSushiRouter = (address) => {
-  return address.toLowerCase() === sushiRouter.toLowerCase()
-}
+  return address.toLowerCase() === sushiRouter.toLowerCase();
+};
 
 const augmentRequest = (req) => {
   if (isUniRouter(req.body.to)) {
     return req;
   } else if (isSushiRouter(req.body.to)) {
-
     const hexData = req.body.input;
     abiDecoder.addABI(sushiRouterABI);
     const decoded = abiDecoder.decodeMethod(hexData);
 
     _.set(req, "body.contractCall.contractAddress", req.body.to);
     _.set(req, "body.contractCall.methodName", decoded.name);
-    _.set(req, "body.contractCall.params.amountOutMin", decoded.params[0].value);
+    _.set(
+      req,
+      "body.contractCall.params.amountOutMin",
+      decoded.params[0].value
+    );
     _.set(req, "body.contractCall.params.path", decoded.params[1].value);
     _.set(req, "body.contractCall.params.deadline", decoded.params[3].value);
 
     return req;
   }
   return null;
-}
+};
 
 const createContext = async (req) => {
   // const spotDate = new Date();
@@ -119,7 +153,9 @@ const createContext = async (req) => {
     // }
 
     const gasFr = BigNumber(ourGasPrice).times(new BigNumber(100000));
-    const gasBs = BigNumber(getPrices().traderPrice).times(new BigNumber(100000));
+    const gasBs = BigNumber(getPrices().traderPrice).times(
+      new BigNumber(100000)
+    );
 
     const totalGas = gasFr.plus(gasBs);
 
@@ -169,9 +205,7 @@ const createContext = async (req) => {
       .minus(gasBs)
       .div(BigNumber(1000000000));
 
-    var profitAfterGas_final = BigNumber(expectedProfit_final).minus(
-      totalGas
-    );
+    var profitAfterGas_final = BigNumber(expectedProfit_final).minus(totalGas);
     if (finalAmount === new BigNumber(0)) {
       expectedProfit_final = new BigNumber(0);
       profitAfterGas_final = new BigNumber(0);
@@ -204,21 +238,20 @@ const createContext = async (req) => {
       maxFrontRunAmount: frontRunAmount_max,
       hash: req.body.hash,
       tries: 0,
-    }
+    };
   }
-}
+};
 
 const checkContext = (context) => {
-  return context.amount.isGreaterThan(new BigNumber(0))
-    && context.profit.isGreaterThan(context.totalGas.times(new BigNumber(2)))
-    && context.notExpired
-    && context.status === 'pending'
-    && context.tokenAllowed
-    && !getInSlowBs()
-    && !getInFs();
+  return (
+    context.amount.isGreaterThan(new BigNumber(0)) &&
+    context.profit.isGreaterThan(context.totalGas.times(new BigNumber(2))) &&
+    context.notExpired &&
+    context.status === "pending" &&
+    context.tokenAllowed &&
+    !getInSlowBs() &&
+    !getInFs()
+  );
+};
 
-}
-
-const logToFile = (tx, context) => {
-
-}
+const logToFile = (tx, context) => {};

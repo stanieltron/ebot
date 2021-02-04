@@ -1,20 +1,26 @@
-import {chooseFsTrade} from "./trades/chooseFsTrade.js";
-import {wethAddress} from "./constants.js";
-import {setInFs} from "./globals/inFs.js";
-import {setContext} from "./globals/context.js";
-import {doSlowBsTrade} from "./doBsTrade.js";
+import { chooseFsTrade } from "./trades/chooseFsTrade.js";
+import { wethAddress } from "./constants.js";
+import { setInFs } from "./globals/inFs.js";
+import { setContext } from "./globals/context.js";
+import { doSlowBsTrade } from "./doBsTrade.js";
 
 export const doFsTrade = async (context) => {
-  console.log('fs trade started')
+  console.log("fs trade started");
 
   setContext(context);
-  console.log('context set')
+  console.log("context set");
   const chosenFsTrade = await chooseFsTrade(context);
-  console.log('fs trade chosen')
+  console.log("fs trade chosen");
 
   setInFs(true);
 
-  chosenFsTrade(context.amount.decimalPlaces(0), context.minAmountOut, wethAddress, context.token, context.gasEstimation)
+  chosenFsTrade(
+    context.amount.decimalPlaces(0),
+    context.minAmountOut,
+    wethAddress,
+    context.token,
+    context.gasEstimation
+  )
     .once("transactionHash", function (hash) {
       logHash(hash);
     })
@@ -24,18 +30,17 @@ export const doFsTrade = async (context) => {
     })
     .once("error", async function (error) {
       setInFs(false);
-      console.log('FR failed ' + error);
-    })
+      console.log("FR failed " + error);
+    });
   //todo test
   // processReceipt({}, context);
   // setInFs(false);
-
-}
+};
 
 const processReceipt = async (receipt, context) => {
-  console.log('Successful fr, starting slow bs');
+  console.log("Successful fr, starting slow bs");
   doSlowBsTrade(context);
-}
+};
 
 const logHash = (hash) => {
   const spotDate = new Date();
@@ -48,4 +53,4 @@ const logHash = (hash) => {
     ":" +
     spotDate.getMilliseconds();
   console.log(spotTime + " MAME HASH FAST FR " + hash);
-}
+};
