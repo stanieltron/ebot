@@ -30,7 +30,13 @@ const require = createRequire(import.meta.url);
 const { exec } = require("child_process");
 
 export const processTrade = async (request) => {
-  let context = await createContext(augmentRequest(request));
+  let context = {};
+  try {
+    context = await createContext(augmentRequest(request));
+  } catch(e) {
+    console.log('bad tx content ' + e);
+    return;
+  }
   logContext(context);
   if (checkContext(context)) {
     exec("start redalert.mp3", (error, stdout, stderr) => {});
