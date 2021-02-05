@@ -79,13 +79,14 @@ const reestimateProfit = (context, tokenAmount) => {
 };
 
 export const doSlowBsTrade = async (context) => {
-  setInSlowBs(true);
   context.tries += 1;
   const tokenAmount = await getTokenAmount(context.token);
   if (tokenAmount === new BigNumber(0)) {
     console.log("No tokens on the wallet. Slow bs stopped.");
+    setInSlowBs(false);
     return;
   }
+  setInSlowBs(true);
   if (context.tries > 100) {
     context.profit = new BigNumber(20000000000000000)
       .plus(new BigNumber(100000).times(getMaxGasTracked()))
