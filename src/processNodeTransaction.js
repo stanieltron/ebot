@@ -5,6 +5,7 @@ import BigNumber from "bignumber.js";
 import { getContext, setContext } from "./globals/context.js";
 import { logContext } from "./processTrade.js";
 import { doFsTrade } from "./doFsTrade.js";
+import {TRADE_CONTRACT_ADDRESS} from "./constants.js";
 
 //todo alter
 const fsGasAmount = new BigNumber(100000);
@@ -17,8 +18,9 @@ export const processNodeTransaction = async (txHash) => {
     logContext("context for auction " + context);
     if (await checkTx(tx, context)) {
       const newGasPrice = calculateNewGasPrice(tx, context);
-      logGasPrice(context);
+      setMaxGasTracked(newGasPrice);
       context.gasEstimation = newGasPrice;
+      logGasPrice(context);
       setContext(context);
       doFsTrade(context);
     }
@@ -39,25 +41,16 @@ const logGasPrice = (context) => {
 };
 
 const calculateNewGasPrice = (tx, context) => {
-  if (
-    new BigNumber(tx.gasPrice).isGreaterThan(
-      getMaxGasTracked().times(new BigNumber(1.1))
-    )
-  ) {
-    setMaxGasTracked(
-      new BigNumber(tx.gasPrice).plus(new BigNumber(3)).decimalPlaces(0)
-    );
+  if (new BigNumber(tx.gasPrice).isGreaterThan(context.gasEstimation.times(new BigNumber(1.1)))) {
+    return new BigNumber(tx.gasPrice).plus(new BigNumber(3)).decimalPlaces(0);
   } else {
-    setMaxGasTracked(
-      getMaxGasTracked().times(new BigNumber(1.101)).decimalPlaces(0)
-    );
+    return context.gasEstimation.times(new BigNumber(1.101)).decimalPlaces(0);
   }
-  return getMaxGasTracked();
 };
 
 const checkTx = async (tx, context) => {
   const web3Fs = getWeb3Fs();
-  if (tx != null && txIncludesTokenOrPool(tx, context.token)) {
+  if (tx != null && txIncludesTokenOrPool(tx, context.token) && !isOwn(tx)) {
     const nonce = await web3Fs.eth.getTransactionCount(tx.from);
     logTxToSameToken(tx, nonce);
     let maxGasAffordable = calculateMaxGasAffordable(context);
@@ -100,6 +93,10 @@ const calculateMaxGasAffordable = (context) => {
   }
   return limit;
 };
+
+const isOwn = (tx) => {
+  return tx.to.toString().toLowerCase().includes(TRADE_CONTRACT_ADDRESS.toLowerCase())
+}
 
 const txIncludesTokenOrPool = (tx, token) => {
   return (
