@@ -6,6 +6,7 @@ import { getPrices } from "./subscribePrices.js";
 import BigNumber from "bignumber.js";
 import { updateEthStatus } from "./ethStatus.js";
 import { getMaxGasTracked } from "./globals/maxGasTracked.js";
+import {getInSlowBs} from "./globals/inSlowBs";
 
 export const doBsTrade = async (context) => {
   console.log("chosing bs trade");
@@ -69,12 +70,14 @@ export const executeSlowBsTrade = async (chosenBsTrade, context) => {
 const reestimateProfit = (context, tokenAmount) => {
   let outcome = context.amount.plus(context.profit.times(new BigNumber(0.8)));
   const modifier = tokenAmount.div(context.minAmountOut);
-  console.log(
-    "expected outcome modified from " +
+  if (getInSlowBs()) {
+    console.log(
+      "expected outcome modified from " +
       outcome +
       " to " +
       outcome.times(modifier).decimalPlaces(0)
-  );
+    );
+  }
   return outcome.times(modifier).decimalPlaces(0);
 };
 
@@ -86,14 +89,17 @@ export const doSlowBsTrade = async (context) => {
     setInSlowBs(false);
     return;
   }
-  setInSlowBs(true);
+  if (getInSlowBs()) {
+    console.log('expected min amount out: ' + context.minAmountOut);
+    console.log('we bought tokens: ' + tokenAmount);
+  }
   if (context.tries > 100) {
     context.profit = new BigNumber(20000000000000000)
       .plus(new BigNumber(100000).times(getMaxGasTracked()))
       .plus(new BigNumber(100000).times(getPrices().traderPrice));
   }
   const outcome = reestimateProfit(context, tokenAmount);
-  console.log("we want " + outcome);
+  setInSlowBs(true);
   const { chosenBsTrade, price } = await chooseBsTrade(context);
   if (price.isGreaterThan(outcome) || context.tries > 3000) {
     executeSlowBsTrade(chosenBsTrade, context);
