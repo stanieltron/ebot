@@ -98,6 +98,7 @@ export const getBsPrices = async (context) => {
   const uniAmount = uniContract.methods
     .getAmountsOut(otherTokenAmount, [token2address, token1address])
     .call();
+
   const sushiAmount = sushiContract.methods
     .getAmountsOut(otherTokenAmount, [token2address, token1address])
     .call();
