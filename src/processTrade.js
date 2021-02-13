@@ -33,8 +33,8 @@ export const processTrade = async (request) => {
   let context = {};
   try {
     context = await createContext(augmentRequest(request));
-  } catch(e) {
-    console.log('bad tx content ' + e);
+  } catch (e) {
+    console.log("bad tx content " + e);
     return;
   }
   logContext(context);
@@ -130,7 +130,7 @@ const createContext = async (req) => {
 
     const reserve1_to = BigNumber(reserves.reserve1_to);
     const reserve2_to = BigNumber(reserves.reserve2_to);
-
+    const pair_address = reserves.pairAddress_to;
     var frontRunAmount_max = BigNumber(0);
     if (req.body.contractCall.params.amountOutMin) {
       frontRunAmount_max = max_frontRunAmount(
@@ -241,6 +241,7 @@ const createContext = async (req) => {
       tokenAllowed: tokenAllowed,
       router: req.body.to,
       token: token2address,
+      pair_address: pair_address,
       maxFrontRunAmount: frontRunAmount_max,
       hash: req.body.hash,
       tries: 0,

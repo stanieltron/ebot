@@ -1,11 +1,11 @@
-import { getWeb3Fs, getWeb3Ws } from "./web3api.js";
+import { getWeb3Fs, getWeb3Ws, getWeb3Http } from "./web3api.js";
 import { getInFs } from "./globals/inFs.js";
 import { getMaxGasTracked, setMaxGasTracked } from "./globals/maxGasTracked.js";
 import BigNumber from "bignumber.js";
 import { getContext, setContext } from "./globals/context.js";
 import { logContext } from "./processTrade.js";
 import { doFsTrade } from "./doFsTrade.js";
-import {TRADE_CONTRACT_ADDRESS} from "./constants.js";
+import { TRADE_CONTRACT_ADDRESS } from "./constants.js";
 
 //todo alter
 const fsGasAmount = new BigNumber(100000);
@@ -41,7 +41,11 @@ const logGasPrice = (context) => {
 };
 
 const calculateNewGasPrice = (tx, context) => {
-  if (new BigNumber(tx.gasPrice).isGreaterThan(context.gasEstimation.times(new BigNumber(1.1)))) {
+  if (
+    new BigNumber(tx.gasPrice).isGreaterThan(
+      context.gasEstimation.times(new BigNumber(1.1))
+    )
+  ) {
     return new BigNumber(tx.gasPrice).plus(new BigNumber(3)).decimalPlaces(0);
   } else {
     return context.gasEstimation.times(new BigNumber(1.101)).decimalPlaces(0);
@@ -50,7 +54,11 @@ const calculateNewGasPrice = (tx, context) => {
 
 const checkTx = async (tx, context) => {
   const web3Fs = getWeb3Fs();
-  if (tx != null && txIncludesTokenOrPool(tx, context.token) && !isOwn(tx)) {
+  if (
+    tx != null &&
+    (await txIncludesTokenOrPool(tx, context.pair_address, context.token)) &&
+    !isOwn(tx)
+  ) {
     const nonce = await web3Fs.eth.getTransactionCount(tx.from);
     logTxToSameToken(tx, nonce);
     let maxGasAffordable = calculateMaxGasAffordable(context);
@@ -95,20 +103,67 @@ const calculateMaxGasAffordable = (context) => {
 };
 
 const isOwn = (tx) => {
-  return tx.to.toString().toLowerCase().includes(TRADE_CONTRACT_ADDRESS.toLowerCase())
-}
+  return tx.to
+    .toString()
+    .toLowerCase()
+    .includes(TRADE_CONTRACT_ADDRESS.toLowerCase());
+};
 
-const txIncludesTokenOrPool = (tx, token) => {
-  return (
-    tx.input != null &&
-    (tx.input
-      .toString()
-      .toLowerCase()
-      .includes(token.toLowerCase().substring(2)) ||
-      tx.input
-        .toString()
-        .toLowerCase()
-        .includes(token.toLowerCase().substring(2)))
+const txIncludesTokenOrPool = async (tx, pair_address, token2address) => {
+  const web3Http = getWeb3Http();
+
+  var txObject = {};
+
+  tx.value
+    ? (txObject = {
+        from: tx.from,
+        to: tx.to,
+        data: tx.input,
+        value: web3ws2.utils.toHex(tx.value),
+      })
+    : (txObject = {
+        from: tx.from,
+        to: tx.to,
+        data: tx.input,
+      });
+
+  //  console.log(tx.hash);
+  const blocknumber = await weblocal.eth.getBlockNumber();
+  const blockhash = await weblocal.eth.getBlock(blocknumber);
+
+  web3Http.currentProvider.send(
+    {
+      method: "debug_traceCall",
+      params: [txObject, blockhash.hash, { tracer: "callTracer" }],
+      jsonrpc: "2.0",
+      id: "2",
+    },
+    function (err, result) {
+      if (
+        JSON.stringify(result)
+          .toLowerCase()
+          .includes(pair_address.toLowerCase()) ||
+        (tx.input != null &&
+          (tx.input
+            .toString()
+            .toLowerCase()
+            .includes(token2address.toLowerCase().substring(2)) ||
+            tx.input
+              .toString()
+              .toLowerCase()
+              .includes(token2address.toLowerCase().substring(2))))
+      ) {
+        //  console.log("ano");
+        for (let i = 0; i < result.result.calls.length; i++) {
+          console.log(result.result.calls[i]);
+        }
+
+        return true;
+      } else {
+        //  console.log("nie");
+        return false;
+      }
+    }
   );
 };
 
