@@ -77,7 +77,7 @@ export const sushiTrade = (
     .frontSushi(amount, requiredEthAmount, [token1address, token2address])
     .send({
       from: fsWallet[0].address,
-      gas: new BigNumber(250000),
+      gas: new BigNumber(400000),
       gasPrice: fsGasPrice,
       value: 0,
     });
@@ -98,7 +98,7 @@ export const balancer2Trade = (
     .frontBalancer2(amount, requiredEthAmount, token2address, new BigNumber(2))
     .send({
       from: fsWallet[0].address,
-      gas: new BigNumber(400000),
+      gas: new BigNumber(600000),
       gasPrice: fsGasPrice,
       value: 0,
     });
@@ -119,7 +119,7 @@ export const balancer3Trade = (
     .frontBalancer3(amount, requiredEthAmount, token2address, new BigNumber(3))
     .send({
       from: fsWallet[0].address,
-      gas: new BigNumber(500000),
+      gas: new BigNumber(700000),
       gasPrice: fsGasPrice,
       value: 0,
     });
@@ -140,7 +140,7 @@ export const balancer4Trade = (
     .frontBalancer4(amount, requiredEthAmount, token2address, new BigNumber(4))
     .send({
       from: fsWallet[0].address,
-      gas: new BigNumber(600000),
+      gas: new BigNumber(700000),
       gasPrice: fsGasPrice,
       value: 0,
     });
@@ -161,7 +161,7 @@ export const balancer5Trade = (
     .frontBalancer5(amount, requiredEthAmount, token2address, new BigNumber(5))
     .send({
       from: fsWallet[0].address,
-      gas: new BigNumber(700000),
+      gas: new BigNumber(900000),
       gasPrice: fsGasPrice,
       value: 0,
     });
@@ -186,7 +186,7 @@ export const uniDAITrade = (
     ])
     .send({
       from: fsWallet[0].address,
-      gas: new BigNumber(300000),
+      gas: new BigNumber(500000),
       gasPrice: fsGasPrice,
       value: 0,
     });
@@ -211,7 +211,7 @@ export const uniUSDCTrade = (
     ])
     .send({
       from: fsWallet[0].address,
-      gas: new BigNumber(300000),
+      gas: new BigNumber(500000),
       gasPrice: fsGasPrice,
       value: 0,
     });
@@ -236,7 +236,7 @@ export const uniUSDTTrade = (
     ])
     .send({
       from: fsWallet[0].address,
-      gas: new BigNumber(300000),
+      gas: new BigNumber(500000),
       gasPrice: fsGasPrice,
       value: 0,
     });
@@ -261,7 +261,7 @@ export const uniWBTCTrade = (
     ])
     .send({
       from: fsWallet[0].address,
-      gas: new BigNumber(300000),
+      gas: new BigNumber(500000),
       gasPrice: fsGasPrice,
       value: 0,
     });
@@ -286,7 +286,7 @@ export const sushiDAITrade = (
     ])
     .send({
       from: fsWallet[0].address,
-      gas: new BigNumber(300000),
+      gas: new BigNumber(500000),
       gasPrice: fsGasPrice,
       value: 0,
     });
@@ -311,7 +311,7 @@ export const sushiUSDCTrade = (
     ])
     .send({
       from: fsWallet[0].address,
-      gas: new BigNumber(300000),
+      gas: new BigNumber(500000),
       gasPrice: fsGasPrice,
       value: 0,
     });
@@ -336,7 +336,7 @@ export const sushiUSDTTrade = (
     ])
     .send({
       from: fsWallet[0].address,
-      gas: new BigNumber(300000),
+      gas: new BigNumber(500000),
       gasPrice: fsGasPrice,
       value: 0,
     });
@@ -361,7 +361,7 @@ export const sushiWBTCTrade = (
     ])
     .send({
       from: fsWallet[0].address,
-      gas: new BigNumber(300000),
+      gas: new BigNumber(500000),
       gasPrice: fsGasPrice,
       value: 0,
     });
