@@ -1,28 +1,53 @@
 import BigNumber from "bignumber.js";
-import {getFsContract} from "../contracts/tradeContract.js";
-import {getFsWallet} from "../wallets.js";
-import {daiAddress, usdcAddress, usdtAddress, wbtcAddress} from "../constants.js";
+import { getFsContract } from "../contracts/tradeContract.js";
+import { getFsWallet } from "../wallets.js";
+import {
+  daiAddress,
+  usdcAddress,
+  usdtAddress,
+  wbtcAddress,
+} from "../constants.js";
 
 export const getTradeByIndex = (index) => {
   switch (index) {
-    case 0: return uniTrade;
-    case 1: return sushiTrade;
-    case 2: return balancer2Trade;
-    case 3: return balancer3Trade;
-    case 4: return balancer4Trade;
-    case 5: return balancer5Trade;
-    case 6: return uniDAITrade;
-    case 7: return uniUSDCTrade;
-    case 8: return uniUSDTTrade;
-    case 9: return uniWBTCTrade;
-    case 10: return sushiDAITrade;
-    case 11: return sushiUSDCTrade;
-    case 12: return sushiUSDTTrade;
-    case 13: return sushiWBTCTrade;
+    case 0:
+      return uniTrade;
+    case 1:
+      return sushiTrade;
+    case 2:
+      return balancer2Trade;
+    case 3:
+      return balancer3Trade;
+    case 4:
+      return balancer4Trade;
+    case 5:
+      return balancer5Trade;
+    case 6:
+      return uniDAITrade;
+    case 7:
+      return uniUSDCTrade;
+    case 8:
+      return uniUSDTTrade;
+    case 9:
+      return uniWBTCTrade;
+    case 10:
+      return sushiDAITrade;
+    case 11:
+      return sushiUSDCTrade;
+    case 12:
+      return sushiUSDTTrade;
+    case 13:
+      return sushiWBTCTrade;
   }
-}
+};
 
-export const uniTrade = (amount, requiredEthAmount, token1address, token2address, fsGasPrice) => {
+export const uniTrade = (
+  amount,
+  requiredEthAmount,
+  token1address,
+  token2address,
+  fsGasPrice
+) => {
   let contract = getFsContract();
   let fsWallet = getFsWallet();
   console.log("execute FRONT uniTrade");
@@ -31,13 +56,19 @@ export const uniTrade = (amount, requiredEthAmount, token1address, token2address
     .frontUni(amount, requiredEthAmount, [token1address, token2address])
     .send({
       from: fsWallet[0].address,
-      gas: new BigNumber(200000),
+      gas: new BigNumber(250000),
       gasPrice: fsGasPrice,
       value: 0,
     });
 };
 
-export const sushiTrade = (amount, requiredEthAmount, token1address, token2address, fsGasPrice) => {
+export const sushiTrade = (
+  amount,
+  requiredEthAmount,
+  token1address,
+  token2address,
+  fsGasPrice
+) => {
   let contract = getFsContract();
   let fsWallet = getFsWallet();
   console.log("execute front sushiTrade");
@@ -46,13 +77,19 @@ export const sushiTrade = (amount, requiredEthAmount, token1address, token2addre
     .frontSushi(amount, requiredEthAmount, [token1address, token2address])
     .send({
       from: fsWallet[0].address,
-      gas: new BigNumber(200000),
+      gas: new BigNumber(250000),
       gasPrice: fsGasPrice,
       value: 0,
     });
 };
 
-export const balancer2Trade = (amount, requiredEthAmount, token1address, token2address, fsGasPrice) => {
+export const balancer2Trade = (
+  amount,
+  requiredEthAmount,
+  token1address,
+  token2address,
+  fsGasPrice
+) => {
   let contract = getFsContract();
   let fsWallet = getFsWallet();
   console.log("execute front balancer2Trade");
@@ -67,7 +104,13 @@ export const balancer2Trade = (amount, requiredEthAmount, token1address, token2a
     });
 };
 
-export const balancer3Trade = (amount, requiredEthAmount, token1address, token2address, fsGasPrice) => {
+export const balancer3Trade = (
+  amount,
+  requiredEthAmount,
+  token1address,
+  token2address,
+  fsGasPrice
+) => {
   let contract = getFsContract();
   let fsWallet = getFsWallet();
   console.log("execute front balancer3Trade");
@@ -82,7 +125,13 @@ export const balancer3Trade = (amount, requiredEthAmount, token1address, token2a
     });
 };
 
-export const balancer4Trade = (amount, requiredEthAmount, token1address, token2address, fsGasPrice) => {
+export const balancer4Trade = (
+  amount,
+  requiredEthAmount,
+  token1address,
+  token2address,
+  fsGasPrice
+) => {
   let contract = getFsContract();
   let fsWallet = getFsWallet();
   console.log("execute front balancer4Trade");
@@ -97,7 +146,13 @@ export const balancer4Trade = (amount, requiredEthAmount, token1address, token2a
     });
 };
 
-export const balancer5Trade = (amount, requiredEthAmount, token1address, token2address, fsGasPrice) => {
+export const balancer5Trade = (
+  amount,
+  requiredEthAmount,
+  token1address,
+  token2address,
+  fsGasPrice
+) => {
   let contract = getFsContract();
   let fsWallet = getFsWallet();
   console.log("execute front balancer5Trade");
@@ -112,7 +167,13 @@ export const balancer5Trade = (amount, requiredEthAmount, token1address, token2a
     });
 };
 
-export const uniDAITrade = (amount, requiredEthAmount, token1address, token2address, fsGasPrice) => {
+export const uniDAITrade = (
+  amount,
+  requiredEthAmount,
+  token1address,
+  token2address,
+  fsGasPrice
+) => {
   let contract = getFsContract();
   let fsWallet = getFsWallet();
   console.log("execute front uniDAITrade");
@@ -131,7 +192,13 @@ export const uniDAITrade = (amount, requiredEthAmount, token1address, token2addr
     });
 };
 
-export const uniUSDCTrade = (amount, requiredEthAmount, token1address, token2address, fsGasPrice) => {
+export const uniUSDCTrade = (
+  amount,
+  requiredEthAmount,
+  token1address,
+  token2address,
+  fsGasPrice
+) => {
   let contract = getFsContract();
   let fsWallet = getFsWallet();
   console.log("execute front uniUSDCTrade");
@@ -150,7 +217,13 @@ export const uniUSDCTrade = (amount, requiredEthAmount, token1address, token2add
     });
 };
 
-export const uniUSDTTrade = (amount, requiredEthAmount, token1address, token2address, fsGasPrice) => {
+export const uniUSDTTrade = (
+  amount,
+  requiredEthAmount,
+  token1address,
+  token2address,
+  fsGasPrice
+) => {
   let contract = getFsContract();
   let fsWallet = getFsWallet();
   console.log("execute front uniUSDTTrade");
@@ -169,7 +242,13 @@ export const uniUSDTTrade = (amount, requiredEthAmount, token1address, token2add
     });
 };
 
-export const uniWBTCTrade = (amount, requiredEthAmount, token1address, token2address, fsGasPrice) => {
+export const uniWBTCTrade = (
+  amount,
+  requiredEthAmount,
+  token1address,
+  token2address,
+  fsGasPrice
+) => {
   let contract = getFsContract();
   let fsWallet = getFsWallet();
   console.log("execute front uniDAITrade");
@@ -188,7 +267,13 @@ export const uniWBTCTrade = (amount, requiredEthAmount, token1address, token2add
     });
 };
 
-export const sushiDAITrade = (amount, requiredEthAmount, token1address, token2address, fsGasPrice) => {
+export const sushiDAITrade = (
+  amount,
+  requiredEthAmount,
+  token1address,
+  token2address,
+  fsGasPrice
+) => {
   let contract = getFsContract();
   let fsWallet = getFsWallet();
   console.log("execute front uniDAITrade");
@@ -207,7 +292,13 @@ export const sushiDAITrade = (amount, requiredEthAmount, token1address, token2ad
     });
 };
 
-export const sushiUSDCTrade = (amount, requiredEthAmount, token1address, token2address, fsGasPrice) => {
+export const sushiUSDCTrade = (
+  amount,
+  requiredEthAmount,
+  token1address,
+  token2address,
+  fsGasPrice
+) => {
   let contract = getFsContract();
   let fsWallet = getFsWallet();
   console.log("execute front sushiUSDCTrade");
@@ -226,7 +317,13 @@ export const sushiUSDCTrade = (amount, requiredEthAmount, token1address, token2a
     });
 };
 
-export const sushiUSDTTrade = (amount, requiredEthAmount, token1address, token2address, fsGasPrice) => {
+export const sushiUSDTTrade = (
+  amount,
+  requiredEthAmount,
+  token1address,
+  token2address,
+  fsGasPrice
+) => {
   let contract = getFsContract();
   let fsWallet = getFsWallet();
   console.log("execute front sushiUSDtTrade");
@@ -245,7 +342,13 @@ export const sushiUSDTTrade = (amount, requiredEthAmount, token1address, token2a
     });
 };
 
-export const sushiWBTCTrade = (amount, requiredEthAmount, token1address, token2address, fsGasPrice) => {
+export const sushiWBTCTrade = (
+  amount,
+  requiredEthAmount,
+  token1address,
+  token2address,
+  fsGasPrice
+) => {
   let contract = getFsContract();
   let fsWallet = getFsWallet();
   console.log("execute front sushiWBTCTrade");
