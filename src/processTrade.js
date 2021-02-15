@@ -33,18 +33,18 @@ export const processTrade = async (request) => {
   let context = {};
   try {
     context = await createContext(augmentRequest(request));
+    logContext(context);
+    if (checkContext(context)) {
+      exec("start redalert.mp3", (error, stdout, stderr) => {});
+      console.log("that trade was good!");
+
+      setMaxGasTracked(new BigNumber(0));
+      doFsTrade(context);
+      doBsTrade(context);
+    }
   } catch (e) {
     console.log("bad tx content " + e);
     return;
-  }
-  logContext(context);
-  if (checkContext(context)) {
-    exec("start redalert.mp3", (error, stdout, stderr) => {});
-    console.log("that trade was good!");
-
-    setMaxGasTracked(new BigNumber(0));
-    doFsTrade(context);
-    doBsTrade(context);
   }
 };
 

@@ -119,7 +119,7 @@ const txIncludesTokenOrPool = async (tx, pair_address, token2address) => {
         from: tx.from,
         to: tx.to,
         data: tx.input,
-        value: web3ws2.utils.toHex(tx.value),
+        value: web3Http.utils.toHex(tx.value),
       })
     : (txObject = {
         from: tx.from,
@@ -128,8 +128,8 @@ const txIncludesTokenOrPool = async (tx, pair_address, token2address) => {
       });
 
   //  console.log(tx.hash);
-  const blocknumber = await weblocal.eth.getBlockNumber();
-  const blockhash = await weblocal.eth.getBlock(blocknumber);
+  const blocknumber = await web3Http.eth.getBlockNumber();
+  const blockhash = await web3Http.eth.getBlock(blocknumber);
 
   web3Http.currentProvider.send(
     {
@@ -153,10 +153,10 @@ const txIncludesTokenOrPool = async (tx, pair_address, token2address) => {
               .toLowerCase()
               .includes(token2address.toLowerCase().substring(2))))
       ) {
-        //  console.log("ano");
-        for (let i = 0; i < result.result.calls.length; i++) {
-          console.log(result.result.calls[i]);
-        }
+        // //  console.log("ano");
+        // for (let i = 0; i < result.result.calls.length; i++) {
+        //   console.log(result.result.calls[i]);
+        // }
 
         return true;
       } else {

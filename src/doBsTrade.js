@@ -6,7 +6,7 @@ import { getPrices } from "./subscribePrices.js";
 import BigNumber from "bignumber.js";
 import { updateEthStatus } from "./ethStatus.js";
 import { getMaxGasTracked } from "./globals/maxGasTracked.js";
-import {getInSlowBs} from "./globals/inSlowBs";
+import { getInSlowBs } from "./globals/inSlowBs.js";
 
 export const doBsTrade = async (context) => {
   console.log("chosing bs trade");
@@ -73,9 +73,9 @@ const reestimateProfit = (context, tokenAmount) => {
   if (getInSlowBs()) {
     console.log(
       "expected outcome modified from " +
-      outcome +
-      " to " +
-      outcome.times(modifier).decimalPlaces(0)
+        outcome +
+        " to " +
+        outcome.times(modifier).decimalPlaces(0)
     );
   }
   return outcome.times(modifier).decimalPlaces(0);
@@ -90,8 +90,8 @@ export const doSlowBsTrade = async (context) => {
     return;
   }
   if (getInSlowBs()) {
-    console.log('expected min amount out: ' + context.minAmountOut);
-    console.log('we bought tokens: ' + tokenAmount);
+    console.log("expected min amount out: " + context.minAmountOut);
+    console.log("we bought tokens: " + tokenAmount);
   }
   if (context.tries > 100) {
     context.profit = new BigNumber(20000000000000000)

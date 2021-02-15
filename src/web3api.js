@@ -3,6 +3,7 @@ import Web3 from "web3";
 var web3Ws;
 var web3Fs;
 var web3Bs;
+var web3Http;
 
 export const initApis = () => {
   web3Ws = new Web3("ws://localhost:8545");
