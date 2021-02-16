@@ -131,40 +131,45 @@ const txIncludesTokenOrPool = async (tx, pair_address, token2address) => {
   const blocknumber = await web3Http.eth.getBlockNumber();
   const blockhash = await web3Http.eth.getBlock(blocknumber);
 
-  web3Http.currentProvider.send(
-    {
-      method: "debug_traceCall",
-      params: [txObject, blockhash.hash, { tracer: "callTracer" }],
-      jsonrpc: "2.0",
-      id: "2",
-    },
-    function (err, result) {
-      if (
-        JSON.stringify(result)
-          .toLowerCase()
-          .includes(pair_address.toLowerCase()) ||
-        (tx.input != null &&
-          (tx.input
-            .toString()
+  return new Promise(function (resolve, reject) {
+    web3Http.currentProvider.send(
+      {
+        method: "debug_traceCall",
+        params: [txObject, blockhash.hash, { tracer: "callTracer" }],
+        jsonrpc: "2.0",
+        id: "2",
+      },
+      function (err, result) {
+        if (
+          JSON.stringify(result)
             .toLowerCase()
-            .includes(token2address.toLowerCase().substring(2)) ||
-            tx.input
+            .includes(pair_address.toLowerCase()) ||
+          (tx.input != null &&
+            (tx.input
               .toString()
               .toLowerCase()
-              .includes(token2address.toLowerCase().substring(2))))
-      ) {
-        // //  console.log("ano");
-        // for (let i = 0; i < result.result.calls.length; i++) {
-        //   console.log(result.result.calls[i]);
-        // }
+              .includes(token2address.toLowerCase().substring(2)) ||
+              tx.input
+                .toString()
+                .toLowerCase()
+                .includes(token2address.toLowerCase().substring(2))))
+        ) {
+          // console.log("aaaaano");
+          // console.log("input " + tx.input);
+          // if (result) {
+          //   for (let i = 0; i < result.result.calls.length; i++) {
+          //     console.log(result.result.calls[i]);
+          //   }
+          // }
 
-        return true;
-      } else {
-        //  console.log("nie");
-        return false;
+          resolve(true);
+        } else {
+          //  console.log("nie");
+          resolve(false);
+        }
       }
-    }
-  );
+    );
+  });
 };
 
 const logTxToSameToken = (tx, nonce, maxGasAffordable) => {
