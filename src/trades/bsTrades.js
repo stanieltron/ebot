@@ -1,28 +1,52 @@
 import BigNumber from "bignumber.js";
-import {getBsContract} from "../contracts/tradeContract.js";
-import {getBsWallet} from "../wallets.js";
-import {daiAddress, usdcAddress, usdtAddress, wbtcAddress} from "../constants.js";
+import { getBsContract } from "../contracts/tradeContract.js";
+import { getBsWallet } from "../wallets.js";
+import {
+  daiAddress,
+  usdcAddress,
+  usdtAddress,
+  wbtcAddress,
+} from "../constants.js";
 
 export const getTradeByIndex = (index) => {
   switch (index) {
-    case 0: return uniTrade;
-    case 1: return sushiTrade;
-    case 2: return balancer2Trade;
-    case 3: return balancer3Trade;
-    case 4: return balancer4Trade;
-    case 5: return balancer5Trade;
-    case 6: return uniDAITrade;
-    case 7: return uniUSDCTrade;
-    case 8: return uniUSDTTrade;
-    case 9: return uniWBTCTrade;
-    case 10: return sushiDAITrade;
-    case 11: return sushiUSDCTrade;
-    case 12: return sushiUSDTTrade;
-    case 13: return sushiWBTCTrade;
+    case 0:
+      return uniTrade;
+    case 1:
+      return sushiTrade;
+    case 2:
+      return balancer2Trade;
+    case 3:
+      return balancer3Trade;
+    case 4:
+      return balancer4Trade;
+    case 5:
+      return balancer5Trade;
+    case 6:
+      return uniDAITrade;
+    case 7:
+      return uniUSDCTrade;
+    case 8:
+      return uniUSDTTrade;
+    case 9:
+      return uniWBTCTrade;
+    case 10:
+      return sushiDAITrade;
+    case 11:
+      return sushiUSDCTrade;
+    case 12:
+      return sushiUSDTTrade;
+    case 13:
+      return sushiWBTCTrade;
   }
-}
+};
 
-export const uniTrade = (requiredEthAmount, token2address, token1address, bsGasPrice) => {
+export const uniTrade = (
+  requiredEthAmount,
+  token2address,
+  token1address,
+  bsGasPrice
+) => {
   let contract = getBsContract();
   let bsWallet = getBsWallet();
   console.log("execute back uniTrade");
@@ -31,13 +55,18 @@ export const uniTrade = (requiredEthAmount, token2address, token1address, bsGasP
     .backUni(requiredEthAmount, [token2address, token1address])
     .send({
       from: bsWallet[0].address,
-      gas: new BigNumber(200000),
+      gas: new BigNumber(400000),
       gasPrice: bsGasPrice,
       value: 0,
     });
 };
 
-export const sushiTrade = (requiredEthAmount, token2address, token1address, bsGasPrice) => {
+export const sushiTrade = (
+  requiredEthAmount,
+  token2address,
+  token1address,
+  bsGasPrice
+) => {
   let contract = getBsContract();
   let bsWallet = getBsWallet();
   console.log("execute back sushiTrade");
@@ -46,13 +75,18 @@ export const sushiTrade = (requiredEthAmount, token2address, token1address, bsGa
     .backSushi(requiredEthAmount, [token2address, token1address])
     .send({
       from: bsWallet[0].address,
-      gas: new BigNumber(200000),
+      gas: new BigNumber(400000),
       gasPrice: bsGasPrice,
       value: 0,
     });
 };
 
-export const balancer2Trade = (requiredEthAmount, token2address, token1address, bsGasPrice) => {
+export const balancer2Trade = (
+  requiredEthAmount,
+  token2address,
+  token1address,
+  bsGasPrice
+) => {
   let contract = getBsContract();
   let bsWallet = getBsWallet();
   console.log("execute back balancer2Trade");
@@ -66,7 +100,12 @@ export const balancer2Trade = (requiredEthAmount, token2address, token1address, 
     });
 };
 
-export const balancer3Trade = (requiredEthAmount, token2address, token1address, bsGasPrice) => {
+export const balancer3Trade = (
+  requiredEthAmount,
+  token2address,
+  token1address,
+  bsGasPrice
+) => {
   let contract = getBsContract();
   let bsWallet = getBsWallet();
   return contract.methods
@@ -79,7 +118,12 @@ export const balancer3Trade = (requiredEthAmount, token2address, token1address, 
     });
 };
 
-export const balancer4Trade = (requiredEthAmount, token2address, token1address, bsGasPrice) => {
+export const balancer4Trade = (
+  requiredEthAmount,
+  token2address,
+  token1address,
+  bsGasPrice
+) => {
   let contract = getBsContract();
   let bsWallet = getBsWallet();
   return contract.methods
@@ -92,7 +136,12 @@ export const balancer4Trade = (requiredEthAmount, token2address, token1address, 
     });
 };
 
-export const balancer5Trade = (requiredEthAmount, token2address, token1address, bsGasPrice) => {
+export const balancer5Trade = (
+  requiredEthAmount,
+  token2address,
+  token1address,
+  bsGasPrice
+) => {
   let contract = getBsContract();
   let bsWallet = getBsWallet();
   return contract.methods
@@ -105,15 +154,16 @@ export const balancer5Trade = (requiredEthAmount, token2address, token1address, 
     });
 };
 
-export const uniDAITrade = (requiredEthAmount, token2address, token1address, bsGasPrice) => {
+export const uniDAITrade = (
+  requiredEthAmount,
+  token2address,
+  token1address,
+  bsGasPrice
+) => {
   let contract = getBsContract();
   let bsWallet = getBsWallet();
   return contract.methods
-    .backUniDAI(requiredEthAmount, [
-      token2address,
-      daiAddress,
-      token1address,
-    ])
+    .backUniDAI(requiredEthAmount, [token2address, daiAddress, token1address])
     .send({
       from: bsWallet[0].address,
       gas: new BigNumber(300000),
@@ -122,15 +172,16 @@ export const uniDAITrade = (requiredEthAmount, token2address, token1address, bsG
     });
 };
 
-export const uniUSDCTrade = (requiredEthAmount, token2address, token1address, bsGasPrice) => {
+export const uniUSDCTrade = (
+  requiredEthAmount,
+  token2address,
+  token1address,
+  bsGasPrice
+) => {
   let contract = getBsContract();
   let bsWallet = getBsWallet();
   return contract.methods
-    .backUniUSDC(requiredEthAmount, [
-      token2address,
-      usdcAddress,
-      token1address,
-    ])
+    .backUniUSDC(requiredEthAmount, [token2address, usdcAddress, token1address])
     .send({
       from: bsWallet[0].address,
       gas: new BigNumber(300000),
@@ -139,15 +190,16 @@ export const uniUSDCTrade = (requiredEthAmount, token2address, token1address, bs
     });
 };
 
-export const uniUSDTTrade = (requiredEthAmount, token2address, token1address, bsGasPrice) => {
+export const uniUSDTTrade = (
+  requiredEthAmount,
+  token2address,
+  token1address,
+  bsGasPrice
+) => {
   let contract = getBsContract();
   let bsWallet = getBsWallet();
   return contract.methods
-    .backUniUSDT(requiredEthAmount, [
-      token2address,
-      usdtAddress,
-      token1address,
-    ])
+    .backUniUSDT(requiredEthAmount, [token2address, usdtAddress, token1address])
     .send({
       from: bsWallet[0].address,
       gas: new BigNumber(300000),
@@ -156,15 +208,16 @@ export const uniUSDTTrade = (requiredEthAmount, token2address, token1address, bs
     });
 };
 
-export const uniWBTCTrade = (requiredEthAmount, token2address, token1address, bsGasPrice) => {
+export const uniWBTCTrade = (
+  requiredEthAmount,
+  token2address,
+  token1address,
+  bsGasPrice
+) => {
   let contract = getBsContract();
   let bsWallet = getBsWallet();
   return contract.methods
-    .backUniWBTC(requiredEthAmount, [
-      token2address,
-      wbtcAddress,
-      token1address,
-    ])
+    .backUniWBTC(requiredEthAmount, [token2address, wbtcAddress, token1address])
     .send({
       from: bsWallet[0].address,
       gas: new BigNumber(300000),
@@ -173,15 +226,16 @@ export const uniWBTCTrade = (requiredEthAmount, token2address, token1address, bs
     });
 };
 
-export const sushiDAITrade = (requiredEthAmount, token2address, token1address, bsGasPrice) => {
+export const sushiDAITrade = (
+  requiredEthAmount,
+  token2address,
+  token1address,
+  bsGasPrice
+) => {
   let contract = getBsContract();
   let bsWallet = getBsWallet();
   return contract.methods
-    .backSushiDAI(requiredEthAmount, [
-      token2address,
-      daiAddress,
-      token1address,
-    ])
+    .backSushiDAI(requiredEthAmount, [token2address, daiAddress, token1address])
     .send({
       from: bsWallet[0].address,
       gas: new BigNumber(300000),
@@ -190,7 +244,12 @@ export const sushiDAITrade = (requiredEthAmount, token2address, token1address, b
     });
 };
 
-export const sushiUSDCTrade = (requiredEthAmount, token2address, token1address, bsGasPrice) => {
+export const sushiUSDCTrade = (
+  requiredEthAmount,
+  token2address,
+  token1address,
+  bsGasPrice
+) => {
   let contract = getBsContract();
   let bsWallet = getBsWallet();
   return contract.methods
@@ -207,7 +266,12 @@ export const sushiUSDCTrade = (requiredEthAmount, token2address, token1address, 
     });
 };
 
-export const sushiUSDTTrade = (requiredEthAmount, token2address, token1address, bsGasPrice) => {
+export const sushiUSDTTrade = (
+  requiredEthAmount,
+  token2address,
+  token1address,
+  bsGasPrice
+) => {
   let contract = getBsContract();
   let bsWallet = getBsWallet();
   return contract.methods
@@ -224,7 +288,12 @@ export const sushiUSDTTrade = (requiredEthAmount, token2address, token1address, 
     });
 };
 
-export const sushiWBTCTrade = (requiredEthAmount, token2address, token1address, bsGasPrice) => {
+export const sushiWBTCTrade = (
+  requiredEthAmount,
+  token2address,
+  token1address,
+  bsGasPrice
+) => {
   let contract = getBsContract();
   let bsWallet = getBsWallet();
   return contract.methods

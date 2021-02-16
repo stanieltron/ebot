@@ -60,8 +60,8 @@ const checkTx = async (tx, context) => {
     !isOwn(tx)
   ) {
     const nonce = await web3Fs.eth.getTransactionCount(tx.from);
-    logTxToSameToken(tx, nonce);
     let maxGasAffordable = calculateMaxGasAffordable(context);
+    logTxToSameToken(tx, nonce, maxGasAffordable);
 
     if (nonce - tx.nonce < 1) {
       if (

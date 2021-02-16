@@ -10,6 +10,9 @@ export const doFsTrade = async (context) => {
   setContext(context);
   console.log("context set");
   const chosenFsTrade = await chooseFsTrade(context);
+  if (chosenFsTrade === null) {
+    return;
+  }
   console.log("fs trade chosen");
   console.log("awaiting othertokens: " + context.minAmountOut);
   setInFs(true);

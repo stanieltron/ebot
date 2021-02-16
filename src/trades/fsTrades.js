@@ -56,7 +56,7 @@ export const uniTrade = (
     .frontUni(amount, requiredEthAmount, [token1address, token2address])
     .send({
       from: fsWallet[0].address,
-      gas: new BigNumber(250000),
+      gas: new BigNumber(400000),
       gasPrice: fsGasPrice,
       value: 0,
     });

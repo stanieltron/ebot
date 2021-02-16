@@ -42,8 +42,12 @@ export const executeFastBsTrade = async (chosenBsTrade, context) => {
 
 export const executeSlowBsTrade = async (chosenBsTrade, context) => {
   //todo correct the prices
+  // const amountOut = context.amount
+  //   .plus(context.profit.times(new BigNumber(0.8)))
+  //   .decimalPlaces(0);
   const amountOut = context.amount
     .plus(context.profit.times(new BigNumber(0.8)))
+    .times(new BigNumber(0.98))
     .decimalPlaces(0);
   console.log("amount out " + amountOut);
   const gasprice =
