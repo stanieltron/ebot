@@ -7,6 +7,7 @@ import BigNumber from "bignumber.js";
 import { updateEthStatus } from "./ethStatus.js";
 import { getMaxGasTracked } from "./globals/maxGasTracked.js";
 import { getInSlowBs } from "./globals/inSlowBs.js";
+import {getFailuresCount, incrementFailures, resetFailures} from "./globals/bsFailures.js";
 
 export const doBsTrade = async (context) => {
   console.log("chosing bs trade");
@@ -54,12 +55,18 @@ export const executeSlowBsTrade = async (chosenBsTrade, context) => {
     })
     .once("receipt", async function (receipt) {
       console.log("Successful BS! " + receipt);
+      resetFailures();
       await updateEthStatus();
       setInSlowBs(false);
     })
     .once("error", async function (error) {
       console.log("BS failed");
-      doSlowBsTrade(context);
+      if (getFailuresCount() < 3) {
+        incrementFailures();
+        doSlowBsTrade(context);
+      } else {
+        console.log("===\n===\n===\n===\n\n\n\n\nWE ARE IN TROUBLE\n\nTOKENS STUCKED\n\n\n\n===\n===\n===\n===");
+      }
     });
   //todo test
   // console.log('Successful BS! ');

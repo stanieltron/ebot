@@ -25,6 +25,7 @@ import { getInSlowBs } from "./globals/inSlowBs.js";
 import { getEthStatus } from "./ethStatus.js";
 import { getInFs } from "./globals/inFs.js";
 import { createRequire } from "module";
+import {getEthOnFsWallet} from "./ethOnWallet.js";
 
 const require = createRequire(import.meta.url);
 const { exec } = require("child_process");
@@ -170,10 +171,11 @@ const createContext = async (req) => {
       .times(BigNumber(frontRunAmount_max));
 
     const ethStatus = getEthStatus();
+    const ethOnFsWallet = await getEthOnFsWallet();
 
-    var finalAmount = ethStatus
-      .minus(BigNumber(totalGas))
-      .minus(BigNumber(500000000000000000));
+    var finalAmount = ethStatus;
+      // .minus(BigNumber(totalGas))
+      // .minus(BigNumber(500000000000000000));
     if (
       ethStatus
         .minus(BigNumber(totalGas))
@@ -245,6 +247,7 @@ const createContext = async (req) => {
       maxFrontRunAmount: frontRunAmount_max,
       hash: req.body.hash,
       tries: 0,
+      ethOnFsWallet: ethOnFsWallet
     };
   }
 };
@@ -257,7 +260,8 @@ const checkContext = (context) => {
     context.status === "pending" &&
     context.tokenAllowed &&
     !getInSlowBs() &&
-    !getInFs()
+    !getInFs() &&
+    context.ethOnFsWallet.isGreaterThan(context.totalGas)
   );
 };
 
