@@ -1,15 +1,14 @@
 node_modules/
 .idea/
 
-# Environment — never commit secrets
+# Environment
 .env
 
-# Wallet keystores — keep out of version control
-wallet*.json
+# Wallet keystores
+wallet.json
 wallets/
 
-# Logs and data files
-*.csv
-*.xlsx
-*.txt
+# Runtime logs and local data dumps
 fullLog.txt
+mempoolLog*.csv
+mempoolLog*.xlsx
