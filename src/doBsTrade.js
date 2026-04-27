@@ -1,128 +1,77 @@
-import { setInSlowBs } from "./globals/inSlowBs.js";
-import { getTokenAmount } from "./tokenAmount.js";
-import { chooseBsTrade } from "./trades/chooseBsTrade.js";
-import { wethAddress } from "./constants.js";
-import { getPrices } from "./subscribePrices.js";
-import BigNumber from "bignumber.js";
-import { updateEthStatus } from "./ethStatus.js";
-import { getMaxGasTracked } from "./globals/maxGasTracked.js";
-import { getInSlowBs } from "./globals/inSlowBs.js";
+import BigNumber from 'bignumber.js';
+import { setInSlowBs, getInSlowBs, getMaxGasTracked } from './globals/state.js';
+import { getTokenAmount } from './tokenAmount.js';
+import { chooseBsTrade } from './trades/chooseBsTrade.js';
+import { updateEthStatus } from './ethStatus.js';
+import { getPrices } from './subscribePrices.js';
+import { wethAddress } from './constants.js';
+import { logger } from './utils/logger.js';
+
+const POLL_MS      = 1_000;
+const MAX_TRIES    = 3_000;
+const ADJUST_AFTER = 100;
 
 export const doBsTrade = async (context) => {
-  console.log("chosing bs trade");
-  const { chosenBsTrade, price } = await chooseBsTrade(context);
-  console.log("chosen bs trade");
+  const { chosenBsTrade } = await chooseBsTrade(context);
   if (context.gasPrice.isLessThan(getPrices().fastPrice)) {
-    console.log("medzisituacia");
+    logger.info('[bs] low gas env, skipping fast bs');
   } else {
-    console.log("bs trade");
     executeFastBsTrade(chosenBsTrade, context);
   }
 };
 
 export const executeFastBsTrade = async (chosenBsTrade, context) => {
-  const amountOut = context.amount
-    .plus(context.profit.times(new BigNumber(0.8)))
-    .decimalPlaces(0);
-  console.log("amount out " + amountOut);
-  const gasprice = context.gasPrice;
-  chosenBsTrade(amountOut, context.token, wethAddress, gasprice)
-    .once("transactionHash", function (hash) {
-      logHash(hash);
-    })
-    .once("receipt", async function (receipt) {
-      console.log("Successful fast BS! " + receipt);
-      await updateEthStatus();
-      setInSlowBs(false);
-    })
-    .once("error", async function (error) {
-      console.log("Fast BS failed");
-    });
+  const amountOut = context.amount.plus(context.profit.times(0.8)).decimalPlaces(0);
+  logger.info(`[bs-fast] target=${amountOut.toFixed(0)}`);
+
+  chosenBsTrade(amountOut, context.token, wethAddress, context.gasPrice)
+    .once('transactionHash', (hash) => logger.info(`[bs] hash=${hash}`))
+    .once('receipt', async () => { logger.success('[bs-fast] confirmed'); await updateEthStatus(); setInSlowBs(false); })
+    .once('error', (err) => logger.error(`[bs-fast] failed: ${err.message ?? err}`));
 };
 
 export const executeSlowBsTrade = async (chosenBsTrade, context) => {
-  //todo correct the prices
-  // const amountOut = context.amount
-  //   .plus(context.profit.times(new BigNumber(0.8)))
-  //   .decimalPlaces(0);
-  const amountOut = context.amount
-    .plus(context.profit.times(new BigNumber(0.8)))
-    .times(new BigNumber(0.98))
-    .decimalPlaces(0);
-  console.log("amount out " + amountOut);
-  const gasprice =
-    context.tries === 0 ? context.gasPrice : getPrices().traderPrice;
-  chosenBsTrade(amountOut, context.token, wethAddress, gasprice)
-    .once("transactionHash", function (hash) {
-      logHash(hash);
-    })
-    .once("receipt", async function (receipt) {
-      console.log("Successful BS! " + receipt);
-      await updateEthStatus();
-      setInSlowBs(false);
-    })
-    .once("error", async function (error) {
-      console.log("BS failed");
-      doSlowBsTrade(context);
-    });
-  //todo test
-  // console.log('Successful BS! ');
-  // await updateEthStatus();
-  // setInSlowBs(false);
-};
+  const gasPrice  = context.tries === 0 ? context.gasPrice : getPrices().traderPrice;
+  const amountOut = context.amount.plus(context.profit.times(0.8)).times(0.98).decimalPlaces(0);
+  logger.info(`[bs-slow] try=${context.tries} target=${amountOut.toFixed(0)}`);
 
-const reestimateProfit = (context, tokenAmount) => {
-  let outcome = context.amount.plus(context.profit.times(new BigNumber(0.8)));
-  const modifier = tokenAmount.div(context.minAmountOut);
-  if (getInSlowBs()) {
-    console.log(
-      "expected outcome modified from " +
-        outcome +
-        " to " +
-        outcome.times(modifier).decimalPlaces(0)
-    );
-  }
-  return outcome.times(modifier).decimalPlaces(0);
+  chosenBsTrade(amountOut, context.token, wethAddress, gasPrice)
+    .once('transactionHash', (hash) => logger.info(`[bs] hash=${hash}`))
+    .once('receipt', async () => { logger.success('[bs-slow] confirmed'); await updateEthStatus(); setInSlowBs(false); })
+    .once('error', (err) => { logger.error(`[bs-slow] failed, retrying: ${err.message ?? err}`); doSlowBsTrade(context); });
 };
 
 export const doSlowBsTrade = async (context) => {
   context.tries += 1;
+
   const tokenAmount = await getTokenAmount(context.token);
-  if (tokenAmount === new BigNumber(0)) {
-    console.log("No tokens on the wallet. Slow bs stopped.");
-    setInSlowBs(false);
-    return;
-  }
+  if (tokenAmount.isEqualTo(0)) { logger.info('[bs-slow] no tokens, stopping'); setInSlowBs(false); return; }
+
   if (getInSlowBs()) {
-    console.log("expected min amount out: " + context.minAmountOut);
-    console.log("we bought tokens: " + tokenAmount);
+    logger.info(`[bs-slow] try=${context.tries} holding=${tokenAmount.toFixed(0)} minOut=${context.minAmountOut.toFixed(0)}`);
   }
-  if (context.tries > 100) {
-    context.profit = new BigNumber(20000000000000000)
-      .plus(new BigNumber(100000).times(getMaxGasTracked()))
-      .plus(new BigNumber(100000).times(getPrices().traderPrice));
+
+  if (context.tries > ADJUST_AFTER) {
+    context.profit = new BigNumber('20000000000000000')
+      .plus(new BigNumber(100_000).times(getMaxGasTracked()))
+      .plus(new BigNumber(100_000).times(getPrices().traderPrice));
   }
-  const outcome = reestimateProfit(context, tokenAmount);
+
+  const expected = reestimate(context, tokenAmount);
   setInSlowBs(true);
+
   const { chosenBsTrade, price } = await chooseBsTrade(context);
-  if (price.isGreaterThan(outcome) || context.tries > 3000) {
+  if (price.isGreaterThan(expected) || context.tries > MAX_TRIES) {
     executeSlowBsTrade(chosenBsTrade, context);
   } else {
-    setTimeout(() => {
-      doSlowBsTrade(context);
-    }, 1000);
+    setTimeout(() => doSlowBsTrade(context), POLL_MS);
   }
 };
 
-const logHash = (hash) => {
-  const spotDate = new Date();
-  const spotTime =
-    spotDate.getHours() +
-    ":" +
-    spotDate.getMinutes() +
-    ":" +
-    spotDate.getSeconds() +
-    ":" +
-    spotDate.getMilliseconds();
-  console.log(spotTime + " MAME HASH BS " + hash);
+const reestimate = (context, tokenAmount) => {
+  const nominal   = context.amount.plus(context.profit.times(0.8));
+  const adjusted  = nominal.times(tokenAmount.div(context.minAmountOut)).decimalPlaces(0);
+  if (getInSlowBs()) logger.info(`[bs-slow] adjusted target: ${adjusted.toFixed(0)}`);
+  return adjusted;
 };
+

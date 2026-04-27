@@ -1,264 +1,168 @@
-import fs from "fs";
-import {
-  slipFR_allowed,
-  slipFR_expected,
-  SUSHI_MODE,
-  sushiRouter,
-  UNI_MODE,
-  uniRouter,
-} from "./constants.js";
-import abiDecoder from "abi-decoder";
-import sushiRouterABI from "./abi/sushiRouterABI.js";
-import BigNumber from "bignumber.js";
-import {
-  amountOut,
-  expectedProfit,
-  getReserves,
-  max_frontRunAmount,
-} from "./supportFns.js";
-import _ from "lodash";
-import { setMaxGasTracked } from "./globals/maxGasTracked.js";
-import { getPrices } from "./subscribePrices.js";
-import { doFsTrade } from "./doFsTrade.js";
-import { doBsTrade } from "./doBsTrade.js";
-import { getInSlowBs } from "./globals/inSlowBs.js";
-import { getEthStatus } from "./ethStatus.js";
-import { getInFs } from "./globals/inFs.js";
-import { createRequire } from "module";
+import fs from 'fs';
+import abiDecoder from 'abi-decoder';
+import BigNumber from 'bignumber.js';
+import _ from 'lodash';
 
-const require = createRequire(import.meta.url);
-const { exec } = require("child_process");
+import {
+  slipFR_allowed, slipFR_expected,
+  SUSHI_MODE, sushiRouter, UNI_MODE, uniRouter,
+} from './constants.js';
+import sushiRouterABI from './abi/sushiRouterABI.js';
+import { amountOut, expectedProfit, getReserves, max_frontRunAmount } from './supportFns.js';
+import { setMaxGasTracked } from './globals/state.js';
+import { getPrices } from './subscribePrices.js';
+import { doFsTrade } from './doFsTrade.js';
+import { doBsTrade } from './doBsTrade.js';
+import { getInSlowBs, getInFs } from './globals/state.js';
+import { getEthStatus } from './ethStatus.js';
+import { logger } from './utils/logger.js';
 
-export const processTrade = async (request) => {
-  let context = {};
+const ETH  = new BigNumber('1000000000000000000');
+const GWEI = new BigNumber('1000000000');
+const MIN_PROFIT = new BigNumber('4000000000000000000'); // 4 ETH minimum
+
+let allowedTokens = new Set();
+
+const loadTokens = () => {
   try {
-    context = await createContext(augmentRequest(request));
-    logContext(context);
-    if (checkContext(context)) {
-      exec("start redalert.mp3", (error, stdout, stderr) => {});
-      console.log("that trade was good!");
+    const data = JSON.parse(fs.readFileSync('resources/tokens.json'));
+    allowedTokens = new Set(data.map(t => t.toLowerCase()));
+    logger.info(`[bot] loaded ${allowedTokens.size} tokens`);
+  } catch (e) {
+    logger.error(`[bot] failed to load tokens: ${e.message}`);
+  }
+};
 
+loadTokens();
+export { loadTokens as reloadTokens };
+
+/**
+ * Entry point for processing incoming trades from webhooks.
+ * Orchestrates the front-swap and back-swap execution.
+ * @param {Object} req - The Express request object containing trade details.
+ */
+export const processTrade = async (req) => {
+  try {
+    const augmented = augmentRequest(req);
+    if (!augmented) return;
+
+    const context = await createContext(augmented);
+    if (!context) return;
+
+    logContext(context);
+
+    if (checkContext(context)) {
+      logger.success('[trade] opportunity found, executing');
       setMaxGasTracked(new BigNumber(0));
       doFsTrade(context);
       doBsTrade(context);
     }
   } catch (e) {
-    console.log("bad tx content " + e);
-    return;
+    logger.error(`[trade] error: ${e.message}`);
   }
 };
 
+/**
+ * Logs the context details for an identified trade opportunity.
+ * @param {Object} context - The trade context object.
+ */
 export const logContext = (context) => {
-  if (!getInFs() && !getInSlowBs()) {
-    console.log("======================");
-    console.log(
-      "profit " +
-        context.profit
-          .div(BigNumber(1000000000000000000))
-          .decimalPlaces(4)
-          .toFixed(4) +
-        " amount " +
-        context.amount
-          .div(BigNumber(1000000000000000000))
-          .decimalPlaces(4)
-          .toFixed(4) +
-        " start gas " +
-        context.gasEstimation
-          .div(BigNumber(1000000000))
-          .decimalPlaces(4)
-          .toFixed(4)
-    );
-    console.log("token " + context.token + " allowed " + context.tokenAllowed);
-    console.log(
-      "router " +
-        (isUniRouter(context.router) ? "uni" : "sushi") +
-        " hash " +
-        context.hash
-    );
-  }
+  if (getInFs() || getInSlowBs()) return;
+  logger.info(
+    `[trade] profit ${fmt(context.profit)} ETH | amount ${fmt(context.amount)} ETH` +
+    ` | gas ${context.gasEstimation.div(GWEI).decimalPlaces(2)} Gwei` +
+    ` | ${routerLabel(context.router)} | ${context.token}`
+  );
 };
 
-const isUniRouter = (address) => {
-  return address.toLowerCase() === uniRouter.toLowerCase();
-};
-
-const isSushiRouter = (address) => {
-  return address.toLowerCase() === sushiRouter.toLowerCase();
-};
-
+// Uniswap webhooks come pre-decoded; Sushi shares signatures but needs manual decode.
+/**
+ * Enriches the request with contract details and decodes input if necessary.
+ * @private
+ */
 const augmentRequest = (req) => {
-  if (isUniRouter(req.body.to)) {
-    return req;
-  } else if (isSushiRouter(req.body.to)) {
-    const hexData = req.body.input;
+  if (isUni(req.body.to)) return req;
+  if (isSushi(req.body.to)) {
     abiDecoder.addABI(sushiRouterABI);
-    const decoded = abiDecoder.decodeMethod(hexData);
-
-    _.set(req, "body.contractCall.contractAddress", req.body.to);
-    _.set(req, "body.contractCall.methodName", decoded.name);
-    _.set(
-      req,
-      "body.contractCall.params.amountOutMin",
-      decoded.params[0].value
-    );
-    _.set(req, "body.contractCall.params.path", decoded.params[1].value);
-    _.set(req, "body.contractCall.params.deadline", decoded.params[3].value);
-
+    const decoded = abiDecoder.decodeMethod(req.body.input);
+    _.set(req, 'body.contractCall.contractAddress', req.body.to);
+    _.set(req, 'body.contractCall.methodName', decoded.name);
+    _.set(req, 'body.contractCall.params.amountOutMin', decoded.params[0].value);
+    _.set(req, 'body.contractCall.params.path', decoded.params[1].value);
+    _.set(req, 'body.contractCall.params.deadline', decoded.params[3].value);
     return req;
   }
   return null;
 };
 
+/**
+ * Creates a comprehensive trade context including profit estimation and gas costs.
+ * @private
+ */
 const createContext = async (req) => {
-  // const spotDate = new Date();
+  if (req.body.contractCall.methodName !== 'swapExactETHForTokens') return null;
 
-  if (req.body.contractCall.methodName !== "swapExactETHForTokens") {
-    return null;
-  } else {
-    const token1address = req.body.contractCall.params.path[0];
-    const token2address = req.body.contractCall.params.path[1];
+  const token1 = req.body.contractCall.params.path[0]; // WETH
+  const token2 = req.body.contractCall.params.path[1]; // target token
 
-    let allowedTokens = JSON.parse(fs.readFileSync("resources/tokens.json"));
-    const tokenAllowed = allowedTokens.includes(token2address.toLowerCase());
+  const mode = isUni(req.body.to) ? UNI_MODE : SUSHI_MODE;
+  const tokenAllowed = allowedTokens.has(token2.toLowerCase());
 
-    let reserves;
-    if (isUniRouter(req.body.to)) {
-      reserves = await getReserves(UNI_MODE, token1address, token2address);
-    } else {
-      reserves = await getReserves(SUSHI_MODE, token1address, token2address);
-    }
+  const reserves = await getReserves(mode, token1, token2);
+  const r1 = BigNumber(reserves.reserve1_to);
+  const r2 = BigNumber(reserves.reserve2_to);
 
-    const reserve1_to = BigNumber(reserves.reserve1_to);
-    const reserve2_to = BigNumber(reserves.reserve2_to);
-    const pair_address = reserves.pairAddress_to;
-    var frontRunAmount_max = BigNumber(0);
-    if (req.body.contractCall.params.amountOutMin) {
-      frontRunAmount_max = max_frontRunAmount(
-        BigNumber(req.body.value),
-        reserve1_to,
-        reserve2_to,
-        BigNumber(req.body.contractCall.params.amountOutMin)
-      );
-      frontRunAmount_max = frontRunAmount_max.decimalPlaces(0);
-    }
-    const expectedProfit_max = expectedProfit(
-      frontRunAmount_max,
-      BigNumber(req.body.value),
-      reserve1_to,
-      reserve2_to,
-      0,
-      0
-    );
-    const gas = BigNumber(req.body.gas);
-    const gasPrice = BigNumber(req.body.gasPrice);
+  const victimValue = BigNumber(req.body.value);
+  const victimMinOut = BigNumber(req.body.contractCall.params.amountOutMin ?? 0);
 
-    var ourGasPrice = getPrices().traderPrice.times(new BigNumber(2));
+  let maxFrAmount = victimMinOut.isGreaterThan(0)
+    ? max_frontRunAmount(victimValue, r1, r2, victimMinOut).decimalPlaces(0)
+    : new BigNumber(0);
 
-    // if (BigNumber(maxGassTracked).isGreaterThan(maxGasPrice)) {
-    //   ourGasPrice = maxGasPrice;
-    // }
+  const maxProfit = expectedProfit(maxFrAmount, victimValue, r1, r2, 0, 0);
 
-    const gasFr = BigNumber(ourGasPrice).times(new BigNumber(100000));
-    const gasBs = BigNumber(getPrices().traderPrice).times(
-      new BigNumber(100000)
-    );
+  const { traderPrice } = getPrices();
+  const ourGasPrice = traderPrice.times(2);
+  const gasFr    = ourGasPrice.times(100_000);
+  const gasBs    = traderPrice.times(100_000);
+  const totalGas = gasFr.plus(gasBs);
 
-    const totalGas = gasFr.plus(gasBs);
+  const ethBalance  = getEthStatus();
+  const finalAmount = ethBalance.isGreaterThan(maxFrAmount)
+    ? maxFrAmount.decimalPlaces(0)
+    : ethBalance.decimalPlaces(0);
 
-    const frontRunAmount_min = BigNumber(totalGas)
-      .div(BigNumber(expectedProfit_max))
-      .times(BigNumber(frontRunAmount_max));
+  const minAmountOut = amountOut(finalAmount, r1, r2, slipFR_allowed);
 
-    const ethStatus = getEthStatus();
+  let profit = expectedProfit(finalAmount, victimValue, r1, r2, slipFR_expected, 0);
+  if (profit.isLessThan(0)) profit = new BigNumber(0);
 
-    var finalAmount = ethStatus
-      .minus(BigNumber(totalGas))
-      .minus(BigNumber(500000000000000000));
-    if (
-      ethStatus
-        .minus(BigNumber(totalGas))
-        .minus(BigNumber(500000000000000000))
-        .isGreaterThan(frontRunAmount_max.times(BigNumber(0.9)))
-    ) {
-      finalAmount = frontRunAmount_max.times(BigNumber(0.9)).decimalPlaces(0);
-    }
+  const maxAffordableGas = profit.minus(MIN_PROFIT).minus(gasBs).div(GWEI);
 
-    const profitAfterGas_max = expectedProfit_max.minus(totalGas);
+  const deadline = BigNumber(req.body.contractCall.params.deadline).minus(5);
+  const notExpired = BigNumber(Date.now()).dividedToIntegerBy(1000).isLessThan(deadline);
 
-    const minAmountOut_final = amountOut(
-      finalAmount,
-      reserve1_to,
-      reserve2_to,
-      slipFR_allowed
-    );
+  setMaxGasTracked(ourGasPrice);
 
-    var expectedProfit_final = expectedProfit(
-      finalAmount,
-      BigNumber(req.body.value),
-      reserve1_to,
-      reserve2_to,
-      slipFR_expected,
-      0
-    );
-
-    if (expectedProfit_final.isLessThan(new BigNumber(0))) {
-      finalAmount = new BigNumber(0);
-    }
-
-    var minAcceptableProfit = BigNumber(4000000000000000000);
-    var maxAffordableGas = BigNumber(expectedProfit_final)
-      .minus(minAcceptableProfit)
-      .minus(gasBs)
-      .div(BigNumber(1000000000));
-
-    var profitAfterGas_final = BigNumber(expectedProfit_final).minus(totalGas);
-    if (finalAmount === new BigNumber(0)) {
-      expectedProfit_final = new BigNumber(0);
-      profitAfterGas_final = new BigNumber(0);
-    }
-
-    const deadLine = BigNumber(req.body.contractCall.params.deadline).minus(
-      BigNumber(5)
-    );
-
-    const actualTime = BigNumber(new Date().getTime()).dividedToIntegerBy(
-      BigNumber(1000)
-    );
-
-    const notExpired = actualTime.isLessThan(deadLine);
-    setMaxGasTracked(ourGasPrice);
-
-    return {
-      amount: finalAmount,
-      minAmountOut: minAmountOut_final,
-      profit: expectedProfit_final,
-      gasPrice: gasPrice,
-      gasEstimation: ourGasPrice,
-      totalGas: totalGas,
-      maxAffordableGas: maxAffordableGas,
-      notExpired: notExpired,
-      status: req.body.status,
-      tokenAllowed: tokenAllowed,
-      router: req.body.to,
-      token: token2address,
-      pair_address: pair_address,
-      maxFrontRunAmount: frontRunAmount_max,
-      hash: req.body.hash,
-      tries: 0,
-    };
-  }
+  return {
+    amount: finalAmount, minAmountOut, profit,
+    gasPrice: BigNumber(req.body.gasPrice), gasEstimation: ourGasPrice,
+    totalGas, maxAffordableGas, notExpired,
+    status: req.body.status, tokenAllowed,
+    router: req.body.to, token: token2,
+    pair_address: reserves.pairAddress_to,
+    maxFrontRunAmount: maxFrAmount, hash: req.body.hash,
+    tries: 0,
+  };
 };
 
-const checkContext = (context) => {
-  return (
-    context.amount.isGreaterThan(new BigNumber(0)) &&
-    context.profit.isGreaterThan(context.totalGas.times(new BigNumber(2))) &&
-    context.notExpired &&
-    context.status === "pending" &&
-    context.tokenAllowed &&
-    !getInSlowBs() &&
-    !getInFs()
-  );
-};
+const checkContext = (ctx) =>
+  ctx.amount.isGreaterThan(0) &&
+  ctx.profit.isGreaterThan(ctx.totalGas.times(2)) &&
+  ctx.notExpired && ctx.status === 'pending' &&
+  ctx.tokenAllowed && !getInSlowBs() && !getInFs();
 
-const logToFile = (tx, context) => {};
+const isUni   = (addr) => addr.toLowerCase() === uniRouter.toLowerCase();
+const isSushi = (addr) => addr.toLowerCase() === sushiRouter.toLowerCase();
+const routerLabel = (addr) => isUni(addr) ? 'Uniswap' : 'Sushiswap';
+const fmt = (bn) => bn.div(ETH).decimalPlaces(4).toFixed(4);

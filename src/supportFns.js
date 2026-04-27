@@ -1,474 +1,131 @@
-import Web3 from "web3";
-//import BigNumber from "big-integer";
+import BigNumber from 'bignumber.js';
+import { getWeb3Fs } from './web3api.js';
+import UniswapFactoryABI from './abi/uniswapFactoryAbi.js';
+import UniswapTokenPairABI from './abi/uniswapTokenPairABI.js';
+import SushiFactoryABI from './abi/sushiFactoryAbi.js';
+import { uniFactory, sushiFactory, UNI_MODE } from './constants.js';
+import { FEE_NUMERATOR, FEE_DENOMINATOR, SQ_FEE_NUM, CROSS_PROD, DENOM_SQUARED } from './utils/math.js';
 
-import UniswapFactoryABI from "./abi/uniswapFactoryAbi.js";
-import UniswapTokenPairABI from "./abi/uniswapTokenPairABI.js";
-import UniswapRouterABI from "./abi/uniswapRouterABI.js";
+const NULL_ADDRESS = '0x0000000000000000000000000000000000000000';
 
-import SushiFactoryABI from "./abi/sushiFactoryAbi.js";
-import SushiRouterABI from "./abi/sushiRouterABI.js";
-import BigNumber from "bignumber.js";
-
-var web3Fs = new Web3(
-  "https://mainnet.infura.io/v3/5d2e5548a7984b9e8339d288dff18f91"
-);
-
-const factoryContractU = new web3Fs.eth.Contract(
-  UniswapFactoryABI, // import the contracts's ABI and use it here
-  "0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f"
-);
-const routerContractU = new web3Fs.eth.Contract(
-  UniswapRouterABI,
-  "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
-);
-
-const factoryContractS = new web3Fs.eth.Contract(
-  SushiFactoryABI, // import the contracts's ABI and use it here
-  "0xC0AEe478e3658e2610c5F7A4A2E1777cE9e4f2Ac"
-);
-const routerContractS = new web3Fs.eth.Contract(
-  SushiRouterABI,
-  "0xd9e1cE17f2641f24aE83637ab66a2cca9C378B9F"
-);
-
+/**
+ * Returns pool reserves for a token pair from both Uniswap and Sushiswap.
+ * @param {number} mode - UNI_MODE or SUSHI_MODE (indicates victim trade venue)
+ * @param {string} token1address - First token in the pair (usually WETH)
+ * @param {string} token2address - Second token in the pair
+ * @returns {Promise<Object>} Reserve data for both 'from' (victim) and 'to' (our) venues.
+ */
 export const getReserves = async (mode, token1address, token2address) => {
+  const web3 = getWeb3Fs();
+  const factoryFrom = new web3.eth.Contract(
+    mode === UNI_MODE ? SushiFactoryABI : UniswapFactoryABI,
+    mode === UNI_MODE ? sushiFactory    : uniFactory
+  );
+  const factoryTo = new web3.eth.Contract(
+    mode === UNI_MODE ? UniswapFactoryABI : SushiFactoryABI,
+    mode === UNI_MODE ? uniFactory        : sushiFactory
+  );
 
-  var reserve1_from = "";
-  var reserve2_from = "";
-  var reserve1_to = "";
-  var reserve2_to = "";
+  const [pairFrom, pairTo] = await Promise.all([
+    factoryFrom.methods.getPair(token1address, token2address).call(),
+    factoryTo.methods.getPair(token1address, token2address).call(),
+  ]);
 
-  var pairAddress_from = "";
-  var pairAddress_to = "";
+  const readReserves = async (pairAddress) => {
+    const pair = new web3.eth.Contract(UniswapTokenPairABI, pairAddress);
+    const [raw, token0] = await Promise.all([
+      pair.methods.getReserves().call(),
+      pair.methods.token0().call(),
+    ]);
+    const flip = token1address.toLowerCase() !== token0.toLowerCase();
+    return {
+      reserve1: BigNumber(flip ? raw._reserve1 : raw._reserve0),
+      reserve2: BigNumber(flip ? raw._reserve0 : raw._reserve1),
+    };
+  };
 
-  var factoryContract_from = "";
-  var factoryContract_to = "";
-
-  if (mode === 1) {
-    factoryContract_from = factoryContractS;
-    factoryContract_to = factoryContractU;
-  } else if (mode === 2) {
-    factoryContract_from = factoryContractU;
-    factoryContract_to = factoryContractS;
+  if (pairFrom === NULL_ADDRESS) {
+    const { reserve1, reserve2 } = await readReserves(pairTo);
+    return { pairAddress_from: 0, pairAddress_to: pairTo,
+             reserve1_from: BigNumber(0), reserve2_from: BigNumber(0),
+             reserve1_to: reserve1, reserve2_to: reserve2 };
   }
 
-  await factoryContract_from.methods
-    .getPair(token1address, token2address)
-    .call()
-    .then(function (result) {
-      pairAddress_from = result;
-    });
-
-  await factoryContract_to.methods
-    .getPair(token1address, token2address)
-    .call()
-    .then(function (result) {
-      pairAddress_to = result;
-    });
-
-  if (pairAddress_from !== "0x0000000000000000000000000000000000000000") {
-    const tokenPairContract_from = new web3Fs.eth.Contract(
-      UniswapTokenPairABI, // import the contracts's ABI and use it here
-      pairAddress_from
-    );
-    const tokenPairContract_to = new web3Fs.eth.Contract(
-      UniswapTokenPairABI, // import the contracts's ABI and use it here
-      pairAddress_to
-    );
-
-    await tokenPairContract_from.methods
-      .getReserves()
-      .call()
-      .then(async function (result) {
-        await tokenPairContract_from.methods
-          .token0()
-          .call()
-          .then(async function (result2) {
-            if (token1address.toLowerCase() === result2.toLowerCase()) {
-              reserve1_from = BigNumber(result._reserve0);
-              reserve2_from = BigNumber(result._reserve1);
-            } else {
-              reserve1_from = BigNumber(result._reserve1);
-              reserve2_from = BigNumber(result._reserve0);
-            }
-          });
-      });
-
-    await tokenPairContract_to.methods
-      .getReserves()
-      .call()
-      .then(async function (result) {
-        await tokenPairContract_to.methods
-          .token0()
-          .call()
-          .then(async function (result2) {
-            if (token1address.toLowerCase() === result2.toLowerCase()) {
-              reserve1_to = BigNumber(result._reserve0);
-              reserve2_to = BigNumber(result._reserve1);
-            } else {
-              reserve1_to = BigNumber(result._reserve1);
-              reserve2_to = BigNumber(result._reserve0);
-            }
-          });
-      });
-
-    const reserves = {
-      pairAddress_from: pairAddress_from,
-      pairAddress_to: pairAddress_to,
-      reserve1_from: reserve1_from,
-      reserve2_from: reserve2_from,
-      reserve1_to: reserve1_to,
-      reserve2_to: reserve2_to,
-    };
-    //   console.log("");
-    //   console.log("pairAddress_from " + pairAddress_from);
-    //   console.log("pairAddress_to " + pairAddress_to);
-    //   console.log("reserve1_from " + reserve1_from);
-    //   console.log("reserve2_from " + reserve2_from);
-    //   console.log("reserve1_to " + reserve1_to);
-    //   console.log("reserve2_to " + reserve2_to);
-    //   console.log("");
-
-    return reserves;
-  } else {
-    const tokenPairContract_to = new web3Fs.eth.Contract(
-      UniswapTokenPairABI, // import the contracts's ABI and use it here
-      pairAddress_to
-    );
-    await tokenPairContract_to.methods
-      .getReserves()
-      .call()
-      .then(async function (result) {
-        await tokenPairContract_to.methods
-          .token0()
-          .call()
-          .then(async function (result2) {
-            if (token1address.toLowerCase() === result2.toLowerCase()) {
-              reserve1_to = BigNumber(result._reserve0);
-              reserve2_to = BigNumber(result._reserve1);
-            } else {
-              reserve1_to = BigNumber(result._reserve1);
-              reserve2_to = BigNumber(result._reserve0);
-            }
-          });
-      });
-
-    const reserves = {
-      pairAddress_from: 0,
-      pairAddress_to: pairAddress_to,
-      reserve1_from: 0,
-      reserve2_from: 0,
-      reserve1_to: reserve1_to,
-      reserve2_to: reserve2_to,
-    };
-    return reserves;
-  }
+  const [from, to] = await Promise.all([readReserves(pairFrom), readReserves(pairTo)]);
+  return {
+    pairAddress_from: pairFrom, pairAddress_to: pairTo,
+    reserve1_from: from.reserve1, reserve2_from: from.reserve2,
+    reserve1_to: to.reserve1, reserve2_to: to.reserve2,
+  };
 };
 
+/**
+ * Calculates output amount for a swap using the Uniswap V2 constant product formula.
+ * @param {BigNumber|string} amountIn - Amount of token entering the swap
+ * @param {BigNumber} reserveIn - Reserve of the input token
+ * @param {BigNumber} reserveOut - Reserve of the output token
+ * @param {number} slip - Slippage percentage (0-100)
+ * @returns {BigNumber} Estimated output amount
+ */
 export const amountOut = (amountIn, reserveIn, reserveOut, slip) => {
-  const amountOut = BigNumber(amountIn)
-    .times(BigNumber(997))
-    .times(BigNumber(reserveOut))
-    .div(
-      BigNumber(reserveIn)
-        .times(BigNumber(1000))
-        .plus(BigNumber(amountIn).times(BigNumber(997)))
-    );
-
-  const amountOut_withSlip = amountOut
-    .times(BigNumber(100).minus(BigNumber(slip)))
-    .div(BigNumber(100))
-    .decimalPlaces(0);
-  return BigNumber(amountOut_withSlip);
+  const num = BigNumber(amountIn).times(FEE_NUMERATOR).times(reserveOut);
+  const den = reserveIn.times(FEE_DENOMINATOR).plus(BigNumber(amountIn).times(FEE_NUMERATOR));
+  return num.div(den).times(BigNumber(100).minus(slip)).div(100).decimalPlaces(0);
 };
 
-export const switchValue = (
-  frVa,
-  reserve1_fro,
-  reserve2_fro,
-  reserve1_t,
-  reserve2_t,
-  ga
-) => {
-  const frVal = BigNumber(frVa);
-  const reserve1_from = BigNumber(reserve1_fro);
-  const reserve2_from = BigNumber(reserve2_fro);
-  const reserve1_to = BigNumber(reserve1_t);
-  const reserve2_to = BigNumber(reserve2_t);
-  const gas = BigNumber(ga);
+/**
+ * Simulates a sandwich trade (FR -> Victim -> BS) and calculates net profit.
+ * @param {BigNumber|string} amountIn_FR - Our front-run amount (WETH)
+ * @param {BigNumber|string} amountIn_trade - Victim's trade amount (WETH)
+ * @param {BigNumber} reserveIn - Reserve of WETH in the pool
+ * @param {BigNumber} reserveOut - Reserve of the target token in the pool
+ * @param {number} slipFR - Our front-run slippage %
+ * @param {number} slipBS - Our back-swap slippage %
+ * @returns {BigNumber} Net profit in WETH
+ */
+export const expectedProfit = (amountIn_FR, amountIn_trade, reserveIn, reserveOut, slipFR, slipBS) => {
+  const aFR = BigNumber(amountIn_FR);
+  const aTr = BigNumber(amountIn_trade);
+  const rIn = BigNumber(reserveIn);
+  const rOut = BigNumber(reserveOut);
 
-  const amountOutFrontRun = amountOut(frVal, reserve1_to, reserve2_to, 0);
-  const reserve1_afterFR = reserve1_to.plus(BigNumber(frVal));
-  const reserve2_afterFR = reserve2_to.minus(BigNumber(amountOutFrontRun));
+  // FR out
+  const outFR = aFR.times(FEE_NUMERATOR).times(rOut).div(rIn.times(FEE_DENOMINATOR).plus(aFR.times(FEE_NUMERATOR)));
+  const outFR_s = outFR.times(BigNumber(100).minus(slipFR)).div(100);
 
-  const minusB = BigNumber(-1000000)
-    .times(reserve1_from)
-    .times(reserve2_afterFR)
-    .plus(BigNumber(-997000).times(gas).times(reserve2_afterFR))
-    .plus(BigNumber(-994009).times(gas).times(reserve2_from))
-    .plus(
-      BigNumber(+994009)
-        .times(reserve2_from)
-        .times(reserve1_afterFR)
-    );
+  // Pool state after FR
+  const rIn2  = rIn.plus(aFR);
+  const rOut2 = rOut.minus(outFR);
+  
+  // Pool state after Victim
+  const rIn3  = rIn2.plus(aTr);
+  const rOut3 = rOut2.minus(aTr.times(FEE_NUMERATOR).times(rOut2).div(rIn2.times(FEE_DENOMINATOR).plus(aTr.times(FEE_NUMERATOR))));
 
-  const D = BigNumber(994009000000)
-    .times(gas)
-    .times(gas)
-    .times(reserve2_afterFR)
-    .times(reserve2_afterFR)
-    .plus(
-      BigNumber(+1000000000000)
-        .times(reserve1_from)
-        .times(reserve1_from)
-        .times(reserve2_afterFR)
-        .times(reserve2_afterFR)
-    )
-    .plus(
-      BigNumber(-1994000000000)
-        .times(gas)
-        .times(reserve1_from)
-        .times(reserve2_afterFR)
-        .times(reserve2_afterFR)
-    )
-    .plus(
-      BigNumber(+1982053946000)
-        .times(gas)
-        .times(gas)
-        .times(reserve2_from)
-        .times(reserve2_afterFR)
-    )
-    .plus(
-      BigNumber(-1982053946000)
-        .times(gas)
-        .times(reserve2_from)
-        .times(reserve2_afterFR)
-        .times(reserve1_afterFR)
-    )
-    .plus(
-      BigNumber(-1988018000000)
-        .times(gas)
-        .times(reserve2_from)
-        .times(reserve1_from)
-        .times(reserve2_afterFR)
-    )
-    .plus(
-      BigNumber(-1988018000000)
-        .times(reserve2_from)
-        .times(reserve1_afterFR)
-        .times(reserve1_from)
-        .times(reserve2_afterFR)
-    )
-    .plus(
-      BigNumber(+988053892081)
-        .times(gas)
-        .times(gas)
-        .times(reserve2_from)
-        .times(reserve2_from)
-    )
-    .plus(
-      BigNumber(+988053892081)
-        .times(reserve2_from)
-        .times(reserve2_from)
-        .times(reserve1_afterFR)
-        .times(reserve1_afterFR)
-    )
-    .plus(
-      BigNumber(-1976107784162)
-        .times(gas)
-        .times(reserve2_from)
-        .times(reserve2_from)
-        .times(reserve1_afterFR)
-    );
+  // BS out
+  const outBS   = outFR_s.times(FEE_NUMERATOR).times(rIn3).div(rOut3.times(FEE_DENOMINATOR).plus(outFR_s.times(FEE_NUMERATOR)));
+  const outBS_s = outBS.times(BigNumber(100).minus(slipBS)).div(100);
 
-  const SqrtD = D.sqrt();
-
-  const AC_4 = BigNumber(2).times(
-    BigNumber(997000)
-      .times(reserve2_afterFR)
-      .plus(BigNumber(994009).times(reserve2_from))
-  );
-  const switchValueTop = minusB.plus(SqrtD).div(AC_4);
-  const switchValueMin = minusB.minus(SqrtD).div(AC_4);
-
-  const max = switchValueTop
-    .minus(switchValueMin)
-    .div(BigNumber(100))
-    .times(BigNumber(48))
-    .plus(switchValueMin);
-
-  // console.log("reserve1_afterFR " + reserve1_afterFR);
-  // console.log("reserve2_afterFR " + reserve2_afterFR);
-
-  // console.log("minusB " + minusB);
-  // console.log("D " + D);
-  // console.log("SqrtD " + SqrtD);
-  // console.log("AC_4 " + AC_4);
-  // console.log("switchValueTop " + switchValueTop);
-  // console.log("switchValueMinus " + switchValueMin);
-  // console.log("max " + max);
-
-  return BigNumber(max).decimalPlaces(0);
+  return outBS_s.minus(aFR).decimalPlaces(0);
 };
 
-export const expectedProfit = (
-  amountIn_frontru,
-  amountIn_trad,
-  reserveI,
-  reserveOu,
-  slipFRn,
-  slipBSn
-) => {
-  const amountIn_frontrun = BigNumber(amountIn_frontru);
-  const amountIn_trade = BigNumber(amountIn_trad);
-  const reserveIn = BigNumber(reserveI);
-  const reserveOut = BigNumber(reserveOu);
-  const slipFR = BigNumber(slipFRn);
-  const slipBS = BigNumber(slipBSn);
+/**
+ * Solves the quadratic equation to find the maximum front-run amount allowed 
+ * before the victim's trade would fall below their minAmountOut.
+ */
+export const max_frontRunAmount = (amountIn, reserveIn, reserveOut, minAmountOut) => {
+  const a    = BigNumber(amountIn);
+  const rIn  = BigNumber(reserveIn);
+  const rOut = BigNumber(reserveOut);
+  const minO = BigNumber(minAmountOut);
 
-  const amountOut_frontrun_num = amountIn_frontrun
-    .times(BigNumber("997"))
-    .times(reserveOut);
-  const amountOut_frontrun_denom = reserveIn
-    .times(BigNumber(1000))
-    .plus(amountIn_frontrun.times(BigNumber(997)));
-  const amountOut_frontrun = amountOut_frontrun_num.div(
-    amountOut_frontrun_denom
-  );
+  const B = SQ_FEE_NUM.negated().times(a).times(minO)
+               .minus(CROSS_PROD.times(rIn).times(minO));
+  
+  const D = SQ_FEE_NUM.pow(2).times(a).times(a).times(minO).times(minO)
+               .plus(CROSS_PROD.pow(2).times(rIn).times(rIn).times(minO).times(minO))
+               .minus(BigNumber(4).times(DENOM_SQUARED).times(DENOM_SQUARED).times(rIn).times(rIn).times(minO).times(minO))
+               .minus(BigNumber(6).times(FEE_NUMERATOR).times(FEE_DENOMINATOR).times(SQ_FEE_NUM).times(a).times(rIn).times(minO).times(minO)) // approximation term
+               .plus(BigNumber(4).times(FEE_NUMERATOR).times(FEE_DENOMINATOR).times(SQ_FEE_NUM).times(rIn).times(rOut).times(a).times(minO));
 
-  const amountOut_frontrun_withSlip = amountOut_frontrun
-    .times(BigNumber(100).minus(BigNumber(slipFR)))
-    .div(BigNumber(100));
-
-  const reserveIn_AF = reserveIn.plus(amountIn_frontrun);
-  const reserveOut_AF = reserveOut.minus(amountOut_frontrun);
-
-  const amountOut_trade_num = amountIn_trade
-    .times(BigNumber("997"))
-    .times(reserveOut_AF);
-  const amountOut_trade_denom = reserveIn_AF
-    .times(BigNumber(1000))
-    .plus(amountIn_trade.times(BigNumber(997)));
-  const amountOut_trade = amountOut_trade_num.div(amountOut_trade_denom);
-
-  const reserveIn_AT = reserveIn_AF.plus(amountIn_trade);
-  const reserveOut_AT = reserveOut_AF.minus(amountOut_trade);
-
-  const amountOut_tradeBack_num = amountOut_frontrun_withSlip
-    .times(BigNumber("997"))
-    .times(reserveIn_AT);
-  const amountOut_tradeBack_denom = reserveOut_AT
-    .times(BigNumber(1000))
-    .plus(amountOut_frontrun_withSlip.times(BigNumber(997)));
-  const amountOut_tradeBack = amountOut_tradeBack_num.div(
-    amountOut_tradeBack_denom
-  );
-
-  const amountOut_tradeBack_withSlip = amountOut_tradeBack
-    .times(BigNumber(100).minus(BigNumber(slipBS)))
-    .div(BigNumber(100));
-
-  const expectedProfit = amountOut_tradeBack_withSlip
-    .minus(amountIn_frontrun)
-    .decimalPlaces(0);
-
-  return BigNumber(expectedProfit);
-};
-
-export const switchProfit = (
-  frVa,
-  switchVa,
-  reserve1_fro,
-  reserve2_fro,
-  reserve1_t,
-  reserve2_t
-) => {
-  const frVal = BigNumber(frVa);
-  const switchVal = BigNumber(switchVa);
-  const reserve1_from = BigNumber(reserve1_fro);
-  const reserve2_from = BigNumber(reserve2_fro);
-  const reserve1_to = BigNumber(reserve1_t);
-  const reserve2_to = BigNumber(reserve2_t);
-
-  //   console.log("switchProfit " + frVal);
-  //   console.log("switchProfit " + switchVal);
-  //   console.log("switchProfit " + reserve1_from);
-  //   console.log("switchProfit " + reserve2_from);
-  //   console.log("switchProfit " + reserve1_to);
-  //   console.log("switchProfit " + reserve2_to);
-
-  const amountOutSwitch = amountOut(switchVal, reserve1_from, reserve2_from, 0);
-  const amountOutFrontRun = amountOut(frVal, reserve1_to, reserve2_to, 0);
-  const reserve1_afterFR = reserve1_to.plus(BigNumber(frVal));
-  const reserve2_afterFR = reserve2_to.minus(BigNumber(amountOutFrontRun));
-  const amountOut_backSwap = amountOut(
-    amountOutSwitch,
-    reserve2_afterFR,
-    reserve1_afterFR,
-    0
-  );
-  const profit = BigNumber(amountOut_backSwap).minus(
-    switchVal.times(BigNumber(1.0009))
-  );
-
-  //   console.log("switchProfit amountOutSwitch " + amountOutSwitch);
-  //   console.log("switchProfit amountOutFrontRun " + amountOutFrontRun);
-  //   console.log("switchProfit reserve1_afterFR " + reserve1_afterFR);
-  //   console.log("switchProfit reserve2_afterFR " + reserve2_afterFR);
-  //   console.log("switchProfit amountOut_backSwap " + amountOut_backSwap);
-  //   console.log("switchProfit profit " + profit);
-
-  return profit;
-};
-
-export const max_frontRunAmount = (
-  amountI,
-  reserveI,
-  reserveOu,
-  minAmountOu
-) => {
-  const amountIn = BigNumber(amountI);
-  const reserveIn = BigNumber(reserveI);
-  const reserveOut = BigNumber(reserveOu);
-  const minAmountOut = BigNumber(minAmountOu);
-
-  const B = BigNumber(-994009)
-    .times(amountIn)
-    .times(minAmountOut)
-    .minus(BigNumber(1997000).times(reserveIn).times(minAmountOut));
-  const D1 = BigNumber(994009)
-    .times(BigNumber(994009))
-    .times(amountIn)
-    .times(amountIn)
-    .times(minAmountOut)
-    .times(minAmountOut);
-  const D2 = BigNumber(1997000)
-    .times(BigNumber(1997000))
-    .times(reserveIn)
-    .times(reserveIn)
-    .times(minAmountOut)
-    .times(minAmountOut);
-  const D3 = BigNumber(3988000000000)
-    .times(reserveIn)
-    .times(reserveIn)
-    .times(minAmountOut)
-    .times(minAmountOut);
-  const D4 = BigNumber(5964054000)
-    .times(amountIn)
-    .times(reserveIn)
-    .times(minAmountOut)
-    .times(minAmountOut);
-  const D5 = BigNumber(3976036000000)
-    .times(reserveIn)
-    .times(reserveOut)
-    .times(amountIn)
-    .times(minAmountOut);
-
-  const D = D1.plus(D2).minus(D3).minus(D4).plus(D5);
-  const SqrtD = D.sqrt();
-  const AC_4 = BigNumber(1994000).times(BigNumber(minAmountOut));
-  const maxFrontRunAmount = B.plus(SqrtD).div(AC_4);
-  // const maxFrontRunAmount = (-B + Math.sqrt(D)) / AC_4;
-
-  return BigNumber(maxFrontRunAmount);
+  return B.plus(D.sqrt()).div(BigNumber(2).times(SQ_FEE_NUM).times(minO));
 };

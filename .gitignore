@@ -1,11 +1,15 @@
-*.csv;
-node_modules
+node_modules/
+.idea/
+
+# Environment — never commit secrets
+.env
+
+# Wallet keystores — keep out of version control
+wallet*.json
+wallets/
+
+# Logs and data files
 *.csv
-*.csv
-*.txt
-wallet.json
-fullLog.txt
-fullLog.txt
-.idea
-wallet*json
 *.xlsx
+*.txt
+fullLog.txt

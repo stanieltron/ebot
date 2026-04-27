@@ -1,59 +1,29 @@
-import { chooseFsTrade } from "./trades/chooseFsTrade.js";
-import { wethAddress } from "./constants.js";
-import { setInFs } from "./globals/inFs.js";
-import { setContext } from "./globals/context.js";
-import { doSlowBsTrade } from "./doBsTrade.js";
+import { chooseFsTrade } from './trades/chooseFsTrade.js';
+import { wethAddress } from './constants.js';
+import { setInFs, setContext } from './globals/state.js';
+import { doSlowBsTrade } from './doBsTrade.js';
+import { logger } from './utils/logger.js';
 
 export const doFsTrade = async (context) => {
-  console.log("fs trade started");
-
+  logger.info('[fs] starting');
   setContext(context);
-  console.log("context set");
-  const chosenFsTrade = await chooseFsTrade(context);
-  if (chosenFsTrade === null) {
-    return;
-  }
-  console.log("fs trade chosen");
-  console.log("awaiting othertokens: " + context.minAmountOut);
+
+  const trade = await chooseFsTrade(context);
+  if (!trade) { logger.info('[fs] no viable route'); return; }
+
   setInFs(true);
+  logger.info(`[fs] amount=${context.amount.toFixed(0)} minOut=${context.minAmountOut.toFixed(0)}`);
 
-  chosenFsTrade(
-    context.amount.decimalPlaces(0),
-    context.minAmountOut,
-    wethAddress,
-    context.token,
-    context.gasEstimation
-  )
-    .once("transactionHash", function (hash) {
-      logHash(hash);
-    })
-    .once("receipt", async function (receipt) {
+  trade(context.amount.decimalPlaces(0), context.minAmountOut, wethAddress, context.token, context.gasEstimation)
+    .once('transactionHash', (hash) => logger.info(`[fs] hash=${hash}`))
+    .once('receipt', () => {
       setInFs(false);
-      processReceipt(receipt, context);
+      logger.success('[fs] confirmed, starting slow bs');
+      doSlowBsTrade(context);
     })
-    .once("error", async function (error) {
+    .once('error', (err) => {
       setInFs(false);
-      console.log("FR failed " + error);
+      logger.error(`[fs] failed: ${err.message ?? err}`);
     });
-  //todo test
-  // processReceipt({}, context);
-  // setInFs(false);
 };
 
-const processReceipt = async (receipt, context) => {
-  console.log("Successful fr, starting slow bs");
-  doSlowBsTrade(context);
-};
-
-const logHash = (hash) => {
-  const spotDate = new Date();
-  const spotTime =
-    spotDate.getHours() +
-    ":" +
-    spotDate.getMinutes() +
-    ":" +
-    spotDate.getSeconds() +
-    ":" +
-    spotDate.getMilliseconds();
-  console.log(spotTime + " MAME HASH FAST FR " + hash);
-};

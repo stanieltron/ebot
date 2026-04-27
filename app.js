@@ -1,39 +1,42 @@
-import express from "express";
-import bodyParser from "body-parser";
-import { exec } from "child_process";
-import { initWallets } from "./src/wallets.js";
-import { subscribePrices } from "./src/subscribePrices.js";
-import { initApis } from "./src/web3api.js";
-import { processTrade } from "./src/processTrade.js";
-import { subscribePendingTx } from "./src/subscribePendingTx.js";
-import { initContracts } from "./src/contracts/initContracts.js";
-
-exec("lt --port 3000 --subdomain mempooltunel2", (error, stdout, stderr) => {});
+import './src/config.js';
+import express from 'express';
+import bodyParser from 'body-parser';
+import { exec } from 'child_process';
+import { config } from './src/config.js';
+import { initApis, checkConnections } from './src/web3api.js';
+import { initWallets } from './src/wallets.js';
+import { initContracts } from './src/contracts/initContracts.js';
+import { subscribePendingTx } from './src/subscribePendingTx.js';
+import { subscribePrices } from './src/subscribePrices.js';
+import { updateEthStatus } from './src/ethStatus.js';
+import { processTrade } from './src/processTrade.js';
+import { logger } from './src/utils/logger.js';
 
 const app = express();
-const PORT = 3000;
 app.use(bodyParser.json());
 
-app.post("/hook", async (req, res) => {
-  try {
-    processTrade(req);
-    res.status(200).end();
-  } catch (error) {
-    console.log(error);
-    res.status(200).end();
-  }
+app.post('/hook', async (req, res) => {
+  res.status(200).end();
+  try { await processTrade(req); } catch (e) { logger.error(`[hook] ${e.message}`); }
 });
 
 const main = async () => {
-  console.log("letsgo");
-  console.log("");
   initApis();
   initWallets();
   initContracts();
+  
+  await checkConnections();
+  await updateEthStatus();
+
   subscribePendingTx();
   subscribePrices();
-  // Start express on the defined port
-  app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
+
+  if (config.localtunnelSubdomain) {
+    exec(`lt --port ${config.port} --subdomain ${config.localtunnelSubdomain}`,
+      (err) => { if (err) logger.error(`[tunnel] ${err.message}`); });
+  }
+
+  app.listen(config.port, () => logger.info(`[bot] listening on :${config.port}`));
 };
 
-main();
+main().catch(err => { logger.error(`[bot] fatal: ${err.message}`); process.exit(1); });

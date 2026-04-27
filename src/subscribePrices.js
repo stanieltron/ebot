@@ -1,39 +1,36 @@
-// This file handles gas prices from ethgasstation
-// To get gas prices, use getPrices()
+import BigNumber from 'bignumber.js';
+import { config } from './config.js';
+import { logger } from './utils/logger.js';
 
-import request from "request";
-import BigNumber from "bignumber.js";
+const GWEI = new BigNumber(1_000_000_000);
 
-var prices = {
-  standardPrice: new BigNumber(35000000000),
-  fastPrice: new BigNumber(52000000000),
-  traderPrice: new BigNumber(60000000000),
-  maxGasPrice: new BigNumber(301000000000),
+let prices = {
+  standardPrice: new BigNumber(35).times(GWEI),
+  fastPrice:     new BigNumber(52).times(GWEI),
+  traderPrice:   new BigNumber(60).times(GWEI),
+  maxGasPrice:   new BigNumber(301).times(GWEI),
 };
 
-export const getPrices = () => {
-  return prices;
-}
+export const getPrices = () => prices;
 
 export const subscribePrices = async () => {
-  request(
-    "https://ethgasstation.info/api/ethgasAPI.json?api-key=84b98250bfde474aa13a4b54faf73d21352c33d8885980b66b29f16f1f0f",
-    (err, res, body) => {
-      if (err) {
-        return console.log(err);
-      }
-      let bodyJson = JSON.parse(body);
-      const fastest = bodyJson.fastest / 10;
-      const fast = bodyJson.fast / 10;
-      const lowest = (bodyJson.safeLow + bodyJson.average) / 20;
-      const max = fast * 10;
-      prices.standardPrice = BigNumber(lowest).times(BigNumber(1000000000));
-      prices.fastPrice = BigNumber(fast).times(BigNumber(1000000000));
-      prices.traderPrice = BigNumber(fastest).times(BigNumber(1000000000));
-      prices.maxGasPrice = BigNumber(max).times(BigNumber(1000000000));
-    }
-  );
-  setTimeout(() => {
-    subscribePrices();
-  }, 60000);
+  const url = 'https://ethgasstation.info/api/ethgasAPI.json' +
+    (config.gasStation.apiKey ? `?api-key=${config.gasStation.apiKey}` : '');
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    
+    const d = await response.json();
+    prices = {
+      standardPrice: new BigNumber((d.safeLow + d.average) / 20).times(GWEI),
+      fastPrice:     new BigNumber(d.fast / 10).times(GWEI),
+      traderPrice:   new BigNumber(d.fastest / 10).times(GWEI),
+      maxGasPrice:   new BigNumber(d.fast).times(GWEI),
+    };
+  } catch (e) {
+    logger.error(`[gas] poll failed: ${e.message}`);
+  } finally {
+    setTimeout(subscribePrices, config.gasStation.pollIntervalMs);
+  }
 };

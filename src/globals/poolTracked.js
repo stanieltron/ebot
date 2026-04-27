@@ -1,5 +1,7 @@
-export var poolTracked = "x0123456789xxxGlebJeSuperKralovicNajstatocnejsi";
+let poolTracked = null;
 
-export const setPoolTracked = (n) => {
-  poolTracked = n;
+export const setPoolTracked = (address) => {
+  poolTracked = address;
 };
+
+export const getPoolTracked = () => poolTracked;

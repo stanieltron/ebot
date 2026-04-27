@@ -1,15 +1,18 @@
 import { getWeb3Fs, getWeb3Ws, getWeb3Http } from "./web3api.js";
-import { getInFs } from "./globals/inFs.js";
-import { getMaxGasTracked, setMaxGasTracked } from "./globals/maxGasTracked.js";
+import { getInFs, getMaxGasTracked, setMaxGasTracked, getContext, setContext } from "./globals/state.js";
 import BigNumber from "bignumber.js";
-import { getContext, setContext } from "./globals/context.js";
 import { logContext } from "./processTrade.js";
 import { doFsTrade } from "./doFsTrade.js";
 import { TRADE_CONTRACT_ADDRESS } from "./constants.js";
+import { logger } from "./utils/logger.js";
 
 //todo alter
-const fsGasAmount = new BigNumber(100000);
+const FS_GAS_AMOUNT = new BigNumber(100000);
 
+/**
+ * Monitors and processes transactions from the mempool for competitive front-running (auctions).
+ * @param {string} txHash - The transaction hash to monitor.
+ */
 export const processNodeTransaction = async (txHash) => {
   const web3Ws = getWeb3Ws();
   if (getInFs()) {
@@ -28,7 +31,7 @@ export const processNodeTransaction = async (txHash) => {
 };
 
 const logGasPrice = (context) => {
-  console.log(
+  logger.info(
     "DO new trade with higher gas of " +
       getMaxGasTracked() +
       " gwei for total " +
@@ -65,12 +68,8 @@ const checkTx = async (tx, context) => {
 
     if (nonce - tx.nonce < 1) {
       if (
-        new BigNumber(tx.gasPrice).isGreaterThan(
-          new BigNumber(getMaxGasTracked())
-        ) &&
-        new BigNumber(tx.gasPrice).isLessThan(
-          new BigNumber(maxGasAffordable).div(new BigNumber(fsGasAmount))
-        )
+        new BigNumber(tx.gasPrice).isGreaterThan(getMaxGasTracked()) &&
+        new BigNumber(tx.gasPrice).isLessThan(maxGasAffordable.div(FS_GAS_AMOUNT))
       ) {
         return true;
       }
@@ -79,27 +78,11 @@ const checkTx = async (tx, context) => {
   return false;
 };
 
+const THRESHOLD_GAS = BigNumber("1200000000000").times(100000);
+
 const calculateMaxGasAffordable = (context) => {
-  let limit;
-  const profit = context.profit;
-  if (
-    BigNumber(profit).isLessThan(
-      BigNumber("1200000000000").times(BigNumber(100000))
-    )
-  ) {
-    limit = BigNumber(profit);
-  } else {
-    if (
-      BigNumber(profit)
-        .div(BigNumber(2))
-        .isGreaterThan(BigNumber("1200000000000").times(BigNumber(100000)))
-    ) {
-      limit = BigNumber(profit).div(BigNumber(2));
-    } else {
-      limit = BigNumber("1200000000000").times(BigNumber(100000));
-    }
-  }
-  return limit;
+  const profit = BigNumber(context.profit);
+  return BigNumber.max(BigNumber.min(profit, THRESHOLD_GAS), profit.div(2));
 };
 
 const isOwn = (tx) => {
@@ -112,20 +95,18 @@ const isOwn = (tx) => {
 const txIncludesTokenOrPool = async (tx, pair_address, token2address) => {
   const web3Http = getWeb3Http();
 
-  var txObject = {};
-
-  tx.value
-    ? (txObject = {
+  const txObject = tx.value
+    ? {
         from: tx.from,
         to: tx.to,
         data: tx.input,
         value: web3Http.utils.toHex(tx.value),
-      })
-    : (txObject = {
+      }
+    : {
         from: tx.from,
         to: tx.to,
         data: tx.input,
-      });
+      };
 
   //  console.log(tx.hash);
   const blocknumber = await web3Http.eth.getBlockNumber();
@@ -140,65 +121,20 @@ const txIncludesTokenOrPool = async (tx, pair_address, token2address) => {
         id: "2",
       },
       function (err, result) {
-        if (
-          JSON.stringify(result)
-            .toLowerCase()
-            .includes(pair_address.toLowerCase()) ||
-          (tx.input != null &&
-            (tx.input
-              .toString()
-              .toLowerCase()
-              .includes(token2address.toLowerCase().substring(2)) ||
-              tx.input
-                .toString()
-                .toLowerCase()
-                .includes(token2address.toLowerCase().substring(2))))
-        ) {
-          // console.log("aaaaano");
-          // console.log("input " + tx.input);
-          // if (result) {
-          //   for (let i = 0; i < result.result.calls.length; i++) {
-          //     console.log(result.result.calls[i]);
-          //   }
-          // }
-
-          resolve(true);
-        } else {
-          //  console.log("nie");
-          resolve(false);
+        if (err) {
+          return reject(err);
         }
+        const hasPairAddress = JSON.stringify(result).toLowerCase().includes(pair_address.toLowerCase());
+        const hasTokenAddress = tx.input != null && tx.input.toString().toLowerCase().includes(token2address.toLowerCase().substring(2));
+        
+        resolve(hasPairAddress || hasTokenAddress);
       }
     );
   });
 };
 
 const logTxToSameToken = (tx, nonce, maxGasAffordable) => {
-  const spotDate = new Date();
-  const spotTime =
-    spotDate.getHours() +
-    ":" +
-    spotDate.getMinutes() +
-    ":" +
-    spotDate.getSeconds() +
-    ":" +
-    spotDate.getMilliseconds();
-  console.log(
-    spotTime +
-      " " +
-      tx.hash +
-      " " +
-      nonce +
-      " " +
-      tx.nonce +
-      " " +
-      tx.gasPrice / 1000000000 +
-      "     " +
-      new BigNumber(fsGasAmount) +
-      " " +
-      new BigNumber(maxGasAffordable)
-        .div(new BigNumber(fsGasAmount))
-        .div(new BigNumber(1000000000)) +
-      " " +
-      getMaxGasTracked().div(new BigNumber(1000000000))
+  logger.info(
+    `${tx.hash} ${nonce} ${tx.nonce} ${tx.gasPrice / 1000000000}     ${FS_GAS_AMOUNT} ${maxGasAffordable.div(FS_GAS_AMOUNT).div(1000000000)} ${getMaxGasTracked().div(1000000000)}`
   );
 };

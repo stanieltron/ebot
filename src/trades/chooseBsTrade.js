@@ -1,196 +1,88 @@
-import BigNumber from "bignumber.js";
-import { getTradeByIndex } from "./bsTrades.js";
-import {
-  daiAddress,
-  sushiRouter,
-  uniRouter,
-  usdcAddress,
-  usdtAddress,
-  wbtcAddress,
-  wethAddress,
-} from "../constants.js";
-import { getUniContract } from "../contracts/uniContract.js";
-import { getSushiContract } from "../contracts/sushiContract.js";
-import { getBalancerContract } from "../contracts/balancerContract.js";
-import { getInSlowBs } from "../globals/inSlowBs.js";
-import { getTokenAmount } from "../tokenAmount.js";
-import { getPrices } from "../subscribePrices.js";
+import BigNumber from 'bignumber.js';
+import { daiAddress, sushiRouter, uniRouter, usdcAddress, usdtAddress, wbtcAddress, wethAddress } from '../constants.js';
+import { getUniContract } from '../contracts/uniContract.js';
+import { getSushiContract } from '../contracts/sushiContract.js';
+import { getBalancerContract } from '../contracts/balancerContract.js';
+import { getTradeByIndex } from './bsTrades.js';
+import { getInSlowBs } from '../globals/state.js';
+import { getTokenAmount } from '../tokenAmount.js';
+import { getPrices } from '../subscribePrices.js';
 
+import { logger } from '../utils/logger.js';
+
+const ETH = new BigNumber('1000000000000000000');
+
+/**
+ * Evaluates multiple trade routes and chooses the most profitable one for the back-swap.
+ * Considers gas costs and dex-specific preferences.
+ * @param {Object} context - The trade context.
+ * @returns {Promise<Object>} The chosen trade function and its raw price.
+ */
 export const chooseBsTrade = async (context) => {
-  const prices = await getBsPrices(context);
-  //console.log('first bs prices log');
-  //logPrices(prices);
-  const augmentedPrices = augmentPrices(prices, context);
-  //console.log('augmented bs prices log');
-  logPrices(augmentedPrices);
-  let bestTradeIndex = getBestTradeIndex(augmentedPrices);
-  return {
-    chosenBsTrade: getTradeByIndex(bestTradeIndex),
-    price: prices[bestTradeIndex],
-  };
-  // if (new BigNumber(prices[bestTradeIndex]).isGreaterThan(context.amount.plus(context.profit.times(new BigNumber(0.8))))) {
-  //   console.log('best price ' + prices[bestTradeIndex]);
-  //   return getTradeByIndex(bestTradeIndex);
-  // }
-  // return null;
+  const prices   = await fetchPrices(context);
+  const adjusted = adjustPrices(prices, context);
+
+  logger.info('[bs] prices: ' + adjusted.map(p => p.div(ETH).decimalPlaces(4)).join('\t'));
+
+  const best = indexOfMax(adjusted);
+  return { chosenBsTrade: getTradeByIndex(best), price: prices[best] };
 };
 
-export const getBestTradeIndex = (prices) => {
-  let max = prices[0];
-  let index = 0;
-  for (let i = 0; i < prices.length; i++) {
-    if (prices[i].isGreaterThan(max)) {
-      max = prices[i];
-      index = i;
-    }
-  }
-  return index;
-};
+export const fetchBsPrices = async (context) => fetchPrices(context);
 
-const logPrices = (prices) => {
-  let string = "";
-  for (let i = 0; i < prices.length; i++) {
-    string += prices[i]
-      .div(new BigNumber(1000000000000000000))
-      .decimalPlaces(4)
-      .toString();
-    string += "\t";
-  }
-  console.log(string);
-};
+const fetchPrices = async (context) => {
+  const weth        = wethAddress;
+  const token       = context.token;
+  const tokenAmount = await getTokenAmount(token);
 
-const augmentPrices = (prices, context) => {
-  let gasPrice = getInSlowBs() ? getPrices().traderPrice : context.gasPrice;
-
-  prices[2] = prices[2].minus(gasPrice.times(50000));
-  prices[3] = prices[3].minus(gasPrice.times(150000));
-  prices[4] = prices[4].minus(gasPrice.times(250000));
-  prices[5] = prices[5].minus(gasPrice.times(350000));
-  prices[6] = prices[6].minus(gasPrice.times(50000));
-  prices[7] = prices[7].minus(gasPrice.times(50000));
-  prices[8] = prices[8].minus(gasPrice.times(50000));
-  prices[9] = prices[9].minus(gasPrice.times(50000));
-  prices[10] = prices[10].minus(gasPrice.times(50000));
-  prices[11] = prices[11].minus(gasPrice.times(50000));
-  prices[12] = prices[12].minus(gasPrice.times(50000));
-
-  if (!getInSlowBs()) {
-    console.log("we are in fast bs");
-    if (context.router === uniRouter) {
-      prices[0] = prices[0].times(BigNumber(100));
-    }
-    if (context.router === sushiRouter) {
-      prices[1] = prices[1].times(BigNumber(100));
-    }
-  }
-
-  return prices;
-};
-
-export const getBsPrices = async (context) => {
-  const token1address = wethAddress;
-  const token2address = context.token;
-  const otherTokenAmount = await getTokenAmount(context.token);
-  const uniContract = getUniContract();
-  const sushiContract = getSushiContract();
-  const balancerContract = getBalancerContract();
-
-  const uniAmount = uniContract.methods
-    .getAmountsOut(otherTokenAmount, [token2address, token1address])
-    .call();
-  const sushiAmount = sushiContract.methods
-    .getAmountsOut(otherTokenAmount, [token2address, token1address])
-    .call();
-
-  const balancerAmount2 = balancerContract.methods
-    .viewSplitExactIn(token2address, token1address, otherTokenAmount, "2")
-    .call();
-
-  const balancerAmount3 = balancerContract.methods
-    .viewSplitExactIn(token2address, token1address, otherTokenAmount, "3")
-    .call();
-
-  const balancerAmount4 = balancerContract.methods
-    .viewSplitExactIn(token2address, token1address, otherTokenAmount, "4")
-    .call();
-
-  const balancerAmount5 = balancerContract.methods
-    .viewSplitExactIn(token2address, token1address, otherTokenAmount, "5")
-    .call();
-
-  const uniAmountDAI = uniContract.methods
-    .getAmountsOut(otherTokenAmount, [token2address, daiAddress, token1address])
-    .call();
-
-  const uniAmountUSDC = uniContract.methods
-    .getAmountsOut(otherTokenAmount, [
-      token2address,
-      usdcAddress,
-      token1address,
-    ])
-    .call();
-
-  const uniAmountUSDT = uniContract.methods
-    .getAmountsOut(otherTokenAmount, [
-      token2address,
-      usdtAddress,
-      token1address,
-    ])
-    .call();
-
-  const uniAmountWBTC = uniContract.methods
-    .getAmountsOut(otherTokenAmount, [
-      token2address,
-      wbtcAddress,
-      token1address,
-    ])
-    .call();
-
-  const sushiAmountDAI = sushiContract.methods
-    .getAmountsOut(otherTokenAmount, [token2address, daiAddress, token1address])
-    .call();
-
-  const sushiAmountUSDC = sushiContract.methods
-    .getAmountsOut(otherTokenAmount, [
-      token2address,
-      usdcAddress,
-      token1address,
-    ])
-    .call();
-
-  const sushiAmountUSDT = sushiContract.methods
-    .getAmountsOut(otherTokenAmount, [
-      token2address,
-      usdtAddress,
-      token1address,
-    ])
-    .call();
+  const uni   = getUniContract();
+  const sushi = getSushiContract();
+  const bal   = getBalancerContract();
 
   const results = await Promise.allSettled([
-    uniAmount,
-    sushiAmount,
-    balancerAmount2,
-    balancerAmount3,
-    balancerAmount4,
-    balancerAmount5,
-    uniAmountDAI,
-    uniAmountUSDC,
-    uniAmountUSDT,
-    uniAmountWBTC,
-    sushiAmountDAI,
-    sushiAmountUSDC,
-    sushiAmountUSDT,
+    uni.methods.getAmountsOut(tokenAmount, [token, weth]).call(),
+    sushi.methods.getAmountsOut(tokenAmount, [token, weth]).call(),
+    bal.methods.viewSplitExactIn(token, weth, tokenAmount, '2').call(),
+    bal.methods.viewSplitExactIn(token, weth, tokenAmount, '3').call(),
+    bal.methods.viewSplitExactIn(token, weth, tokenAmount, '4').call(),
+    bal.methods.viewSplitExactIn(token, weth, tokenAmount, '5').call(),
+    uni.methods.getAmountsOut(tokenAmount, [token, daiAddress,  weth]).call(),
+    uni.methods.getAmountsOut(tokenAmount, [token, usdcAddress, weth]).call(),
+    uni.methods.getAmountsOut(tokenAmount, [token, usdtAddress, weth]).call(),
+    uni.methods.getAmountsOut(tokenAmount, [token, wbtcAddress, weth]).call(),
+    sushi.methods.getAmountsOut(tokenAmount, [token, daiAddress,  weth]).call(),
+    sushi.methods.getAmountsOut(tokenAmount, [token, usdcAddress, weth]).call(),
+    sushi.methods.getAmountsOut(tokenAmount, [token, usdtAddress, weth]).call(),
   ]);
 
-  const returnValues = [];
-  for (let i = 0; i < results.length; i++) {
-    if (results[i].status === "rejected") returnValues[i] = new BigNumber(0);
-    else {
-      if (results[i].value.length > 2) {
-        returnValues[i] = new BigNumber(results[i].value[2]);
-      } else returnValues[i] = new BigNumber(results[i].value[1]);
-    }
+  return results.map(r =>
+    r.status === 'rejected' ? new BigNumber(0) :
+    new BigNumber(r.value.length > 2 ? r.value[2] : r.value[1])
+  );
+};
+
+const adjustPrices = (prices, context) => {
+  const inSlow = getInSlowBs();
+  const gp = inSlow ? getPrices().traderPrice : context.gasPrice;
+  const p  = [...prices];
+
+  // Deduct extra gas cost for multi-leg routes
+  [2, 6, 7, 8, 9, 10, 11, 12].forEach(i => { p[i] = p[i].minus(gp.times(50_000)); });
+  p[3] = p[3].minus(gp.times(150_000));
+  p[4] = p[4].minus(gp.times(250_000));
+  p[5] = p[5].minus(gp.times(350_000));
+
+  if (!inSlow) {
+    // Fast BS: heavily prefer same DEX as victim so we trade in the moved pool
+    const router = context.router.toLowerCase();
+    if (router === uniRouter.toLowerCase())
+      [0, 6, 7, 8, 9].forEach(i => { p[i] = p[i].times(100); });
+    else if (router === sushiRouter.toLowerCase())
+      [1, 10, 11, 12].forEach(i => { p[i] = p[i].times(100); });
   }
 
-  return returnValues;
+  return p;
 };
+
+const indexOfMax = (arr) => arr.reduce((best, v, i) => v.isGreaterThan(arr[best]) ? i : best, 0);
+export { indexOfMax as getBestTradeIndex };

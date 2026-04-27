@@ -3,8 +3,8 @@ import {getWeb3Fs} from "../web3api.js";
 import {TRADE_CONTRACT_ADDRESS} from "../constants.js";
 import {getWeb3Bs} from "../web3api.js";
 
-var fsContract = {};
-var bsContract = {};
+let fsContract = null;
+let bsContract = null;
 
 export const initTradeContracts = () => {
   let web3fs = getWeb3Fs();
@@ -14,17 +14,11 @@ export const initTradeContracts = () => {
 }
 
 export const getFsContract = () => {
-  if (fsContract) {
-    return fsContract;
-  } else {
-    throw Error('Frontswap contract is not initialized');
-  }
-}
+  if (!fsContract) throw new Error('Front-swap contract is not initialized');
+  return fsContract;
+};
 
 export const getBsContract = () => {
-  if (bsContract) {
-    return bsContract;
-  } else {
-    throw Error('Backswap contract is not initialized');
-  }
-}
+  if (!bsContract) throw new Error('Back-swap contract is not initialized');
+  return bsContract;
+};
